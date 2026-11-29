@@ -145,9 +145,4 @@ so với Prompt cũ.
 
 Trong tuần 7 nhóm chưa có mô hình LoRA được huấn luyện, chuyển đổi và chạy qua Ollama, nên chưa có kết quả fine-tune. Fine-tune là yêu cầu của giảng viên từ buổi 1 (08/10/2026) và đề cương có đánh giá trước/sau fine-tune, nên nhóm không bỏ phần này.
 
-**Kế hoạch tuần 8** (chốt phân công sau buổi báo cáo 28/11/2026):
-- LoRA cho 1 mô hình trên Google Colab (ưu tiên `phi4-mini`, mô hình đang dùng mặc định, để so trước/sau trực tiếp).
-- Dữ liệu huấn luyện chỉ lấy từ log huấn luyện (`data/nhan-file.csv`, Splunk Attack Data). Không dùng bộ thử, bộ phát triển, log chuỗi T1.
-- Xuất GGUF, nạp vào Ollama; agent chạy bằng `--model <tên mô hình>`, không sửa code.
-- Đo mô hình gốc và mô hình fine-tune trên bộ phát triển; đạt thì đưa vào lần đo cuối trên bộ thử.
-- Mốc dừng: đến T4 3/12/2026 chưa có mô hình chạy được qua Ollama thì ghi "đã thử, không chạy được" kèm bằng chứng (notebook, log lỗi) và đo cuối không có fine-tune.
+**Kế hoạch tuần 8:** xem `ke-hoach-nhat-ky/tuan-8.md` (việc D1, D2 của Dũng, T1 của Thiên). Theo nhận xét của thầy ngày 29/11/2026, tuần 8 phải có số trước / sau fine-tune, không lùi tiếp. Không nạp được mô hình vào Ollama thì đo thẳng trên Colab với cùng prompt và cùng bộ phát triển.
