@@ -404,27 +404,36 @@ class LoiSLM(Exception):
     pass
 
 
-def khuon_json():
-    """Ép SLM trả đúng một hành động. Các tham số đều tùy chọn, Python kiểm tra theo từng hành động."""
+def khuon_json(hanh_dong=None, so_dong=None, ung_vien=None):
+    """Ép SLM trả đúng một hành động, bằng tham số "format" của Ollama (ràng buộc lúc sinh, không chỉ nhắc bằng lời).
+    hanh_dong: các hành động còn được phép ở lượt này (hành động bị khóa vì gọi lặp thì không có trong enum).
+    Nếu chỉ còn ket_luan (2 lượt cuối): bắt buộc có ma (ứng viên hoặc BINH_THUONG) và bang_chung.
+    so_dong: bang_chung chỉ được là số dòng từ 1 đến so_dong."""
+    hanh_dong = hanh_dong or HANH_DONG
+    so_nguyen = {"type": "integer", "minimum": 1}
+    if so_dong:
+        so_nguyen["maximum"] = so_dong
+    chi_ket_luan = hanh_dong == ["ket_luan"]
+    ds_ma = (list(ung_vien) if chi_ket_luan and ung_vien else list(dau_vet.DAU_VET)) + ["BINH_THUONG"]
     return {
         "type": "object",
         "properties": {
             "giai_thich": {"type": "string", "maxLength": 300},
-            "hanh_dong": {"type": "string", "enum": HANH_DONG},
+            "hanh_dong": {"type": "string", "enum": list(hanh_dong)},
             "id": {"type": "integer"},
-            "ma": {"type": "string", "enum": list(dau_vet.DAU_VET) + ["BINH_THUONG"]},
+            "ma": {"type": "string", "enum": ds_ma},
             "thoi_diem": {"type": "string"},
             "phut": {"type": "number"},
-            "bang_chung": {"type": "array", "items": {"type": "integer"}, "maxItems": 3},
+            "bang_chung": {"type": "array", "items": so_nguyen, "maxItems": 3},
         },
-        "required": ["giai_thich", "hanh_dong"],
+        "required": ["giai_thich", "hanh_dong"] + (["ma", "bang_chung"] if chi_ket_luan else []),
     }
 
 
-def goi_ollama(messages, model):
+def goi_ollama(messages, model, khuon=None):
     """Một lượt chat với Ollama. Trả về (nội dung, số token prompt Ollama báo, done_reason, số giây).
     Lỗi kết nối / HTTP thì thử lại 1 lần rồi ném LoiSLM (agent ghi SLM LỖI, không kết luận)."""
-    payload = {"model": model, "messages": messages, "stream": False, "format": khuon_json(),
+    payload = {"model": model, "messages": messages, "stream": False, "format": khuon or khuon_json(),
                "options": {"temperature": 0, "num_ctx": NUM_CTX, "num_predict": SO_TOKEN_TRA_LOI}}
     req = urllib.request.Request(slm.OLLAMA_URL, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
                                  headers={"Content-Type": "application/json"}, method="POST")
@@ -469,7 +478,7 @@ Quy tắc:
 - ket_luan một mã kỹ thuật BẮT BUỘC có bang_chung là danh sách số nguyên, ví dụ [15, 16] cho dòng L15, L16. Thiếu bang_chung thì bị từ chối.
 - Kết luận BINH_THUONG (bang_chung là []) khi log cho thấy hoạt động có lý do hợp lệ: cài đặt, cập nhật, quản trị, phần mềm hệ thống.
 - Không đoán. Chưa chắc thì gọi công cụ lấy thêm thông tin. Không lặp lại hành động đã gọi.
-- Tối đa {so_luot} lượt. Hết lượt mà chưa kết luận thì phiên bị ghi CHƯA XÁC NHẬN.
+- Tối đa {so_luot} lượt; 2 lượt cuối chỉ được gọi ket_luan. Gọi lặp một hành động thì hành động đó bị khóa. Hết lượt mà chưa kết luận thì phiên bị ghi CHƯA XÁC NHẬN.
 - Nếu kết luận bị hệ thống từ chối, đọc lý do và điều tra tiếp.
 - Trong log, [số] đầu dòng là Event ID, giờ là UTC."""
 
@@ -510,11 +519,17 @@ def dieu_tra(con, may, logon, ds, ds_loc, ung_vien, diem, dv, ham_dong,
     ghi(f"[4] VÒNG LẶP ĐIỀU TRA (model {model}, tối đa {so_luot} lượt): đưa SLM {len(bang.dong)} dòng log "
         f"quanh chỗ nghi vấn + ứng viên {ung_vien}")
     da_goi = {}
+    bi_khoa = []          # hành động bị khóa vì SLM gọi lặp (gỡ khỏi enum của "format" ở các lượt sau)
     lich_su = []
     tong_giay = 0.0
     for luot in range(1, so_luot + 1):
+        if luot >= so_luot - 1:                      # 2 lượt cuối: chỉ được ket_luan (lượt kia để sửa nếu bị từ chối)
+            cho_phep = ["ket_luan"]
+        else:
+            cho_phep = [h for h in HANH_DONG if h not in bi_khoa]
+        khuon = khuon_json(cho_phep, len(bang.dong), ung_vien)
         try:
-            noi_dung, so_token, ly_do_dung, giay = goi_ollama(messages, model)
+            noi_dung, so_token, ly_do_dung, giay = goi_ollama(messages, model, khuon)
         except LoiSLM as ex:
             ghi(f"    -- Lượt {luot}/{so_luot}: SLM LỖI: {ex}")
             return {"ket_qua": "LOI_SLM", "ma": None, "bang_chung": [], "giai_thich": str(ex),
@@ -547,9 +562,11 @@ def dieu_tra(con, may, logon, ds, ds_loc, ung_vien, diem, dv, ham_dong,
             if hd not in HANH_DONG:
                 ket_qua = f"Không có hành động '{hd}'. Chọn một trong: {', '.join(HANH_DONG)}."
             elif hd != "ket_luan" and khoa_goi in da_goi:
+                if hd not in bi_khoa:
+                    bi_khoa.append(hd)
                 ket_qua = (f"Bạn đã gọi đúng hành động này ở lượt {da_goi[khoa_goi]}, kết quả không đổi, xem lại kết "
-                           f"quả lượt đó. Không gọi lặp nữa: chọn hành động khác hoặc ket_luan (mã kỹ thuật kèm "
-                           f"bang_chung là số dòng, hoặc BINH_THUONG).")
+                           f"quả lượt đó. Hành động {hd} bị KHÓA từ giờ. Chọn hành động khác hoặc ket_luan (mã kỹ "
+                           f"thuật kèm bang_chung là số dòng, hoặc BINH_THUONG).")
             elif hd == "ket_luan":
                 _, ket_qua, xong = cong_cu.ket_luan(ts)
             else:
@@ -565,8 +582,8 @@ def dieu_tra(con, may, logon, ds, ds_loc, ung_vien, diem, dv, ham_dong,
         con_lai = so_luot - luot
         if con_lai == 0:
             break
-        nhac = (" Đây là lượt CUỐI: phải gọi ket_luan (mã kỹ thuật kèm bang_chung là số dòng, hoặc BINH_THUONG)."
-                if con_lai == 1 else "")
+        nhac = (f" Từ lượt này chỉ còn được gọi ket_luan (mã kỹ thuật kèm bang_chung là số dòng, hoặc BINH_THUONG)"
+                f"{', đây là lượt CUỐI' if con_lai == 1 else ''}." if luot + 1 >= so_luot - 1 else "")
         messages.append({"role": "user", "content": f"KẾT QUẢ {hd or 'lỗi'}:\n{ket_qua}\n\n"
                                                     f"Lượt {luot + 1}/{so_luot}.{nhac} Trả về JSON hành động tiếp theo."})
     return {"ket_qua": "HET_LUOT", "ma": None, "bang_chung": [], "giai_thich": "",
