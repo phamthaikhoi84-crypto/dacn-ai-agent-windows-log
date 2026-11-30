@@ -374,5 +374,6 @@ fine-tune đúng với cách hỏi hiện tại.
 
 ### Hạn chế
 
-- Chưa có mẫu BINH_THUONG: chờ Khôi chốt nguồn log máy thật của nhóm, sẽ bổ sung sau.
+- Không có mẫu BINH_THUONG (Khôi chốt): đã đếm trên log máy nhóm (log Dũng, 353 phiên), chỉ đúng 1 phiên đủ dấu vết của bất kỳ kỹ thuật nào, và phiên đó vẫn dưới ngưỡng 0,5 nên không được chọn làm ứng viên — không đủ để lấy làm mẫu BINH_THUONG thật.
 - T1136.001 và T1070.001 có rất ít mẫu (1 và 3), vì ít file Splunk của 2 kỹ thuật này tạo ra phiên đủ điểm + đủ dấu vết để lọt tới bước gọi SLM.
+- Đã thử hạ ngưỡng xuống 0,3 cho riêng 2 kỹ thuật này: số mẫu không đổi (vẫn 3 và 1), nên giữ nguyên bản ngưỡng 0,5.

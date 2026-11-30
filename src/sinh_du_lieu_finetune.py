@@ -164,6 +164,7 @@ def main():
     ap.add_argument("--so-ung-vien", type=int, default=3)
     ap.add_argument("--ra", default=os.path.join(GOC_REPO, "data", "finetune-tuan8.jsonl"))
     ap.add_argument("--gioi-han-file", type=int, default=0, help="chi xu ly N file dau (thu nhanh)")
+    ap.add_argument("--chi-ky-thuat", nargs="*", default=None, help="chi xu ly file co ky thuat nam trong danh sach nay")
     a = ap.parse_args()
 
     mh = agent.nap_mo_hinh(a.mo_hinh)
@@ -174,6 +175,9 @@ def main():
     theo_file = collections.defaultdict(list)
     for r in dong:
         theo_file[r["Tep"]].append(r["KyThuat"])
+
+    if a.chi_ky_thuat:
+        theo_file = {tep: kt for tep, kt in theo_file.items() if set(kt) & set(a.chi_ky_thuat)}
 
     danh_sach = list(theo_file.items())
     if a.gioi_han_file:
