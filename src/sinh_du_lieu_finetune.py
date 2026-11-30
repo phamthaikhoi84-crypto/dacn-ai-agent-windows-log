@@ -124,14 +124,15 @@ def xu_ly_file(duong_dan, ds_ky_thuat, mh, nguong, so_ung_vien):
                 chon = m
                 break
 
-        if chon:
-            vi_tri = vi_tri_bang_chung(cac_dong, ds_loc, set(dv[chon]["su_kien"]))
-            mau.append({"ma_ky_thuat": chon, "cac_dong": cac_dong, "ung_vien": ung_vien,
-                        "dv": dv, "bang_chung": vi_tri, "ly_do": ly_do_tan_cong(chon, dv[chon])})
-        else:
-            du_m = [m for m in ung_vien if dv[m]["du"]]
-            mau.append({"ma_ky_thuat": "BINH_THUONG", "cac_dong": cac_dong, "ung_vien": ung_vien,
-                        "dv": dv, "bang_chung": [], "ly_do": ly_do_binh_thuong(du_m)})
+        if not chon:
+            continue  # du dau vet nhung khong khop chuoi da biet: BO QUA, khong con suy ra binh thuong
+
+        vi_tri = vi_tri_bang_chung(cac_dong, ds_loc, set(dv[chon]["su_kien"]))
+        if not vi_tri:
+            continue  # khong tim duoc vi tri bang chung thuc trong dong_log: BO QUA, khong bia bang chung
+
+        mau.append({"ma_ky_thuat": chon, "cac_dong": cac_dong, "ung_vien": ung_vien,
+                    "dv": dv, "bang_chung": vi_tri, "ly_do": ly_do_tan_cong(chon, dv[chon])})
 
     con.close()
     return mau

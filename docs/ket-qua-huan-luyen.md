@@ -347,44 +347,32 @@ Toàn bộ 54 phiên đều báo nhầm đúng 1 kỹ thuật duy nhất: T1547.
 
 ### Nguồn và cách sinh
 
-Dữ liệu fine-tune cho bước kết luận của SLM được sinh hoàn toàn từ **log huấn luyện**
-(`data/nhan-file.csv` + thư mục Splunk dùng để train `models/mau_chuoi.json`). Không
-dùng bộ thử, bộ phát triển, hay log T1.
+Dữ liệu fine-tune cho bước kết luận của SLM được sinh hoàn toàn từ **log huấn luyện** (`data/nhan-file.csv` + thư mục Splunk dùng để train `models/mau_chuoi.json`). Không dùng bộ thử, bộ phát triển, hay log T1.
 
-Với mỗi file đã gán nhãn (`DungHuanLuyen = co`, 45 file), script
-`src/sinh_du_lieu_finetune.py` chạy lại đúng bước 1-3 của `agent.py` (gom phiên →
-chấm điểm bằng mô hình mẫu chuỗi bản 1 → kiểm tra dấu vết bắt buộc DuckDB), để có
-đúng danh sách ứng viên và dòng log sẽ gửi SLM như lúc agent chạy thật. Phiên không
-qua ngưỡng 0,5 hoặc không có ứng viên nào đủ dấu vết thì bỏ qua (SLM không được gọi
-ở chế độ thật, nên không sinh mẫu cho trường hợp đó).
+Với mỗi file đã gán nhãn (`DungHuanLuyen = co`, 45 file), script `src/sinh_du_lieu_finetune.py` chạy lại đúng bước 1-3 của `agent.py` (gom phiên → chấm điểm bằng mô hình mẫu chuỗi bản 1 → kiểm tra dấu vết bắt buộc DuckDB), để có đúng danh sách ứng viên và dòng log sẽ gửi SLM như lúc agent chạy thật. Phiên không qua ngưỡng 0,5 hoặc không có ứng viên nào đủ dấu vết thì bỏ qua (SLM không được gọi ở chế độ thật, nên không sinh mẫu cho trường hợp đó).
 
-Với phiên còn lại, nhãn thật được gán bằng cách đối chiếu bằng chứng với chuỗi hành
-vi đã biết (`gan_nhan.lay_chuoi`) của kỹ thuật gán cho file: trùng thì nhãn là mã kỹ
-thuật đó; không trùng với kỹ thuật nào thì nhãn là BINH_THUONG (đây là phần hạ tầng/
-nền nằm chung file Splunk — Ansible, Caldera, forwarder — không phải log thật của
-nhóm). Phiên mà kỹ thuật thật không nằm trong danh sách ứng viên hoặc không đủ dấu
-vết thì bỏ qua.
+Với phiên còn lại, nhãn thật được gán bằng cách đối chiếu bằng chứng với chuỗi hành vi đã biết (`gan_nhan.lay_chuoi`) của kỹ thuật gán cho file: trùng thì nhãn là mã kỹ thuật đó. Phiên đủ dấu vết nhưng không trùng với chuỗi đã biết thì **bỏ qua, không gán BINH_THUONG** — bản đầu từng gán các phiên này là bình thường, nhưng Khôi chỉ ra sai: trong 1 file minh họa 1 kỹ thuật, phần còn lại (cài Invoke-AtomicRedTeam, chạy mimikatz cho mục đích khác, PowerShell mã hóa...) vẫn là hoạt động liên quan tấn công, không phải hoạt động bình thường thật, nên không thể dùng làm nhãn BINH_THUONG. Mẫu có bằng chứng không tìm lại được vị trí dòng log thật (1 mẫu T1021.001) cũng bị loại, không bịa số dòng.
 
-Mỗi dòng `.jsonl` là `{"messages": [system, user, assistant]}`, prompt dùng đúng
-`_tao_prompt_moi` của `slm.py` (có BINH_THUONG + trạng thái bằng chứng DuckDB), để
+**Mẫu BINH_THUONG sẽ lấy từ log máy thật của nhóm (Khôi chốt nguồn cụ thể sau), chưa có trong file hiện tại.**
+
+Mỗi dòng `.jsonl` là `{"messages": [system, user, assistant]}`, prompt dùng đúng `_tao_prompt_moi` của `slm.py` (có BINH_THUONG + trạng thái bằng chứng DuckDB), để
 fine-tune đúng với cách hỏi hiện tại.
 
-### Số mẫu theo nhãn
+### Số mẫu theo nhãn (bản sửa sau góp ý của Khôi)
 
 | Nhãn | Số mẫu |
 |---|---|
-| BINH_THUONG | 98 |
 | T1059.001 | 24 |
-| T1021.001 | 8 |
+| T1021.001 | 7 |
 | T1053.005 | 7 |
 | T1547.001 | 7 |
 | T1105 | 6 |
 | T1003.001 | 5 |
 | T1070.001 | 3 |
 | T1136.001 | 1 |
-| **Tổng** | **159** |
+| **Tổng (toàn bộ tấn công)** | **60** |
 
 ### Hạn chế
 
+- Chưa có mẫu BINH_THUONG: chờ Khôi chốt nguồn log máy thật của nhóm, sẽ bổ sung sau.
 - T1136.001 và T1070.001 có rất ít mẫu (1 và 3), vì ít file Splunk của 2 kỹ thuật này tạo ra phiên đủ điểm + đủ dấu vết để lọt tới bước gọi SLM.
-- Bằng chứng (`bang_chung`) đôi khi thiếu 1 vị trí trùng lặp khi 2 sự kiện khác nhau sinh ra cùng một dòng log hiển thị (ví dụ 2 lần cùng một tiến trình con mở bộ nhớ lsass.exe ở 2 mốc thời gian khác nhau nhưng hiển thị giống hệt nhau vì dòng log chỉ ghi giờ:phút:giây, không có mili giây) — các vị trí được chọn vẫn là bằng chứng thật, chỉ chưa liệt kê hết.
