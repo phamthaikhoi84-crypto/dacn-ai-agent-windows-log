@@ -316,6 +316,11 @@ class CongCu:
             dong += [f"    {self.bang.van_ban(s)}" for s in so]
         if ma not in self.ung_vien:
             dong.append(f"Lưu ý: {ma} KHÔNG nằm trong danh sách ứng viên nên không được kết luận.")
+        elif du:
+            vd = sorted({self.bang.vi_tri[k] for _, cac_k in kq for k in cac_k if k in self.bang.vi_tri})[:2]
+            dong.append(f"Bước tiếp theo: nếu các dòng trên là hành vi tấn công thật thì gọi ket_luan với "
+                        f"\"ma\": \"{ma}\" và \"bang_chung\": {vd}; nếu là hoạt động hợp lệ thì ket_luan với "
+                        f"\"ma\": \"BINH_THUONG\"; nếu chưa chắc thì lay_log_quanh hoặc tra_mitre.")
         return True, "\n".join(dong)
 
     # --- ket_luan: trả (hợp lệ, nội dung, kết luận hay None)
@@ -340,10 +345,32 @@ class CongCu:
                 ly_do.append(f"không dòng nào trong {', '.join(f'L{s}' for s in hop_le)} là sự kiện dấu vết bắt "
                              f"buộc của {ma}; dùng kiem_dau_vet để xem dấu vết nằm ở dòng nào")
         if ly_do:
-            return False, "KẾT LUẬN BỊ TỪ CHỐI: " + "; ".join(ly_do) + ". Hãy điều tra tiếp hoặc kết luận khác.", None
+            goi_y = ""
+            if ma in self.ung_vien and self.dv[ma]["du"]:     # chỉ sai phần bằng chứng: chỉ ra dòng dấu vết
+                cac_k = [k for _, ks in dau_vet_theo_su_kien(self.con, ma, self.ds) for k in ks]
+                self.bang.them([self.theo_khoa[k] for k in cac_k if k in self.theo_khoa])
+                so_dv = sorted({self.bang.vi_tri[k] for k in cac_k if k in self.bang.vi_tri})
+                if so_dv:
+                    goi_y = (f" Dấu vết bắt buộc của {ma} nằm ở dòng {', '.join(f'L{s}' for s in so_dv)}:\n"
+                             + "\n".join(self.bang.van_ban(s) for s in so_dv)
+                             + f"\nMuốn kết luận {ma} thì gọi lại ket_luan với \"bang_chung\": {so_dv[:3]} "
+                               f"(số nguyên); nếu đây là hoạt động hợp lệ thì ket_luan với \"ma\": \"BINH_THUONG\".")
+            return False, "KẾT LUẬN BỊ TỪ CHỐI: " + "; ".join(ly_do) + "." + (goi_y or
+                                                                            " Hãy điều tra tiếp hoặc kết luận khác."), None
         return True, (f"Kiểm chứng {ma}: nằm trong ứng viên: có | đủ dấu vết: có | "
                       f"bằng chứng có thật và là dấu vết: có ({', '.join(f'L{s}' for s in hop_le)})"), \
             {"ma": ma, "bang_chung": [self.bang.van_ban(s) for s in hop_le]}
+
+
+def khoa_hanh_dong(hd, ts):
+    """Khóa để phát hiện gọi lặp: chỉ xét tham số của chính hành động đó (SLM hay kèm tham số thừa)."""
+    if hd in ("tra_mitre", "kiem_dau_vet"):
+        return (hd, chuan_ma(ts.get("ma")))
+    if hd == "tra_event_id":
+        return (hd, str(ts.get("id")).strip())
+    if hd == "lay_log_quanh":
+        return (hd, str(ts.get("thoi_diem")).strip().upper().lstrip("L"), str(ts.get("phut", 2)))
+    return (hd, json.dumps(ts, sort_keys=True, ensure_ascii=False))
 
 
 def chuan_ma(x):
@@ -439,6 +466,7 @@ Các hành động:
 
 Quy tắc:
 - Chỉ kết luận một kỹ thuật khi: mã nằm trong danh sách ứng viên, kiem_dau_vet báo ĐỦ, và bang_chung là 1-3 số dòng thể hiện trực tiếp hành vi (dòng dấu vết).
+- ket_luan một mã kỹ thuật BẮT BUỘC có bang_chung là danh sách số nguyên, ví dụ [15, 16] cho dòng L15, L16. Thiếu bang_chung thì bị từ chối.
 - Kết luận BINH_THUONG (bang_chung là []) khi log cho thấy hoạt động có lý do hợp lệ: cài đặt, cập nhật, quản trị, phần mềm hệ thống.
 - Không đoán. Chưa chắc thì gọi công cụ lấy thêm thông tin. Không lặp lại hành động đã gọi.
 - Tối đa {so_luot} lượt. Hết lượt mà chưa kết luận thì phiên bị ghi CHƯA XÁC NHẬN.
@@ -515,12 +543,13 @@ def dieu_tra(con, may, logon, ds, ds_loc, ung_vien, diem, dv, ham_dong,
             giai_thich = str(du_lieu.get("giai_thich", "")).strip()
             ghi(f"       SLM nghĩ: {giai_thich[:300]}")
             ghi(f"       Hành động: {mo_ta_hanh_dong(hd, ts)}")
-            khoa_goi = (hd, json.dumps(ts, sort_keys=True, ensure_ascii=False))
+            khoa_goi = khoa_hanh_dong(hd, ts)
             if hd not in HANH_DONG:
                 ket_qua = f"Không có hành động '{hd}'. Chọn một trong: {', '.join(HANH_DONG)}."
             elif hd != "ket_luan" and khoa_goi in da_goi:
-                ket_qua = (f"Bạn đã gọi đúng hành động này ở lượt {da_goi[khoa_goi]}, kết quả không đổi. "
-                           f"Chọn hành động khác hoặc ket_luan.")
+                ket_qua = (f"Bạn đã gọi đúng hành động này ở lượt {da_goi[khoa_goi]}, kết quả không đổi, xem lại kết "
+                           f"quả lượt đó. Không gọi lặp nữa: chọn hành động khác hoặc ket_luan (mã kỹ thuật kèm "
+                           f"bang_chung là số dòng, hoặc BINH_THUONG).")
             elif hd == "ket_luan":
                 _, ket_qua, xong = cong_cu.ket_luan(ts)
             else:
@@ -536,7 +565,8 @@ def dieu_tra(con, may, logon, ds, ds_loc, ung_vien, diem, dv, ham_dong,
         con_lai = so_luot - luot
         if con_lai == 0:
             break
-        nhac = " Đây là lượt CUỐI: phải gọi ket_luan." if con_lai == 1 else ""
+        nhac = (" Đây là lượt CUỐI: phải gọi ket_luan (mã kỹ thuật kèm bang_chung là số dòng, hoặc BINH_THUONG)."
+                if con_lai == 1 else "")
         messages.append({"role": "user", "content": f"KẾT QUẢ {hd or 'lỗi'}:\n{ket_qua}\n\n"
                                                     f"Lượt {luot + 1}/{so_luot}.{nhac} Trả về JSON hành động tiếp theo."})
     return {"ket_qua": "HET_LUOT", "ma": None, "bang_chung": [], "giai_thich": "",
