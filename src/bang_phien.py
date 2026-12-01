@@ -8,11 +8,13 @@ Ra 2 file (mặc định trong output/bang_phien/):
   bang_phien.csv     mỗi phiên 1 dòng:
                      Tep, Phien, May, LogonId, NguoiDung, BatDauUTC, KetThucUTC, SoSuKien, Loai, NhanThat
                      Loai: tan_cong (phiên được gán nhãn) | con_lai (phiên khác trong file tấn công) | binh_thuong
-  su_kien_phien.csv  mỗi sự kiện agent đọc được 1 dòng: Tep, RecordID, EventID, ThoiGianUTC, Phien
-                     -> gán cảnh báo theo (Tep, RecordID) là CHÍNH XÁC, không phụ thuộc giờ.
+  su_kien_phien.csv  mỗi sự kiện agent đọc được 1 dòng: Tep, May, RecordID, EventID, ThoiGianUTC, Phien
+                     -> gán cảnh báo theo (May, RecordID, EventID) là CHÍNH XÁC, không phụ thuộc giờ.
 
 Cách gán cảnh báo Sigma vào phiên (đề xuất cho T2):
-  1. Cảnh báo có RecordID và thuộc file đang xét: tra su_kien_phien.csv theo (Tep, RecordID, EventID).
+  1. Tra su_kien_phien.csv theo (May, RecordID, EventID), với May = cột Computer của Hayabusa.
+     KHÔNG ghép theo giờ: giờ ở đây là UtcTime của Sysmon, còn Timestamp của Hayabusa là TimeCreated của
+     Windows; hai giờ này lệch nhau vài mili giây ở khoảng 98% sự kiện (đã đo trên log T1 và log Dũng).
   2. Không tra được (vd sự kiện agent không đọc như Event 4688, 4624): lấy phiên cùng máy có
      BatDauUTC <= thời điểm cảnh báo <= KetThucUTC; nhiều phiên trùng giờ thì ghi tất cả và đánh dấu "mo_ho".
   Giờ trong bảng là UTC (UtcTime của Sysmon). Hayabusa mặc định in giờ máy: chạy Hayabusa với --UTC.
@@ -54,7 +56,7 @@ def main():
     w_phien, w_sk = csv.writer(f_phien), csv.writer(f_sk)
     w_phien.writerow(["Tep", "Phien", "May", "LogonId", "NguoiDung", "BatDauUTC", "KetThucUTC", "SoSuKien",
                       "Loai", "NhanThat"])
-    w_sk.writerow(["Tep", "RecordID", "EventID", "ThoiGianUTC", "Phien"])
+    w_sk.writerow(["Tep", "May", "RecordID", "EventID", "ThoiGianUTC", "Phien"])
 
     loi, tong_phien = [], 0
     for t in cac_tep:
@@ -81,7 +83,7 @@ def main():
                               f"{ds[0]['thoi_gian']:%Y-%m-%d %H:%M:%S.%f}"[:23],
                               f"{ds[-1]['thoi_gian']:%Y-%m-%d %H:%M:%S.%f}"[:23], len(ds), loai, nhan])
             for e in ds:
-                w_sk.writerow([t["tep"], e["record_id"], e["event_id"],
+                w_sk.writerow([t["tep"], e["may"], e["record_id"], e["event_id"],
                                f"{e['thoi_gian']:%Y-%m-%d %H:%M:%S.%f}"[:23], so])
         tong_phien += len(phien_list)
         print(f"     {len(phien_list)} phiên", flush=True)
