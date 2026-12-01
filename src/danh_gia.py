@@ -26,6 +26,15 @@ Cách chạy (PowerShell, ở thư mục gốc repo, mở Ollama trước nếu 
   python src\\danh_gia.py --thu-muc D:\\DoAnChuyenNganh\\log --che-do khong-slm      (chạy nhanh, không cần Ollama)
   python src\\danh_gia.py --thu-muc D:\\DoAnChuyenNganh\\log --khong-do-som          (bỏ phần đo độ sớm)
   python src\\danh_gia.py --thu-muc D:\\DoAnChuyenNganh\\log --chi-tan-cong          (chỉ file tấn công: đo phát hiện + độ sớm)
+  python src\\danh_gia.py --bo-thu data\\bo-phat-trien-so-sanh-v1-v2.csv --thu-muc D:\\DoAnChuyenNganh\\log-phat-trien
+         --che-do khong-slm dieu-tra --khong-do-som [--nguong 0.3] --ra output\\k2-nguong05
+                                                   (tuần 8, K2: vòng lặp điều tra; chế độ dieu-tra không đo độ sớm)
+Chỉ số theo phiên (tuần 8, K3), mục "Chỉ số" trong bang.md:
+  TP = phiên tấn công KẾT LUẬN đúng mã; FN = phiên tấn công còn lại;
+  FP = phiên log bình thường bị KẾT LUẬN + phiên tấn công KẾT LUẬN sai mã; TN = phiên bình thường không bị KẾT LUẬN.
+  Precision, Recall, F1; tỷ lệ báo nhầm = FP trên log bình thường / số phiên bình thường;
+  thời gian trung bình mỗi phiên (mọi phiên, và riêng phiên có hỏi SLM) và mỗi file.
+  Phiên "còn lại" trong file tấn công không tính vào chỉ số (không rõ nhãn), giống Sigma (T2).
 Kết quả:
   output\\danh_gia\\bang.md              bảng để chép vào tuan-5.md / docs/models.md
   output\\danh_gia\\ket_qua_phien.csv    từng phiên, từng chế độ
@@ -57,7 +66,8 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 GOC_REPO = agent.GOC_REPO
-CHE_DO = {"co-slm": "Có SLM", "khong-slm": "Không SLM"}
+CHE_DO = {"co-slm": "Có SLM", "khong-slm": "Không SLM", "dieu-tra": "Vòng lặp điều tra"}
+CHE_DO_SLM = ("co-slm", "dieu-tra")          # các chế độ có gọi SLM
 KET_QUA = ("BINH_THUONG", "CHUA_XAC_NHAN", "KET_LUAN", "LOI_SLM")
 
 
@@ -143,6 +153,16 @@ class DemSLM:
         self.goc = agent.goi_mo_hinh_ngon_ngu
         self.nho, self.so_lan, self.giay = {}, 0, 0.0
         agent.goi_mo_hinh_ngon_ngu = self
+        import dieu_tra                       # vòng lặp điều tra gọi Ollama qua dieu_tra.goi_ollama
+        self.goc_ollama = dieu_tra.goi_ollama
+        dieu_tra.goi_ollama = self.goi_ollama
+
+    def goi_ollama(self, *args, **kwargs):
+        """Đếm từng lượt của vòng lặp điều tra (mỗi lượt là 1 lần hỏi SLM). Không nhớ câu trả lời."""
+        kq = self.goc_ollama(*args, **kwargs)
+        self.so_lan += 1
+        self.giay += kq[3]
+        return kq
 
     def __call__(self, dong_log, ung_vien, dv, khong_slm=False):
         if khong_slm:
@@ -212,6 +232,7 @@ def mo_csdl(duong, thu_muc_ra):
 
 def do_file(t, duong, che_do, mh, a, dem, thu_muc_ra):
     a.khong_slm = che_do == "khong-slm"
+    a.dieu_tra = che_do == "dieu-tra"
     bat_dau = time.perf_counter()
     con = mo_csdl(duong, thu_muc_ra)
     giay_nap = time.perf_counter() - bat_dau
@@ -237,7 +258,9 @@ def do_file(t, duong, che_do, mh, a, dem, thu_muc_ra):
                 loai, dung = "con_lai", set()
             lan_truoc = dem.so_lan if dem else 0
             giay_truoc = dem.giay if dem else 0.0
+            t0 = time.perf_counter()
             kq, ma, d, chu = chay_phien(so, khoa, ds, con, mh, a)
+            giay_phien = time.perf_counter() - t0
             if chu.strip():
                 chi_tiet.write(f"##### nhãn thật: {loai} {','.join(sorted(dung))}\n{chu}\n")
                 chi_tiet.flush()
@@ -245,10 +268,11 @@ def do_file(t, duong, che_do, mh, a, dem, thu_muc_ra):
                  "loai": loai, "nhan_that": ";".join(sorted(dung)), "che_do": che_do, "ket_qua": kq,
                  "ma": ma or "", "diem": round(d, 3), "dung": "", "do_som_su_kien": "", "do_som_giay": "",
                  "buoc_do_som": "", "so_lan_hoi_slm": (dem.so_lan - lan_truoc) if dem else 0,
-                 "giay_slm": round((dem.giay - giay_truoc) if dem else 0.0, 1)}
+                 "giay_slm": round((dem.giay - giay_truoc) if dem else 0.0, 1),
+                 "giay_phien": round(giay_phien, 3)}
             if loai == "tan_cong":
                 h["dung"] = int(kq == "KET_LUAN" and ma in dung)
-                if h["dung"] and not a.khong_do_som:
+                if h["dung"] and not a.khong_do_som and che_do != "dieu-tra":
                     k, giay, buoc = do_som(so, khoa, ds, con, mh, a, dung, dem, a.toi_da_slm_do_som)
                     h["do_som_su_kien"] = k if k else "chua_do_duoc"
                     h["do_som_giay"] = round(giay, 1) if k else ""
@@ -284,6 +308,33 @@ def tong_hop(hang):
     }
 
 
+def chi_so(hang):
+    """Chỉ số theo phiên (tuần 8, K3). Phiên 'con_lai' không tính."""
+    tc = [h for h in hang if h["loai"] == "tan_cong"]
+    bt = [h for h in hang if h["loai"] == "binh_thuong"]
+    tp = sum(h["dung"] == 1 for h in tc)
+    sai = sum(h["ket_qua"] == "KET_LUAN" and h["dung"] != 1 for h in tc)
+    fp_bt = sum(h["ket_qua"] == "KET_LUAN" for h in bt)
+    fn, fp, tn = len(tc) - tp, fp_bt + sai, len(bt) - fp_bt
+    p = tp / (tp + fp) if tp + fp else None
+    r = tp / (tp + fn) if tp + fn else None
+    f1 = 2 * p * r / (p + r) if p and r else (0.0 if p is not None and r is not None else None)
+    co_slm = [h for h in hang if h["so_lan_hoi_slm"]]
+    so_file = len({h["tep"] for h in hang})
+    tong_giay = sum(h.get("giay_phien", 0) for h in hang)
+    return {"tp": tp, "fn": fn, "fp": fp, "fp_bt": fp_bt, "sai": sai, "tn": tn, "bt": len(bt),
+            "p": p, "r": r, "f1": f1, "bao_nham": fp_bt / len(bt) if bt else None,
+            "giay_phien": tong_giay / len(hang) if hang else 0.0,
+            "so_slm": len(co_slm),
+            "giay_phien_slm": sum(h["giay_phien"] for h in co_slm) / len(co_slm) if co_slm else None,
+            "luot_tb": sum(h["so_lan_hoi_slm"] for h in co_slm) / len(co_slm) if co_slm else None,
+            "giay_file": tong_giay / so_file if so_file else 0.0}
+
+
+def so(x, n=3):
+    return "-" if x is None else f"{x:.{n}f}".replace(".", ",")
+
+
 def viet_bang(hang, cac_che_do, thong_tin, bo_qua, loi_file, thoi_gian):
     o = ["# Kết quả đánh giá: có SLM và không SLM", ""]
     o += [f"- {k}: {v}" for k, v in thong_tin.items()]
@@ -298,9 +349,26 @@ def viet_bang(hang, cac_che_do, thong_tin, bo_qua, loi_file, thoi_gian):
     for cd in cac_che_do:
         t = tong_hop([h for h in hang if h["che_do"] == cd and not h["da_chinh"]])
         som = f"{t['som']:g} ({t['so_som']} phiên)" if t["som"] is not None else "-"
-        slm = f"{t['lan_slm']} lần, {t['giay_slm']:.0f} giây" if cd == "co-slm" else "-"
+        slm = f"{t['lan_slm']} lần, {t['giay_slm']:.0f} giây" if cd in CHE_DO_SLM else "-"
         o.append(f"| {CHE_DO[cd]} | {ti_le(t['dung'], t['tc'])} | {t['sai_ma']} | {t['sot_bt']} / {t['sot_cxn']} / {t['sot_loi']} "
                  f"| {ti_le(t['nham'], t['bt'])} phiên | {som} | {t['loi']} | {slm} | {thoi_gian.get(cd, 0):.0f} giây |")
+    o.append("")
+
+    o += ["## Chỉ số theo phiên (precision, recall, F1, báo nhầm, thời gian)", "",
+          "Dòng 'mọi file' gồm cả file đã dùng để chỉnh agent (vd log Dũng, log Thiên tuần 1 trên bộ phát triển): "
+          "báo nhầm ở các file này nghiêng có lợi cho agent. Phiên 'còn lại' của file tấn công không tính.", "",
+          "| Chế độ | Phạm vi | TP | FN | FP (bình thường + sai mã) | TN | Precision | Recall | F1 "
+          "| Tỷ lệ báo nhầm | Giây TB/phiên | Phiên có hỏi SLM: số, giây TB, lượt TB | Giây TB/file |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for cd in cac_che_do:
+        for ten_pv, chon in (("file chưa dùng để chỉnh", lambda h: not h["da_chinh"]), ("mọi file", lambda h: True)):
+            c = chi_so([h for h in hang if h["che_do"] == cd and chon(h)])
+            slm = (f"{c['so_slm']}, {so(c['giay_phien_slm'], 1)}, {so(c['luot_tb'], 1)}"
+                   if cd in CHE_DO_SLM else "-")
+            bn = f"{so(100 * c['bao_nham'], 2)}% ({c['fp_bt']}/{c['bt']})" if c["bao_nham"] is not None else "-"
+            o.append(f"| {CHE_DO[cd]} | {ten_pv} | {c['tp']} | {c['fn']} | {c['fp']} ({c['fp_bt']} + {c['sai']}) "
+                     f"| {c['tn']} | {so(c['p'])} | {so(c['r'])} | {so(c['f1'])} | {bn} | {so(c['giay_phien'], 2)} "
+                     f"| {slm} | {so(c['giay_file'], 1)} |")
     o.append("")
 
     o += ["## Báo nhầm theo từng máy (log bình thường, số CHÍNH THỨC)", "",
@@ -391,8 +459,9 @@ def main():
     ap.add_argument("--chi-tan-cong", action="store_true",
                     help="chỉ chạy các file tấn công (bỏ log bình thường), dùng khi chỉ cần đo phát hiện và độ sớm")
     ap.add_argument("--ra", default=os.path.join(GOC_REPO, "output", "danh_gia"))
+    ap.add_argument("--so-luot", type=int, default=6, help="số lượt tối đa của vòng lặp điều tra (chế độ dieu-tra)")
     a = ap.parse_args()
-    a.chi_tiet, a.in_dong_slm = False, False
+    a.chi_tiet, a.in_dong_slm, a.dieu_tra = False, False, False
 
     cac_tep, bo_qua = doc_bo_thu(a.bo_thu)
     if a.chi_tan_cong:
@@ -425,7 +494,7 @@ def main():
             if t["tep"] not in duong_file:
                 continue
             print(f"  {t['tep']} ({t['loai']}) ...", flush=True)
-            h, loi = do_file(t, duong_file[t["tep"]], cd, mh, a, dem if cd == "co-slm" else None, a.ra)
+            h, loi = do_file(t, duong_file[t["tep"]], cd, mh, a, dem if cd in CHE_DO_SLM else None, a.ra)
             if loi:
                 print(f"     BỎ: {loi}")
                 if (t["tep"], loi) not in loi_file:
@@ -441,7 +510,8 @@ def main():
         "Ngày chạy": time.strftime("%Y-%m-%d %H:%M"),
         "Commit": git_commit(),
         "Mô hình mẫu chuỗi": f"{os.path.basename(a.mo_hinh)} (sha256 {bam}), ngưỡng {a.nguong}, {a.so_ung_vien} ứng viên",
-        "SLM": os.environ.get("SLM_MODEL", "phi4-mini:latest") if "co-slm" in a.che_do else "(không chạy)",
+        "SLM": os.environ.get("SLM_MODEL", "phi4-mini:latest") if set(a.che_do) & set(CHE_DO_SLM) else "(không chạy)",
+        "Vòng lặp điều tra": f"tối đa {a.so_luot} lượt" if "dieu-tra" in a.che_do else "(không chạy)",
         "Luật Startup": "BẬT (LUAT_STARTUP=1)" if getattr(agent, "LUAT_STARTUP", False) else "tắt",
         "Cách hỏi SLM": ("MỚI (SLM_PROMPT_MOI=1)" if os.environ.get("SLM_PROMPT_MOI", "").strip() == "1" else "cũ")
                         if "co-slm" in a.che_do else "(không chạy)",
