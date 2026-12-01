@@ -112,4 +112,5 @@ Chi tiết theo kỹ thuật (đúng kỹ thuật / có cảnh báo bất kỳ):
   với 21 phiên tấn công) — một tỉ lệ báo nhầm nhỏ (5%) trên tập bình thường
   lớn vẫn tạo ra nhiều FP tuyệt đối hơn số TP.
 - Vẫn thiếu T1021.001, T1003.001, T1070.001 trong bộ phát triển — nếu muốn so
+- **Lưu ý về tính công bằng:** log Dũng và log Thiên tuần 1 đã được dùng để chỉnh sửa agent trong lúc phát triển (đánh dấu đã dùng để chỉnh trong bộ dữ liệu), nên trên 2 log này agent có lợi thế hơn Sigma khi so sánh tỉ lệ báo nhầm — chưa phải so sánh công bằng giữa 2 phương pháp. So sánh công bằng thực sự sẽ là lần đo cuối trên bộ thử + log máy lạ (chưa từng dùng để chỉnh agent). src/bang_phien.py và src/doi_chieu_sigma.py giữ nguyên để chạy lại cho lần đo cuối đó.
   sánh đầy đủ 8 kỹ thuật cần bổ sung dữ liệu cho 3 kỹ thuật này.
