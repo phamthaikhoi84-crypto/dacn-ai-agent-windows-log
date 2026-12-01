@@ -61,9 +61,14 @@ DAU_VET = {
         ("Tạo tài khoản cục bộ: net user ... /add, New-LocalUser",
          r"event_id = 1 AND regexp_matches(command_line, 'net1?(\.exe)?.{0,2}\s+user\s.*/add|new-localuser', 'i')"),
     ],
+    # K5 tuần 8: chỉ tính GHI giá trị (Event 13 SetValue) vào đúng khóa \Run\ hoặc \RunOnce\.
+    # Bản cũ nhận cả Event 12/14 và mọi khóa chứa "\currentversion\run": thao tác XÓA giá trị (reg delete,
+    # gỡ phần mềm) là Event 12 DeleteValue nên bị tính nhầm là dấu vết; "\run" còn khớp cả RunServices, RunOnceEx...
+    # Không cần thêm cột EventType vào su_kien: ghi giá trị luôn sinh Event 13, xóa giá trị chỉ sinh Event 12.
     "T1547.001": [
-        ("Ghi khóa Run/RunOnce hoặc tạo file trong thư mục Startup",
-         r"(event_id IN (12, 13, 14) AND contains(lower(doi_tuong), '\currentversion\run'))"
+        ("Ghi giá trị vào khóa Run/RunOnce (Event 13) hoặc tạo file trong thư mục Startup",
+         r"(event_id = 13 AND (contains(lower(doi_tuong), '\currentversion\run\')"
+         r" OR contains(lower(doi_tuong), '\currentversion\runonce\')))"
          r" OR (event_id = 11 AND contains(lower(doi_tuong), '\start menu\programs\startup\'))"),
     ],
 }
