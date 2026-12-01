@@ -1,86 +1,117 @@
 ﻿# Tuần 8 — Kết quả Sigma (Hayabusa) trên bộ phát triển + log bình thường
 
 Cấu hình đã chốt trước khi chạy: xem `docs/ket-qua/tuan8-cau-hinh-sigma.md`.
+Đây là bản sửa sau khi Khôi review (3/12), sửa 3 lỗi đo so với bản đầu.
 
 ## Phạm vi dữ liệu
 
 Chạy K3 (`src/bang_phien.py`) trên bộ phát triển + log Dũng + log Thiên tuần 1
-(theo `data/bo-phat-trien-so-sanh-v1-v2.csv`). 23 file đưa vào, 10 file bị BỎ
-do số phiên gom được lệch với SoPhien trong bộ đo (agent cũng không được chấm
-trên các file này, nên không lệch công bằng giữa Sigma và agent). Còn lại
-3.119 phiên:
+(theo `data/bo-phat-trien-so-sanh-v1-v2.csv`). 23 file đưa vào, **10 file vẫn
+bị BỎ** do số phiên gom được lệch với SoPhien trong bộ đo. Đã kiểm tra: không
+phải do lấy nhầm file trùng tên (đã trỏ đúng 2 thư mục) hay do cache cũ (đã ép
+nạp lại từ đầu) — số liệu vẫn y hệt. **Đang chờ Khôi xác nhận** có phải cột
+SoPhien được tính từ phiên bản khác (gợi ý từ tên file
+`bo-phat-trien-so-sanh-v1-v2.csv`) với file đang có trên máy Thiên hay không.
+Kết quả dưới đây dùng tạm 13/23 file còn lại, sẽ chạy lại khi có file đúng.
+
+Còn lại 3.119 phiên:
 
 - 3.099 phiên `binh_thuong` (log Dũng 2.573 + log Thiên tuần 1 526)
 - 11 phiên `tan_cong` (có nhãn kỹ thuật rõ ràng): T1547.001 (4), T1053.005 (3),
   T1059.001 (2), T1136.001 (2)
-- 9 phiên `con_lai` (hoạt động khác trong file tấn công, không khớp đúng
-  chuỗi kỹ thuật được gán nhãn) — **loại khỏi phép đo** vì không rõ nhãn thật,
-  không thể giả định là bình thường (bài học từ T1: file tồn tại để minh họa
-  một kỹ thuật thì các hoạt động khác trong đó thường cũng liên quan tấn công,
-  không hẳn là bình thường)
+- 9 phiên `con_lai` — **loại khỏi phép đo** vì không rõ nhãn thật
 
-4 kỹ thuật T1105, T1021.001, T1003.001, T1070.001 **không có mặt** trong tập
-so sánh này: T1105 bị loại cả 3 file do lệch SoPhien; T1021.001, T1003.001,
-T1070.001 không có file nào trong bộ phát triển.
+4 kỹ thuật T1105, T1021.001, T1003.001, T1070.001 không có mặt trong tập so
+sánh này (T1105 bị loại cả 3 file do lệch SoPhien; 3 kỹ thuật kia không có
+trong bộ phát triển).
 
-## Phương pháp ghép cảnh báo Sigma với phiên của agent
+## Phương pháp ghép cảnh báo Sigma với phiên của agent (đã sửa)
 
 Script: `src/doi_chieu_sigma.py`.
 
-1. Ghép chính xác: mỗi cảnh báo Hayabusa (RecordID + EventID + thời điểm UTC)
-   tra trong `su_kien_phien.csv` (do K3 sinh ra) để biết nó thuộc file nào,
-   phiên nào.
-2. Với cảnh báo không ghép được bước 1 (ví dụ cảnh báo trên EventID mà agent
-   không nạp, như 4688/4624): ghép mờ hồ theo máy (Computer/May) và khoảng
-   thời gian của phiên (BatDauUTC–KetThucUTC), đánh dấu `mo_ho = True`.
-3. Cảnh báo không rơi vào khoảng thời gian của phiên nào (ví dụ hoạt động nền
-   của hệ thống khi không có phiên đăng nhập nào đang mở) thì không tính cho
-   bất kỳ phiên nào — không thiên lệch vì agent cũng không thể chấm phiên
-   không tồn tại.
+**3 lỗi đã sửa theo review của Khôi:**
 
-Kết quả ghép: 176.853 cảnh báo (medium trở lên) → 32.840 ghép chính xác,
-88.086 ghép được với đúng 1 phiên (gồm cả mờ hồ), 88.767 không rơi vào phiên
-nào (bỏ qua).
+1. **Ghép theo giờ sai trường thời gian** — bản đầu dùng cột `Timestamp` mặc
+   định của Hayabusa (đó là `TimeCreated`, thời điểm Windows ghi vào log,
+   lệch vài mili giây so với giờ thật). Đã sửa: lấy đúng trường `UtcTime`
+   (Sysmon tự ghi trong EventData — cùng giá trị với cột `ThoiGianUTC` của
+   K3) qua cột `AllFieldInfo` của Hayabusa (chạy với `-p all-field-info-verbose`
+   thay vì `-p standard`).
+
+   Khôi đề xuất ghép theo `(Computer, RecordID, EventID)` để bỏ qua giờ hoàn
+   toàn, nhưng khi thử thì TP ra 0 tuyệt đối. Kiểm tra trực tiếp phát hiện
+   `RecordID` của Hayabusa (đọc đúng `EventRecordID` gốc nhúng trong EVTX) và
+   `RecordID` của `su_kien_phien.csv` (do `doc_log.py` tự đánh số lại tuần tự
+   1,2,3... khi nạp, không giữ số gốc) là **hai con số khác nhau**, không bao
+   giờ khớp được — dù ghép theo máy hay theo tên file. Vì vậy vẫn phải ghép
+   theo giờ, chỉ là lấy đúng trường giờ.
+
+2. **TP phải đúng kỹ thuật** — chạy Hayabusa với profile `all-field-info-verbose`
+   (có cả `MitreTags`). TP tính khi phiên có cảnh báo mà `MitreTags` chứa
+   đúng mã kỹ thuật (`NhanThat`, ví dụ `T1547.001`) — so khớp chính xác theo
+   mã kỹ thuật con, không chấp nhận chỉ khớp mã kỹ thuật cha. Phiên tấn công
+   có cảnh báo nhưng sai kỹ thuật: tính cả FN (bỏ sót kỹ thuật đúng) và FP
+   (báo nhầm kỹ thuật sai), theo quy tắc của agent.
+
+3. **10 file lệch SoPhien** — đã thử trỏ `--thu-muc` chính xác vào 2 thư mục
+   (không trỏ rộng `C:\DACN-logs`) và ép nạp lại không dùng cache: kết quả
+   không đổi. Không phải lỗi script phía Thiên — đang chờ Khôi kiểm tra tiếp.
+
+**Hạn chế còn lại (chưa phải lỗi, chỉ là xấp xỉ):** 64.522/293.233 tổ hợp
+(Tep, EventID, UtcTime) trong `su_kien_phien.csv` bị trùng đúng mili giây
+(nhiều sự kiện registry/network xảy ra cùng lúc trong log lớn). Việc ghép chỉ
+cần biết "phiên có cảnh báo hay không" (không đếm số lần), nên trùng lặp
+không làm sai kết quả, trừ phần hiếm hoi hai sự kiện trùng y hệt giờ nhưng
+thuộc hai phiên khác nhau — không kiểm chứng được quy mô ảnh hưởng này trong
+phạm vi tuần này.
 
 ## Kết quả
 
-| | Có cảnh báo Sigma | Không cảnh báo | Tổng |
+### (1) Có cảnh báo Sigma bất kỳ (không phân biệt đúng/sai kỹ thuật)
+
+| | Có cảnh báo | Không cảnh báo | Tổng |
 |---|---|---|---|
-| tan_cong (nhãn thật) | TP = 8 | FN = 3 | 11 |
-| binh_thuong | FP = 775 | TN = 2.324 | 3.099 |
+| tan_cong | 9 | 2 | 11 |
+| binh_thuong | 155 | 2.944 | 3.099 |
 
-- **Precision** = 8 / (8+775) = **0,0102**
-- **Recall** = 8 / (8+3) = **0,7273**
-- **F1** = **0,0202**
-- **Tỉ lệ báo nhầm** (FP / (FP+TN)) = 775 / 3.099 = **0,2501** (25,01%)
+Precision = 0,0549 · Recall = 0,8182 · F1 = 0,1029
 
-Chi tiết theo kỹ thuật (trong 11 phiên tan_cong):
+### (2) Đúng kỹ thuật (chính thức — dùng cho so sánh với agent)
 
-| Kỹ thuật | Sigma phát hiện |
-|---|---|
-| T1547.001 | 4/4 |
-| T1059.001 | 2/2 |
-| T1136.001 | 2/2 |
-| T1053.005 | 0/3 |
+| | | Số lượng |
+|---|---|---|
+| TP (đúng kỹ thuật) | | 8 |
+| FN (bỏ sót kỹ thuật đúng) | trong đó có cảnh báo nhưng sai kỹ thuật | 3 (1) |
+| FP (báo nhầm) | từ binh_thuong + từ tan_cong sai kỹ thuật | 156 (155 + 1) |
+| TN | | 2.944 |
 
-Thời gian chạy Hayabusa (tham khảo, chưa so với thời gian chạy agent):
-bộ phát triển (27 file, 2,8 MiB) ~6 giây; log bình thường (2 file, 445 MiB)
-~1 phút 36 giây.
+- **Precision** = 0,0488
+- **Recall** = 0,7273
+- **F1** = 0,0914
+- **Tỉ lệ báo nhầm trên binh_thuong** (FP_binh_thuong / (FP_binh_thuong+TN)) = **0,0500** (5,00%)
+
+Chi tiết theo kỹ thuật (đúng kỹ thuật / có cảnh báo bất kỳ):
+
+| Kỹ thuật | Đúng kỹ thuật | Có cảnh báo bất kỳ |
+|---|---|---|
+| T1547.001 | 4/4 | 4/4 |
+| T1136.001 | 2/2 | 2/2 |
+| T1059.001 | 1/2 | 2/2 |
+| T1053.005 | 1/3 | 1/3 |
 
 ## Nhận xét
 
-- Sigma/Hayabusa phát hiện khá tốt 3/4 kỹ thuật có dữ liệu so sánh
-  (T1547.001, T1059.001, T1136.001: 100%), nhưng bỏ sót hoàn toàn T1053.005
-  (0/3) — kỹ thuật này liên quan đến Scheduled Task, có thể bộ luật Sigma
-  đang tải không khớp đúng cách Atomic Red Team tạo task trong môi trường
-  test.
-- Tỉ lệ báo nhầm 25% trên log bình thường là rất cao so với ngưỡng 0,5 của
-  agent — ngay cả khi đã chọn mức cảnh báo "medium trở lên" (bỏ qua
-  low/informational) để công bằng hơn. Điều này cho thấy dùng Sigma đơn
-  thuần để giám sát sẽ tạo ra rất nhiều cảnh báo nhầm cần người phân tích
-  xử lý thủ công, trong khi agent có thêm các bước xác minh (dấu vết bắt
-  buộc, gọi SLM phân tích ngữ cảnh) để giảm báo nhầm.
-- Phạm vi so sánh còn hạn chế: chỉ 4/8 kỹ thuật có đủ dữ liệu để so Sigma
-  với agent trên cùng phiên (T1105 bị loại do lệch số phiên, T1021.001/
-  T1003.001/T1070.001 không có trong bộ phát triển). Cần bổ sung dữ liệu
-  cho các kỹ thuật này nếu muốn so sánh đầy đủ 8 kỹ thuật.
+- Sau khi sửa lỗi ghép giờ, tỉ lệ báo nhầm giảm mạnh từ 25% (bản đầu, ghép mờ
+  hồ theo cửa sổ thời gian phiên) xuống còn 5% (ghép chính xác theo UtcTime).
+  Bản đầu đã thổi phồng FP rất nhiều vì phần lớn cảnh báo (81%) phải ghép mờ
+  hồ, gán bừa cho bất kỳ phiên nào trùng khung giờ.
+- Recall giữ ở mức 0,73 (đúng kỹ thuật) / 0,82 (bất kỳ kỹ thuật nào), tương tự
+  bản đầu — cho thấy khả năng phát hiện của Sigma không đổi nhiều, chỉ có độ
+  chính xác (Precision) là thực sự thấp (0,049) vì số phiên bình thường áp
+  đảo (3.099 so với 11 phiên tấn công).
+- T1059.001 có 1 phiên bị tính cả FN và FP: Sigma báo cảnh báo nhưng sai kỹ
+  thuật (có thể là cảnh báo chung chung không đặc hiệu cho T1059.001).
+  T1053.005 vẫn yếu nhất, chỉ đúng 1/3.
+- Phạm vi so sánh còn hạn chế: chỉ 4/8 kỹ thuật có đủ dữ liệu, và 10/23 file
+  bộ phát triển vẫn chưa dùng được (mục "Phạm vi dữ liệu" ở trên) — kết quả
+  này là tạm thời, sẽ cập nhật khi có file đúng từ Khôi.

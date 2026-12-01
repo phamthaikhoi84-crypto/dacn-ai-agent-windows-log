@@ -1,6 +1,21 @@
 ﻿# -*- coding: utf-8 -*-
-"""T2 tuan 8: ghep canh bao Hayabusa (Sigma) voi bang phien cua agent (K3),
-tinh TP/FP/FN/TN, Precision/Recall/F1, ty le bao nham tren bo phat trien + log binh thuong.
+"""T2 tuan 8 (ban sua lan 3): ghep canh bao Hayabusa (Sigma) voi bang phien
+cua agent (K3).
+
+Phat hien quan trong: RecordID cua Hayabusa (doc dung EventRecordID goc nhung
+trong EVTX) KHAC voi RecordID cua su_kien_phien.csv (doc_log.py tu danh so
+lai tuan tu 1,2,3... cho moi file khi nap) -> khong the ghep theo RecordID
+du la theo may hay theo ten file.
+
+Ghep dung: theo (Tep, EventID, UtcTime) - UtcTime lay tu truong EventData
+goc (qua cot AllFieldInfo, profile all-field-info-verbose cua Hayabusa),
+KHONG dung cot Timestamp mac dinh (do la TimeCreated, lech vai mili giay so
+voi UtcTime that su duoc Sysmon ghi trong EventData, cung la gia tri
+ThoiGianUTC trong su_kien_phien.csv).
+
+TP duoc tinh theo dung ky thuat (MitreTags chua dung ma NhanThat), khong chi
+"co canh bao bat ky". Phien tan_cong co canh bao nhung sai ky thuat: tinh FN
+(bo sot ky thuat dung) VA FP (bao nham ky thuat sai), theo quy tac cua agent.
 """
 import argparse
 import os
@@ -10,61 +25,33 @@ import pandas as pd
 GOC_REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def lay_utctime(s):
+    if not isinstance(s, str):
+        return None
+    for doan in s.split("¦"):
+        doan = doan.strip()
+        if doan.startswith("UtcTime:"):
+            return doan[len("UtcTime:"):].strip()
+    return None
+
+
 def doc_hayabusa(duong_dan):
     df = pd.read_csv(duong_dan, encoding="utf-8-sig")
-    df["ThoiGian_so_sanh"] = df["Timestamp"].str.replace(r"\s*\+00:00$", "", regex=True)
+    df["KyThuat"] = df["MitreTags"].fillna("").apply(
+        lambda s: [t.strip() for t in s.split("¦") if t.strip()]
+    )
+    df["Tep"] = df["EvtxFile"].apply(
+        lambda p: os.path.basename(str(p)) if pd.notna(p) else None
+    )
+    df["UtcTime"] = df["AllFieldInfo"].apply(lay_utctime)
     return df
 
 
 def ghep_chinh_xac(hb, sk):
-    sk2 = sk.rename(columns={"ThoiGianUTC": "ThoiGian_so_sanh"})[
-        ["RecordID", "EventID", "ThoiGian_so_sanh", "Tep", "Phien"]
+    sk2 = sk.rename(columns={"ThoiGianUTC": "UtcTime"})[
+        ["Tep", "EventID", "UtcTime", "Phien"]
     ]
-    return hb.merge(sk2, on=["RecordID", "EventID", "ThoiGian_so_sanh"], how="left")
-
-
-def ghep_mo_ho(hb, bp):
-    """Voi cac dong chua khop chinh xac (vi du canh bao tren EventID ma agent
-    khong nap): tim phien cung may (Computer/May) co khoang
-    [BatDauUTC, KetThucUTC] chua thoi diem canh bao, danh dau mo_ho=True."""
-    bp = bp.copy()
-    bp["BatDauUTC_dt"] = pd.to_datetime(bp["BatDauUTC"])
-    bp["KetThucUTC_dt"] = pd.to_datetime(bp["KetThucUTC"])
-    hb["ThoiGian_dt"] = pd.to_datetime(hb["ThoiGian_so_sanh"])
-    hb["mo_ho"] = False
-
-    chua_khop = hb["Phien"].isna()
-    print(f"  Khop chinh xac (RecordID+EventID+ThoiGian): {(~chua_khop).sum()} / {len(hb)}")
-    print(f"  Can khop mo ho (theo may + khoang thoi gian): {chua_khop.sum()}")
-
-    khong_khop = 0
-    for may, nhom in bp.groupby("May"):
-        nhom = nhom.sort_values("BatDauUTC_dt").reset_index(drop=True)
-        bat_dau = nhom["BatDauUTC_dt"].values
-        ket_thuc = nhom["KetThucUTC_dt"].values
-
-        chi_so_hang = hb.index[chua_khop & (hb["Computer"] == may)]
-        if len(chi_so_hang) == 0:
-            continue
-        thoi_gian = hb.loc[chi_so_hang, "ThoiGian_dt"].values
-
-        vi_tri = bat_dau.searchsorted(thoi_gian, side="right") - 1
-        vi_tri_hop_le = vi_tri.clip(0, len(nhom) - 1)
-
-        trong_khoang = (
-            (thoi_gian >= bat_dau[vi_tri_hop_le])
-            & (thoi_gian <= ket_thuc[vi_tri_hop_le])
-            & (vi_tri >= 0)
-        )
-
-        hb.loc[chi_so_hang[trong_khoang], "Tep"] = nhom["Tep"].values[vi_tri_hop_le[trong_khoang]]
-        hb.loc[chi_so_hang[trong_khoang], "Phien"] = nhom["Phien"].values[vi_tri_hop_le[trong_khoang]]
-        hb.loc[chi_so_hang[trong_khoang], "mo_ho"] = True
-
-        khong_khop += (~trong_khoang).sum()
-
-    print(f"  Khong tim duoc phien nao chua thoi diem canh bao: {khong_khop}")
-    return hb
+    return hb.merge(sk2, on=["Tep", "EventID", "UtcTime"], how="left")
 
 
 def main():
@@ -76,57 +63,93 @@ def main():
     hb1 = doc_hayabusa(os.path.join(a.thu_muc, "hayabusa-bo-phat-trien.csv"))
     hb2 = doc_hayabusa(os.path.join(a.thu_muc, "hayabusa-benign.csv"))
     hb = pd.concat([hb1, hb2], ignore_index=True)
-    print(f"Tong so canh bao (medium tro len): {len(hb)}")
+    tong_canh_bao = len(hb)
+    print(f"Tong so canh bao (medium tro len): {tong_canh_bao}")
+    print(f"  Thieu UtcTime trong AllFieldInfo: {hb['UtcTime'].isna().sum()}")
 
     sk = pd.read_csv(os.path.join(a.thu_muc, "su_kien_phien.csv"), encoding="utf-8-sig")
     bp = pd.read_csv(os.path.join(a.thu_muc, "bang_phien.csv"), encoding="utf-8-sig")
 
     hb = ghep_chinh_xac(hb, sk)
-    hb = ghep_mo_ho(hb, bp)
+    print(f"So dong sau khi ghep (phai = {tong_canh_bao} neu khong bi nhan ban): {len(hb)}")
+    so_khop = hb["Phien"].notna().sum()
+    print(f"  Khop duoc voi mot phien (Tep+EventID+UtcTime): {so_khop} / {len(hb)}")
 
     khop = hb.dropna(subset=["Phien"]).copy()
     khop["Phien"] = khop["Phien"].astype(int)
-    print(f"Tong canh bao khop duoc voi mot phien: {len(khop)} / {len(hb)}")
 
-    phien_co_canh_bao = set(zip(khop["Tep"], khop["Phien"]))
+    ky_thuat_theo_phien = {}
+    for tep, phien, ky_thuat in zip(khop["Tep"], khop["Phien"], khop["KyThuat"]):
+        ky_thuat_theo_phien.setdefault((tep, phien), set()).update(ky_thuat)
 
     bp = bp.copy()
-    bp["CoCanhBaoSigma"] = [
-        (t, p) in phien_co_canh_bao for t, p in zip(bp["Tep"], bp["Phien"])
+    bp["KyThuatSigma"] = [
+        ky_thuat_theo_phien.get((t, p), set()) for t, p in zip(bp["Tep"], bp["Phien"])
+    ]
+    bp["CoCanhBaoBatKy"] = bp["KyThuatSigma"].apply(len) > 0
+    bp["CoCanhBaoDungKyThuat"] = [
+        (nhan in ks) if nhan and isinstance(nhan, str) else False
+        for nhan, ks in zip(bp["NhanThat"], bp["KyThuatSigma"])
     ]
 
-    bp.to_csv(a.ra, index=False, encoding="utf-8-sig")
-    print(f"Da ghi {a.ra}")
+    bp_ra = bp.drop(columns=["KyThuatSigma"]).copy()
+    bp_ra["KyThuatSigma"] = [";".join(sorted(ks)) for ks in bp["KyThuatSigma"]]
+    bp_ra.to_csv(a.ra, index=False, encoding="utf-8-sig")
+    print(f"\nDa ghi {a.ra}")
 
     tan_cong = bp[bp["Loai"] == "tan_cong"]
     binh_thuong = bp[bp["Loai"] == "binh_thuong"]
     con_lai = bp[bp["Loai"] == "con_lai"]
 
-    tp = int(tan_cong["CoCanhBaoSigma"].sum())
+    tp_bat_ky = int(tan_cong["CoCanhBaoBatKy"].sum())
+    fn_bat_ky = len(tan_cong) - tp_bat_ky
+    fp_bat_ky = int(binh_thuong["CoCanhBaoBatKy"].sum())
+    tn_bat_ky = len(binh_thuong) - fp_bat_ky
+
+    tp = int(tan_cong["CoCanhBaoDungKyThuat"].sum())
     fn = len(tan_cong) - tp
-    fp = int(binh_thuong["CoCanhBaoSigma"].sum())
-    tn = len(binh_thuong) - fp
+    sai_ky_thuat = tan_cong[~tan_cong["CoCanhBaoDungKyThuat"] & tan_cong["CoCanhBaoBatKy"]]
+    fp_tu_tan_cong_sai = len(sai_ky_thuat)
+    fp_tu_binh_thuong = int(binh_thuong["CoCanhBaoBatKy"].sum())
+    fp = fp_tu_binh_thuong + fp_tu_tan_cong_sai
+    tn = len(binh_thuong) - fp_tu_binh_thuong
 
-    precision = tp / (tp + fp) if (tp + fp) else float("nan")
-    recall = tp / (tp + fn) if (tp + fn) else float("nan")
-    f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else float("nan")
-    ty_le_bao_nham = fp / (fp + tn) if (fp + tn) else float("nan")
+    def tinh_chi_so(tp, fn, fp):
+        precision = tp / (tp + fp) if (tp + fp) else float("nan")
+        recall = tp / (tp + fn) if (tp + fn) else float("nan")
+        f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else float("nan")
+        return precision, recall, f1
+
+    p1, r1, f1_1 = tinh_chi_so(tp_bat_ky, fn_bat_ky, fp_bat_ky)
+    p2, r2, f1_2 = tinh_chi_so(tp, fn, fp)
+    ty_le_bao_nham_binh_thuong = fp_tu_binh_thuong / (fp_tu_binh_thuong + tn) if (fp_tu_binh_thuong + tn) else float("nan")
 
     print()
-    print("=== Ket qua Sigma (Hayabusa, medium tro len) tren bo phat trien + log binh thuong ===")
-    print(f"So phien tan_cong (nhan that): {len(tan_cong)}  -> TP={tp} FN={fn}")
-    print(f"So phien binh_thuong: {len(binh_thuong)}  -> FP={fp} TN={tn}")
+    print("=== (1) Co canh bao Sigma bat ky (khong phan biet dung/sai ky thuat) ===")
+    print(f"tan_cong: TP={tp_bat_ky} FN={fn_bat_ky} / {len(tan_cong)}")
+    print(f"binh_thuong: FP={fp_bat_ky} TN={tn_bat_ky} / {len(binh_thuong)}")
+    print(f"Precision={p1:.4f}  Recall={r1:.4f}  F1={f1_1:.4f}")
+
+    print()
+    print("=== (2) Dung ky thuat (chinh thuc, theo MitreTags == NhanThat) ===")
+    print(f"TP (dung ky thuat) = {tp}")
+    print(f"FN (bo sot ky thuat dung, gom ca truong hop co canh bao sai ky thuat) = {fn}")
+    print(f"  trong do co canh bao nhung SAI ky thuat: {fp_tu_tan_cong_sai} phien")
+    print(f"FP tu binh_thuong (co canh bao bat ky) = {fp_tu_binh_thuong}")
+    print(f"FP tong (binh_thuong + tan_cong sai ky thuat) = {fp}")
+    print(f"TN (binh_thuong, khong canh bao) = {tn}")
+    print(f"Precision={p2:.4f}  Recall={r2:.4f}  F1={f1_2:.4f}")
+    print(f"Ty le bao nham tren binh_thuong (FP_binh_thuong/(FP_binh_thuong+TN)) = {ty_le_bao_nham_binh_thuong:.6f}")
+
+    print()
     print(f"So phien con_lai (khong ro nhan, LOAI TRU khoi do): {len(con_lai)}")
-    print(f"Precision = {precision:.4f}")
-    print(f"Recall    = {recall:.4f}")
-    print(f"F1        = {f1:.4f}")
-    print(f"Ty le bao nham (FP / (FP+TN)) = {ty_le_bao_nham:.6f}  ({fp}/{fp + tn})")
 
     print()
-    print("Chi tiet theo ky thuat (tan_cong):")
+    print("Chi tiet theo ky thuat (tan_cong, dung ky thuat):")
     for kt, nhom in tan_cong.groupby("NhanThat"):
-        dung = int(nhom["CoCanhBaoSigma"].sum())
-        print(f"  {kt}: {dung}/{len(nhom)} phien duoc Sigma phat hien")
+        dung = int(nhom["CoCanhBaoDungKyThuat"].sum())
+        bat_ky = int(nhom["CoCanhBaoBatKy"].sum())
+        print(f"  {kt}: dung ky thuat {dung}/{len(nhom)}, co canh bao bat ky {bat_ky}/{len(nhom)}")
 
 
 if __name__ == "__main__":
