@@ -342,3 +342,38 @@ Toàn bộ 54 phiên đều báo nhầm đúng 1 kỹ thuật duy nhất: T1547.
 5. (1 lần) TAO_TIEN_TRINH:wermgr.exe > MO_BO_NHO:lsass.exe:TRUY_VAN > TAO_TIEN_TRINH:svchost.exe > TAO_TIEN_TRINH:vgc.exe > MO_BO_NHO:lsass.exe:TRUY_VAN > SUA_REGISTRY:Run
 
 Điểm chung: cả 5 đoạn đều kết thúc bằng SUA_REGISTRY:Run, nhiều đoạn còn lẫn MO_BO_NHO:lsass.exe:TRUY_VAN (truy vấn bộ nhớ LSASS bình thường của hệ thống, không phải dump thật). Cho thấy mẫu T1547.001 trong bản 2 không còn phân biệt được việc ghi registry Run key hợp lệ (phần mềm tự khởi động cùng Windows) với hành vi duy trì (persistence) thật sự — đây là nguyên nhân chính gây báo nhầm tăng mạnh.
+
+## 10. Tuần 8 — Dữ liệu fine-tune (T1)
+
+### Nguồn và cách sinh
+
+Dữ liệu fine-tune cho bước kết luận của SLM được sinh hoàn toàn từ **log huấn luyện** (`data/nhan-file.csv` + thư mục Splunk dùng để train `models/mau_chuoi.json`). Không dùng bộ thử, bộ phát triển, hay log T1.
+
+Với mỗi file đã gán nhãn (`DungHuanLuyen = co`, 45 file), script `src/sinh_du_lieu_finetune.py` chạy lại đúng bước 1-3 của `agent.py` (gom phiên → chấm điểm bằng mô hình mẫu chuỗi bản 1 → kiểm tra dấu vết bắt buộc DuckDB), để có đúng danh sách ứng viên và dòng log sẽ gửi SLM như lúc agent chạy thật. Phiên không qua ngưỡng 0,5 hoặc không có ứng viên nào đủ dấu vết thì bỏ qua (SLM không được gọi ở chế độ thật, nên không sinh mẫu cho trường hợp đó).
+
+Với phiên còn lại, nhãn thật được gán bằng cách đối chiếu bằng chứng với chuỗi hành vi đã biết (`gan_nhan.lay_chuoi`) của kỹ thuật gán cho file: trùng thì nhãn là mã kỹ thuật đó. Phiên đủ dấu vết nhưng không trùng với chuỗi đã biết thì **bỏ qua, không gán BINH_THUONG** — bản đầu từng gán các phiên này là bình thường, nhưng Khôi chỉ ra sai: trong 1 file minh họa 1 kỹ thuật, phần còn lại (cài Invoke-AtomicRedTeam, chạy mimikatz cho mục đích khác, PowerShell mã hóa...) vẫn là hoạt động liên quan tấn công, không phải hoạt động bình thường thật, nên không thể dùng làm nhãn BINH_THUONG. Mẫu có bằng chứng không tìm lại được vị trí dòng log thật (1 mẫu T1021.001) cũng bị loại, không bịa số dòng.
+
+**Mẫu BINH_THUONG sẽ lấy từ log máy thật của nhóm (Khôi chốt nguồn cụ thể sau), chưa có trong file hiện tại.**
+
+Mỗi dòng `.jsonl` là `{"messages": [system, user, assistant]}`, prompt dùng đúng `_tao_prompt_moi` của `slm.py` (có BINH_THUONG + trạng thái bằng chứng DuckDB), để
+fine-tune đúng với cách hỏi hiện tại.
+
+### Số mẫu theo nhãn (bản sửa sau góp ý của Khôi)
+
+| Nhãn | Số mẫu |
+|---|---|
+| T1059.001 | 24 |
+| T1021.001 | 7 |
+| T1053.005 | 7 |
+| T1547.001 | 7 |
+| T1105 | 6 |
+| T1003.001 | 5 |
+| T1070.001 | 3 |
+| T1136.001 | 1 |
+| **Tổng (toàn bộ tấn công)** | **60** |
+
+### Hạn chế
+
+- Không có mẫu BINH_THUONG (Khôi chốt): đã đếm trên log máy nhóm (log Dũng, 353 phiên), chỉ đúng 1 phiên đủ dấu vết của bất kỳ kỹ thuật nào, và phiên đó vẫn dưới ngưỡng 0,5 nên không được chọn làm ứng viên — không đủ để lấy làm mẫu BINH_THUONG thật.
+- T1136.001 và T1070.001 có rất ít mẫu (1 và 3), vì ít file Splunk của 2 kỹ thuật này tạo ra phiên đủ điểm + đủ dấu vết để lọt tới bước gọi SLM.
+- Đã thử hạ ngưỡng xuống 0,3 cho riêng 2 kỹ thuật này: số mẫu không đổi (vẫn 3 và 1), nên giữ nguyên bản ngưỡng 0,5.
