@@ -1,17 +1,18 @@
 ﻿# -*- coding: utf-8 -*-
-"""T2 tuan 8 (ban sua lan 3): ghep canh bao Hayabusa (Sigma) voi bang phien
+"""T2 tuan 8 (ban sua lan 4): ghep canh bao Hayabusa (Sigma) voi bang phien
 cua agent (K3).
 
-Phat hien quan trong: RecordID cua Hayabusa (doc dung EventRecordID goc nhung
-trong EVTX) KHAC voi RecordID cua su_kien_phien.csv (doc_log.py tu danh so
-lai tuan tu 1,2,3... cho moi file khi nap) -> khong the ghep theo RecordID
-du la theo may hay theo ten file.
+Ghep theo (Tep, EventID, UtcTime) - UtcTime lay tu truong EventData goc (qua
+cot AllFieldInfo, profile all-field-info-verbose cua Hayabusa), KHONG dung
+cot Timestamp mac dinh (do la TimeCreated, lech vai mili giay so voi UtcTime
+that su duoc Sysmon ghi trong EventData, cung la gia tri ThoiGianUTC trong
+su_kien_phien.csv).
 
-Ghep dung: theo (Tep, EventID, UtcTime) - UtcTime lay tu truong EventData
-goc (qua cot AllFieldInfo, profile all-field-info-verbose cua Hayabusa),
-KHONG dung cot Timestamp mac dinh (do la TimeCreated, lech vai mili giay so
-voi UtcTime that su duoc Sysmon ghi trong EventData, cung la gia tri
-ThoiGianUTC trong su_kien_phien.csv).
+Ghi chu: khong ghep theo RecordID duoc, vi doc_log.py (bo nap log cua agent)
+va Hayabusa doc RecordID tu hai truong khac nhau trong EVTX: Hayabusa doc
+truong EventRecordID goc nhung trong XML cua EVTX, con doc_log.py dung so
+thu tu rieng khi nap file (khong doc EventRecordID). Hai gia tri nay khac
+nhau nen khong the dung lam khoa ghep, du ghep theo may hay theo ten file.
 
 TP duoc tinh theo dung ky thuat (MitreTags chua dung ma NhanThat), khong chi
 "co canh bao bat ky". Phien tan_cong co canh bao nhung sai ky thuat: tinh FN
@@ -65,15 +66,24 @@ def main():
     hb = pd.concat([hb1, hb2], ignore_index=True)
     tong_canh_bao = len(hb)
     print(f"Tong so canh bao (medium tro len): {tong_canh_bao}")
-    print(f"  Thieu UtcTime trong AllFieldInfo: {hb['UtcTime'].isna().sum()}")
+    thieu_utctime = hb["UtcTime"].isna().sum()
+    print(f"  Thieu UtcTime trong AllFieldInfo (canh bao tren su kien khong co EventData, "
+          f"vi du khong phai Sysmon): {thieu_utctime}")
 
     sk = pd.read_csv(os.path.join(a.thu_muc, "su_kien_phien.csv"), encoding="utf-8-sig")
     bp = pd.read_csv(os.path.join(a.thu_muc, "bang_phien.csv"), encoding="utf-8-sig")
 
+    khoa_sk = set(zip(sk["Tep"], sk["EventID"], sk["ThoiGianUTC"]))
+    hb["CoKhop"] = [
+        (t, e, u) in khoa_sk for t, e, u in zip(hb["Tep"], hb["EventID"], hb["UtcTime"])
+    ]
+    so_khong_khop = int((~hb["CoKhop"]).sum())
+    print(f"  Canh bao khong ghep duoc voi phien nao (Tep+EventID+UtcTime khong co trong "
+          f"su_kien_phien.csv): {so_khong_khop} / {tong_canh_bao}")
+
     hb = ghep_chinh_xac(hb, sk)
-    print(f"So dong sau khi ghep (phai = {tong_canh_bao} neu khong bi nhan ban): {len(hb)}")
-    so_khop = hb["Phien"].notna().sum()
-    print(f"  Khop duoc voi mot phien (Tep+EventID+UtcTime): {so_khop} / {len(hb)}")
+    print(f"So dong sau khi ghep (phai = {tong_canh_bao} neu khong bi nhan ban do trung "
+          f"(Tep,EventID,UtcTime) trong su_kien_phien.csv): {len(hb)}")
 
     khop = hb.dropna(subset=["Phien"]).copy()
     khop["Phien"] = khop["Phien"].astype(int)
