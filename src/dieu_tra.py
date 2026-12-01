@@ -217,6 +217,7 @@ class CongCu:
         self.ung_vien, self.dv, self.bang = ung_vien, dv, bang
         self.theo_khoa = {khoa(e): e for e in ds}
         self.guid_phien = sorted({e["guid"] for e in ds if e["guid"]})
+        self.da_hoi_lai_binh_thuong = False
 
     # --- tra_event_id
     def tra_event_id(self, ts):
@@ -328,6 +329,22 @@ class CongCu:
         ma = chuan_ma(ts.get("ma") or ts.get("ma_ky_thuat"))
         so = doc_so_dong(ts.get("bang_chung"))
         if ma == "BINH_THUONG":
+            du = [m for m in self.ung_vien if self.dv[m]["du"]]
+            if du and not self.da_hoi_lai_binh_thuong:
+                # Tự kiểm tra: BINH_THUONG trong khi DuckDB xác nhận đủ dấu vết thì phải giải thích được các dòng đó.
+                # Hỏi lại đúng 1 lần (lần đo K2 đầu: phi4-mini ghi "không có dấu vết bắt buộc" dù công cụ báo ĐỦ).
+                self.da_hoi_lai_binh_thuong = True
+                dong = []
+                for m in du:
+                    cac_k = [k for _, ks in dau_vet_theo_su_kien(self.con, m, self.ds) for k in ks]
+                    self.bang.them([self.theo_khoa[k] for k in cac_k if k in self.theo_khoa])
+                    so_dv = sorted({self.bang.vi_tri[k] for k in cac_k if k in self.bang.vi_tri})
+                    dong.append(f"- {m}: ĐỦ dấu vết bắt buộc ở dòng {', '.join(f'L{s}' for s in so_dv)}")
+                    dong += [f"    {self.bang.van_ban(s)}" for s in so_dv[:3]]
+                return False, ("CHƯA CHẤP NHẬN BINH_THUONG: DuckDB xác nhận đủ dấu vết bắt buộc:\n" + "\n".join(dong)
+                               + "\nNếu vẫn cho là bình thường, giai_thich phải nêu hoạt động hợp lệ cụ thể (phần mềm, "
+                                 "cập nhật, quản trị) tạo ra các dòng trên rồi gọi lại ket_luan BINH_THUONG. Nếu không "
+                                 "giải thích được thì kết luận mã kỹ thuật kèm bang_chung là các dòng trên."), None
             return True, "Chấp nhận BINH_THUONG.", {"ma": "BINH_THUONG", "bang_chung": []}
         if not ma:
             return False, "ket_luan thiếu tham số ma (một mã ứng viên hoặc BINH_THUONG).", None
@@ -351,10 +368,12 @@ class CongCu:
                 self.bang.them([self.theo_khoa[k] for k in cac_k if k in self.theo_khoa])
                 so_dv = sorted({self.bang.vi_tri[k] for k in cac_k if k in self.bang.vi_tri})
                 if so_dv:
+                    # Không gợi ý BINH_THUONG ở đây: SLM đã chọn mã, chỉ thiếu số dòng. Gợi ý BINH_THUONG làm
+                    # phi4-mini đổi sang BINH_THUONG ở 2/3 phiên tấn công bị mất trong lần đo K2 đầu (2/12).
                     goi_y = (f" Dấu vết bắt buộc của {ma} nằm ở dòng {', '.join(f'L{s}' for s in so_dv)}:\n"
                              + "\n".join(self.bang.van_ban(s) for s in so_dv)
-                             + f"\nMuốn kết luận {ma} thì gọi lại ket_luan với \"bang_chung\": {so_dv[:3]} "
-                               f"(số nguyên); nếu đây là hoạt động hợp lệ thì ket_luan với \"ma\": \"BINH_THUONG\".")
+                             + f"\nGọi lại ket_luan với \"ma\": \"{ma}\" và \"bang_chung\" là số dòng, "
+                               f"ví dụ {so_dv[:3]}.")
             return False, "KẾT LUẬN BỊ TỪ CHỐI: " + "; ".join(ly_do) + "." + (goi_y or
                                                                             " Hãy điều tra tiếp hoặc kết luận khác."), None
         return True, (f"Kiểm chứng {ma}: nằm trong ứng viên: có | đủ dấu vết: có | "
@@ -420,7 +439,7 @@ def khuon_json(hanh_dong=None, so_dong=None, ung_vien=None):
         "properties": {
             "giai_thich": {"type": "string", "maxLength": 300},
             "hanh_dong": {"type": "string", "enum": list(hanh_dong)},
-            "id": {"type": "integer"},
+            "id": {"type": "integer", "enum": sorted(EVENT_ID)},   # tránh nhầm mã kỹ thuật (1053) với Event ID
             "ma": {"type": "string", "enum": ds_ma},
             "thoi_diem": {"type": "string"},
             "phut": {"type": "number"},
@@ -476,7 +495,7 @@ Các hành động:
 Quy tắc:
 - Chỉ kết luận một kỹ thuật khi: mã nằm trong danh sách ứng viên, kiem_dau_vet báo ĐỦ, và bang_chung là 1-3 số dòng thể hiện trực tiếp hành vi (dòng dấu vết).
 - ket_luan một mã kỹ thuật BẮT BUỘC có bang_chung là danh sách số nguyên, ví dụ [15, 16] cho dòng L15, L16. Thiếu bang_chung thì bị từ chối.
-- Kết luận BINH_THUONG (bang_chung là []) khi log cho thấy hoạt động có lý do hợp lệ: cài đặt, cập nhật, quản trị, phần mềm hệ thống.
+- Kết luận BINH_THUONG (bang_chung là []) khi log cho thấy hoạt động có lý do hợp lệ: cài đặt, cập nhật, quản trị, phần mềm hệ thống. Nếu kiem_dau_vet báo ĐỦ thì giai_thich phải nêu rõ hoạt động hợp lệ nào tạo ra các dòng dấu vết đó.
 - Không đoán. Chưa chắc thì gọi công cụ lấy thêm thông tin. Không lặp lại hành động đã gọi.
 - Tối đa {so_luot} lượt; 2 lượt cuối chỉ được gọi ket_luan. Gọi lặp một hành động thì hành động đó bị khóa. Hết lượt mà chưa kết luận thì phiên bị ghi CHƯA XÁC NHẬN.
 - Nếu kết luận bị hệ thống từ chối, đọc lý do và điều tra tiếp.
