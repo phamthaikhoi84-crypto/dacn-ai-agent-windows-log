@@ -34,7 +34,40 @@ Sửa (dieu_tra.py, sau lần 1): (1) lời từ chối vì thiếu bằng chứ
 (2) BINH_THUONG khi có ứng viên đủ dấu vết bị hỏi lại đúng 1 lần, kèm các dòng dấu vết, SLM phải nêu hoạt động hợp lệ
 cụ thể hoặc kết luận mã; lần thứ hai thì chấp nhận; (3) `id` của tra_event_id chỉ nhận Event ID có trong bảng tra.
 
-## Lần 2 (sau khi sửa)
+## Lần 2 (2/12/2026 13:03, commit 1b52fa2, chỉ chạy vòng lặp, ngưỡng 0,5)
 
-Chưa đo. Lệnh (chỉ chạy vòng lặp, ngưỡng 0,5):
-`python src\danh_gia.py --bo-thu data\bo-phat-trien-so-sanh-v1-v2.csv --thu-muc D:\DoAnChuyenNganh\log-phat-trien --che-do dieu-tra --khong-do-som --ra output\k2-lan2`
+Lệnh: `python src\danh_gia.py --bo-thu data\bo-phat-trien-so-sanh-v1-v2.csv --thu-muc D:\DoAnChuyenNganh\log-phat-trien --che-do dieu-tra --khong-do-som --ra output\k2-lan2`
+
+Kết quả: 11/21 đúng, 0 sai mã, báo nhầm 9/3.099 (Dũng 8, Thiên tuần 1 1), Precision 0,550, Recall 0,524, F1 0,537;
+22 phiên hỏi SLM, trung bình 133,5 giây và 5,0 lượt mỗi phiên. SLM lỗi: 0.
+
+Thay đổi theo từng phiên (so với không SLM và lần 1):
+
+| Phiên | Không SLM | Lần 1 | Lần 2 |
+|---|---|---|---|
+| T1053.005-2, T1059.001-15, T1547.001-2 (tấn công) | đúng | BINH_THUONG | đúng |
+| T1547.001-6 (tấn công) | đúng | đúng | BINH_THUONG (hỏi lại vẫn BINH_THUONG, giải thích rỗng) |
+| Dũng #1656 (bình thường) | báo nhầm | hết lượt | hết lượt |
+| Dũng #93, #1897 (bình thường) | báo nhầm | BINH_THUONG | báo nhầm |
+| Dũng #2440 (bình thường) | báo nhầm T1547.001 | báo nhầm T1547.001 | báo nhầm T1059.001 |
+
+Ba chỗ sửa lấy lại đúng 3 phiên tấn công bị mất ở lần 1. Nhưng phi4-mini gốc chưa phân biệt được tấn công với bình
+thường: cùng loại phiên, có lần nó trả BINH_THUONG, có lần kết luận tấn công, giải thích không dựa trên dòng log cụ thể.
+
+## So sánh trên cùng bộ (21 phiên tấn công, 3.099 phiên bình thường)
+
+| Cách | Đúng | Sai mã | Báo nhầm | Precision | Recall | F1 | Thời gian phiên có hỏi SLM |
+|---|---|---|---|---|---|---|---|
+| Sigma (Hayabusa, medium trở lên, đúng kỹ thuật, T2) | 15 | 2 | 5,00% (155) | 0,087 | 0,714 | 0,155 | - |
+| Không SLM (luật + dấu vết) | 12 | 0 | 0,32% (10) | 0,545 | 0,571 | 0,558 | - |
+| Vòng lặp điều tra lần 1 | 9 | 0 | 0,23% (7) | 0,562 | 0,429 | 0,486 | 148,9 giây |
+| Vòng lặp điều tra lần 2 (chốt) | 11 | 0 | 0,29% (9) | 0,550 | 0,524 | 0,537 | 133,5 giây |
+
+Đọc bảng:
+- Agent (cả luật lẫn vòng lặp) có precision cao gấp khoảng 6 lần Sigma, đổi lại recall thấp hơn (Sigma bắt 15/21).
+- Vòng lặp với phi4-mini gốc ngang luật + dấu vết (F1 0,537 so với 0,558): SLM gốc chưa giúp phát hiện tốt hơn.
+  Đây là câu trả lời hiện tại cho câu hỏi cốt lõi của đề tài; fine-tune (D1/D2) là phần còn lại có thể thay đổi kết quả.
+- Báo nhầm của agent đo trên log đã dùng để chỉnh nên nghiêng có lợi cho agent; số khách quan là lần đo cuối.
+
+**Chốt cấu hình vòng lặp ở commit 1b52fa2, ngừng chỉnh trên bộ phát triển.** Chỉnh thêm chỉ là chạy theo kết quả
+dao động của phi4-mini trên cùng 21 phiên, bộ phát triển sẽ không còn khách quan.
