@@ -17,6 +17,8 @@ Cách chạy (PowerShell, đứng ở thư mục gốc repo):
   python src\\agent.py <file> --in-dong-slm             (in các dòng log gửi cho mô hình ngôn ngữ)
   python src\\agent.py <file> --dieu-tra [--so-luot 6]   (tuần 8: bước 4 là VÒNG LẶP ĐIỀU TRA, SLM tự gọi công cụ,
                                                           in từng lượt và ghi output\\chi_tiet.txt; xem dieu_tra.py)
+  python src\\agent.py <file> --dieu-tra --canh-bao      (demo: thêm bước [6] viết cảnh báo kèm giải thích sau khi
+                                                          đã KẾT LUẬN; không đổi kết luận, danh_gia.py không bật)
   python src\\agent.py <file> --phat-lai [N] [--tre 0.5] (phát lại log theo thời gian, mỗi đợt N sự kiện,
                                                           chỉ in khi quyết định của một phiên thay đổi)
 """
@@ -233,7 +235,21 @@ def vong_lap_dieu_tra(so, may, logon, ds, ds_loc, ung_vien, diem, dv, con, cao_n
         ghi_dieu_tra(f"    => KẾT LUẬN: {ma} (điểm khớp {diem[ma]:.3f}; {tom})")
         for d in kq["bang_chung"]:
             ghi_dieu_tra(f"       bằng chứng {d}")
-        ghi_dieu_tra(f"       giải thích của SLM: {kq['giai_thich']}")
+        ghi_dieu_tra(f"       lý do SLM nêu ở lượt kết luận: {kq['giai_thich']}")
+        if getattr(a, "canh_bao", False):
+            # Bước viết cảnh báo (K4, chỉ bật khi demo): chạy SAU khi đã kết luận, không đổi kết luận.
+            cb, loi, giay = dieu_tra.viet_canh_bao(ma, kq["bang_chung"], may, ds[0]["nguoi_dung"])
+            ghi_dieu_tra("[6] CẢNH BÁO (SLM viết sau khi đã kết luận, không ảnh hưởng kết luận; "
+                         "bằng chứng là các dòng log ở trên)")
+            ghi_dieu_tra(f"       Kỹ thuật: {ma} - {dieu_tra.slm.TEN_KY_THUAT.get(ma, '')}")
+            ghi_dieu_tra(f"       Máy {may} | người dùng {ds[0]['nguoi_dung']} | "
+                         f"{ds[0]['thoi_gian']:%Y-%m-%d %H:%M:%S} -> {ds[-1]['thoi_gian']:%H:%M:%S} UTC")
+            if cb:
+                ghi_dieu_tra(f"       Giải thích: {cb['giai_thich']}")
+                ghi_dieu_tra(f"       Đề xuất: {cb['de_xuat']}")
+                ghi_dieu_tra(f"       ({giay:.1f} giây)")
+            else:
+                ghi_dieu_tra(f"       Không viết được giải thích ({loi}); cảnh báo vẫn giữ, xem bằng chứng ở trên.")
         return "KET_LUAN", ma, diem[ma]
     if kq["ket_qua"] == "SLM_BINH_THUONG":
         ghi_dieu_tra(f"[5] CHƯA XÁC NHẬN: SLM kết luận hoạt động BÌNH THƯỜNG ({tom}): {kq['giai_thich'][:200]}")
@@ -427,6 +443,8 @@ def main():
     ap.add_argument("--dieu-tra", action="store_true",
                     help="bước 4 là vòng lặp điều tra: SLM tự gọi công cụ, tối đa --so-luot lượt (tuần 8, dieu_tra.py)")
     ap.add_argument("--so-luot", type=int, default=6, help="số lượt tối đa của vòng lặp điều tra (mặc định 6)")
+    ap.add_argument("--canh-bao", action="store_true",
+                    help="cùng --dieu-tra: sau khi KẾT LUẬN, gọi SLM thêm 1 lần để viết cảnh báo kèm giải thích (demo)")
     ap.add_argument("--file-dieu-tra", default="output/chi_tiet.txt",
                     help="file ghi từng lượt điều tra (mặc định output/chi_tiet.txt, ghi đè mỗi lần chạy)")
     ap.add_argument("--phat-lai", type=int, nargs="?", const=1, default=0, metavar="N",

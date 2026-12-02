@@ -607,3 +607,38 @@ def dieu_tra(con, may, logon, ds, ds_loc, ung_vien, diem, dv, ham_dong,
                                                     f"Lượt {luot + 1}/{so_luot}.{nhac} Trả về JSON hành động tiếp theo."})
     return {"ket_qua": "HET_LUOT", "ma": None, "bang_chung": [], "giai_thich": "",
             "so_luot": so_luot, "giay": tong_giay, "luot": lich_su}
+
+
+# ---------------------------------------------------------------- viết cảnh báo (chỉ dùng khi demo, K4)
+def viet_canh_bao(ma, bang_chung, may, nguoi_dung, model=None):
+    """Gọi SLM THÊM MỘT LẦN, SAU KHI phiên đã KẾT LUẬN và qua kiểm chứng, để viết câu cảnh báo cho người phân tích.
+    Không ảnh hưởng kết luận (đã xong trước đó). Chỉ đưa các dòng bằng chứng đã kiểm chứng.
+    Trả về (dict {"giai_thich", "de_xuat"} hoặc None, lỗi hoặc "", số giây)."""
+    model = model or slm.MODEL_CHINH
+    mo_ta = MO_TA_KY_THUAT.get(ma, ("", ""))[0]
+    dong = "\n".join(bang_chung)
+    messages = [
+        {"role": "system", "content": "Bạn là chuyên viên SOC viết cảnh báo ngắn cho người phân tích. Chỉ dùng thông "
+                                      "tin có trong các dòng log được cung cấp. Chỉ trả về một JSON."},
+        {"role": "user", "content": (
+            f"Agent đã KẾT LUẬN một phiên trên máy {may}, người dùng {nguoi_dung or 'không rõ'}, là kỹ thuật {ma} "
+            f"({slm.TEN_KY_THUAT.get(ma, '')}).\nMô tả kỹ thuật: {mo_ta}\n\n"
+            f"Các dòng log bằng chứng đã được kiểm chứng ([số] đầu dòng là Event ID, giờ UTC):\n{dong}\n\n"
+            f"Viết:\n- giai_thich: 2-3 câu tiếng Việt: tiến trình nào, làm gì, vì sao đó là dấu hiệu của {ma}. "
+            f"Chỉ nêu chi tiết có trong các dòng trên (tên tiến trình, đường dẫn, dòng lệnh, quyền). Không bịa thêm.\n"
+            f"- de_xuat: 1-2 hành động ứng phó ngắn cho người phân tích.\n"
+            f'Chỉ trả về JSON: {{"giai_thich": "...", "de_xuat": "..."}}')},
+    ]
+    khuon = {"type": "object",
+             "properties": {"giai_thich": {"type": "string", "maxLength": 600},
+                            "de_xuat": {"type": "string", "maxLength": 300}},
+             "required": ["giai_thich", "de_xuat"]}
+    try:
+        noi_dung, _, _, giay = goi_ollama(messages, model, khuon)
+        du_lieu = slm._doc_json(noi_dung)
+        if not isinstance(du_lieu, dict):
+            raise ValueError("JSON không phải một đối tượng")
+        return ({"giai_thich": str(du_lieu.get("giai_thich", "")).strip(),
+                 "de_xuat": str(du_lieu.get("de_xuat", "")).strip()}, "", giay)
+    except (LoiSLM, ValueError, TypeError) as ex:
+        return None, str(ex), 0.0
