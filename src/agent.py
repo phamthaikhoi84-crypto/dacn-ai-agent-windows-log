@@ -15,6 +15,10 @@ Cách chạy (PowerShell, đứng ở thư mục gốc repo):
   python src\\agent.py <file> --khong-slm               (bỏ bước hỏi mô hình ngôn ngữ: chỉ luật + dấu vết;
                                                           tên cũ --ban-tam vẫn dùng được)
   python src\\agent.py <file> --in-dong-slm             (in các dòng log gửi cho mô hình ngôn ngữ)
+  python src\\agent.py <file> --dieu-tra [--so-luot 6]   (tuần 8: bước 4 là VÒNG LẶP ĐIỀU TRA, SLM tự gọi công cụ,
+                                                          in từng lượt và ghi output\\chi_tiet.txt; xem dieu_tra.py)
+  python src\\agent.py <file> --dieu-tra --canh-bao      (demo: thêm bước [6] viết cảnh báo kèm giải thích sau khi
+                                                          đã KẾT LUẬN; không đổi kết luận, danh_gia.py không bật)
   python src\\agent.py <file> --phat-lai [N] [--tre 0.5] (phát lại log theo thời gian, mỗi đợt N sự kiện,
                                                           chỉ in khi quyết định của một phiên thay đổi)
 """
@@ -200,6 +204,63 @@ def goi_mo_hinh_ngon_ngu(dong_log, ung_vien, dau_vet_ung_vien, khong_slm=False):
     return kq, nguon, time.perf_counter() - bat_dau
 
 
+# ---------------------------------------------------------------- vòng lặp điều tra (--dieu-tra, tuần 8)
+_FILE_DIEU_TRA = None   # main() mở file --file-dieu-tra khi bật --dieu-tra
+
+
+def ghi_dieu_tra(s="", chi_file=False):
+    """In ra màn hình (trừ khi chi_file=True) và ghi thêm vào file chi tiết điều tra nếu đang mở."""
+    if not chi_file:
+        print(s)
+    if _FILE_DIEU_TRA:
+        _FILE_DIEU_TRA.write(s + "\n")
+        _FILE_DIEU_TRA.flush()
+
+
+def vong_lap_dieu_tra(so, may, logon, ds, ds_loc, ung_vien, diem, dv, con, cao_nhat, a):
+    """Bước 4 + 5 dạng agent (dieu_tra.py): SLM tự gọi công cụ, kiểm chứng nằm trong công cụ ket_luan.
+    Trả về cùng dạng với xu_ly_phien để danh_gia.py / theo_doi.py dùng được như cũ."""
+    import dieu_tra
+    ghi_dieu_tra("=" * 78, chi_file=True)
+    ghi_dieu_tra(f"PHIÊN #{so} | máy {may} | {ds[0]['nguoi_dung']} | LogonId {logon} | {len(ds)} sự kiện | "
+                 f"{ds[0]['thoi_gian']} -> {ds[-1]['thoi_gian']}", chi_file=True)
+    ghi_dieu_tra("[2-3] ứng viên: " + ", ".join(
+        f"{m} điểm {diem[m]:.3f} ({'ĐỦ' if dv[m]['du'] else 'THIẾU'} dấu vết)" for m in ung_vien), chi_file=True)
+    kq = dieu_tra.dieu_tra(con, may, logon, ds, ds_loc, ung_vien, diem, dv, dong_day_du,
+                           so_luot=a.so_luot, ghi=ghi_dieu_tra)
+    tom = f"{kq['so_luot']} lượt, {kq['giay']:.1f} giây SLM"
+    if kq["ket_qua"] == "KET_LUAN":
+        ma = kq["ma"]
+        ghi_dieu_tra(f"[5] Kiểm chứng {ma}: nằm trong ứng viên: có | đủ dấu vết: có | bằng chứng có thật: có")
+        ghi_dieu_tra(f"    => KẾT LUẬN: {ma} (điểm khớp {diem[ma]:.3f}; {tom})")
+        for d in kq["bang_chung"]:
+            ghi_dieu_tra(f"       bằng chứng {d}")
+        ghi_dieu_tra(f"       lý do SLM nêu ở lượt kết luận: {kq['giai_thich']}")
+        if getattr(a, "canh_bao", False):
+            # Bước viết cảnh báo (K4, chỉ bật khi demo): chạy SAU khi đã kết luận, không đổi kết luận.
+            cb, loi, giay = dieu_tra.viet_canh_bao(ma, kq["bang_chung"], may, ds[0]["nguoi_dung"])
+            ghi_dieu_tra("[6] CẢNH BÁO (SLM viết sau khi đã kết luận, không ảnh hưởng kết luận; "
+                         "bằng chứng là các dòng log ở trên)")
+            ghi_dieu_tra(f"       Kỹ thuật: {ma} - {dieu_tra.slm.TEN_KY_THUAT.get(ma, '')}")
+            ghi_dieu_tra(f"       Máy {may} | người dùng {ds[0]['nguoi_dung']} | "
+                         f"{ds[0]['thoi_gian']:%Y-%m-%d %H:%M:%S} -> {ds[-1]['thoi_gian']:%H:%M:%S} UTC")
+            if cb:
+                ghi_dieu_tra(f"       Giải thích: {cb['giai_thich']}")
+                ghi_dieu_tra(f"       Đề xuất: {cb['de_xuat']}")
+                ghi_dieu_tra(f"       ({giay:.1f} giây)")
+            else:
+                ghi_dieu_tra(f"       Không viết được giải thích ({loi}); cảnh báo vẫn giữ, xem bằng chứng ở trên.")
+        return "KET_LUAN", ma, diem[ma]
+    if kq["ket_qua"] == "SLM_BINH_THUONG":
+        ghi_dieu_tra(f"[5] CHƯA XÁC NHẬN: SLM kết luận hoạt động BÌNH THƯỜNG ({tom}): {kq['giai_thich'][:200]}")
+        return "CHUA_XAC_NHAN", "SLM_BINH_THUONG", cao_nhat
+    if kq["ket_qua"] == "LOI_SLM":
+        ghi_dieu_tra(f"[5] SLM LỖI: {kq['giai_thich']} => không kết luận.")
+        return "LOI_SLM", None, cao_nhat
+    ghi_dieu_tra(f"[5] CHƯA XÁC NHẬN: hết {a.so_luot} lượt mà chưa có kết luận qua kiểm chứng ({tom}).")
+    return "CHUA_XAC_NHAN", "HET_LUOT", cao_nhat
+
+
 # ---------------------------------------------------------------- vòng lặp 5 bước cho 1 phiên
 def xu_ly_phien(so, may, logon, ds, con, mh, a):
     """Chạy 5 bước trên 1 phiên. Trả về (kết quả, mã kỹ thuật, điểm).
@@ -268,6 +329,8 @@ def xu_ly_phien(so, may, logon, ds, con, mh, a):
         return "CHUA_XAC_NHAN", ung_vien[0], cao_nhat
 
     # ---- Bước 4
+    if getattr(a, "dieu_tra", False) and not a.khong_slm:
+        return vong_lap_dieu_tra(so, may, logon, ds, ds_loc, ung_vien, diem, dv, con, cao_nhat, a)
     if a.khong_slm:
         dong_log = []
         kq, nguon, giay = goi_mo_hinh_ngon_ngu(dong_log, ung_vien, dv, True)
@@ -377,16 +440,32 @@ def main():
     ap.add_argument("--khong-slm", "--ban-tam", dest="khong_slm", action="store_true",
                     help="bỏ bước hỏi mô hình ngôn ngữ, chỉ dùng luật + dấu vết (tên cũ: --ban-tam)")
     ap.add_argument("--in-dong-slm", action="store_true", help="in các dòng log gửi cho mô hình ngôn ngữ ở bước 4")
+    ap.add_argument("--dieu-tra", action="store_true",
+                    help="bước 4 là vòng lặp điều tra: SLM tự gọi công cụ, tối đa --so-luot lượt (tuần 8, dieu_tra.py)")
+    ap.add_argument("--so-luot", type=int, default=6, help="số lượt tối đa của vòng lặp điều tra (mặc định 6)")
+    ap.add_argument("--canh-bao", action="store_true",
+                    help="cùng --dieu-tra: sau khi KẾT LUẬN, gọi SLM thêm 1 lần để viết cảnh báo kèm giải thích (demo)")
+    ap.add_argument("--file-dieu-tra", default="output/chi_tiet.txt",
+                    help="file ghi từng lượt điều tra (mặc định output/chi_tiet.txt, ghi đè mỗi lần chạy)")
     ap.add_argument("--phat-lai", type=int, nargs="?", const=1, default=0, metavar="N",
                     help="phát lại log theo thời gian, mỗi đợt N sự kiện (mặc định 1); chỉ in khi quyết định thay đổi")
     ap.add_argument("--tre", type=float, default=0.0, help="số giây nghỉ giữa 2 đợt khi phát lại (để demo dễ theo dõi)")
     a = ap.parse_args()
+    global _FILE_DIEU_TRA
 
     mh = nap_mo_hinh(a.mo_hinh)
     if LUAT_STARTUP:
         print(f"LUẬT STARTUP: BẬT ({len(STARTUP_BO_QUA)} mục bỏ qua)")
     if a.khong_slm:
         print("Chế độ: KHÔNG SLM (bước 4 chỉ dùng luật + dấu vết)")
+    elif a.dieu_tra:
+        os.makedirs(os.path.dirname(a.file_dieu_tra) or ".", exist_ok=True)
+        _FILE_DIEU_TRA = open(a.file_dieu_tra, "w", encoding="utf-8")
+        mo_ta_che_do = (f"VÒNG LẶP ĐIỀU TRA (model {os.environ.get('SLM_MODEL', 'phi4-mini:latest')}, "
+                        f"tối đa {a.so_luot} lượt, ngưỡng {a.nguong})")
+        print(f"Chế độ: {mo_ta_che_do}, ghi từng lượt vào {a.file_dieu_tra}")
+        ghi_dieu_tra(f"{time.strftime('%Y-%m-%d %H:%M:%S')} | {mo_ta_che_do} | log: {' '.join(a.duong_dan)}",
+                     chi_file=True)
     else:
         print(f"Chế độ: CÓ SLM (model {os.environ.get('SLM_MODEL', 'phi4-mini:latest')}), "
               f"gửi tối đa {SO_DONG_GUI_SLM} dòng quanh dấu vết, cửa sổ {CUA_SO_GIAY_SLM} giây")
@@ -418,6 +497,9 @@ def main():
     for nhan, kq, ma, d in ket_qua:
         if kq != "BINH_THUONG":
             print(f"   {nhan}: {ten[kq]} {ma or ''} (điểm {d:.3f})")
+    if _FILE_DIEU_TRA:
+        _FILE_DIEU_TRA.close()
+        print(f"Chi tiết từng lượt điều tra: {a.file_dieu_tra}")
 
 
 if __name__ == "__main__":
