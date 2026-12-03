@@ -1,5 +1,6 @@
 # Tuần 8 — D3: Phân tích lỗi SLM và kết quả fine-tune
 
+
 ## 1. Phạm vi và dữ liệu
 
 D3 tổng hợp kết quả fine-tune D1 và đánh giá trước/sau fine-tune D2. D1, D2, D3 là mã công việc của tuần 8, không phải tên phiên bản mô hình.
