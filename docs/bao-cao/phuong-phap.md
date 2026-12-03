@@ -82,7 +82,7 @@ Chỉ bật khi demo (`agent.py --canh-bao`), chạy sau khi đã có kết lu�
 
 Sau nhận xét của thầy qua GitHub sau tuần 4, nhóm bỏ tầng rộng, chỉ giữ 8 kỹ thuật (mục 2): tập trung vào câu hỏi cốt lõi — SLM có phát hiện tốt hơn luật + dấu vết không; giữ 8 kỹ thuật, không mở rộng. Từ tuần 4, toàn bộ công sức dồn vào làm sâu và kiểm chứng kỹ 8 kỹ thuật.
 
-## 4. Fine-tune SLM (D1)
+##  4. Fine-tune SLM (D1)
 Dữ liệu fine-tune sinh từ log huấn luyện (data/nhan-file.csv, Splunk Attack Data), không dùng bộ phát triển, bộ thử hay log T1 (src/sinh_du_lieu_finetune.py). Với mỗi file có nhãn, chạy lại bước [1]-[3] để có đúng danh sách ứng viên và dòng log như khi agent chạy thật; đầu vào là prompt của bước kết luận, đáp án là JSON gồm mã kỹ thuật và số dòng bằng chứng. Được 60 mẫu tấn công phủ 8 kỹ thuật (T1059.001 24, T1021.001 7, T1053.005 7, T1547.001 7, T1105 6, T1003.001 5, T1070.001 3, T1136.001 1).
 
 Không có mẫu BINH_THUONG: bản đầu gán BINH_THUONG cho phiên đủ dấu vết nhưng không khớp chuỗi tấn công đã biết, kiểm tra lại thấy lẫn phiên tấn công thật (mimikatz đọc lsass, cài Invoke-AtomicRedTeam) và rất nhiều lệnh -EncodedCommand, nên bỏ; log bình thường của nhóm gần như không có phiên đủ dấu vết (log Dũng: 1/353 phiên) nên không lấy thêm được.
