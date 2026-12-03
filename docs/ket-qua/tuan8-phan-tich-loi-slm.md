@@ -62,6 +62,18 @@ Trên log bình thường, số báo nhầm giảm từ 10 (không SLM) xuống 
 
 Vì vậy, phần giảm báo nhầm chủ yếu đến từ cơ chế kiểm chứng và giới hạn lượt, không phải bằng chứng cho thấy SLM đã học nhận diện hoạt động bình thường.
 
+### 3.4. Kết quả đo cuối trên bộ thử: fine-tune chọn ứng viên thiếu dấu vết
+
+Kết quả đo cuối ngày 03/12/2026 trên bộ thử cố định cho thấy bản fine-tune có 14 phiên khác biệt so với bản không SLM: 13 phiên bình thường và 1 phiên tấn công. Cả 14 phiên đều gặp cùng một kiểu lỗi: SLM kết luận một ứng viên không có dấu vết bắt buộc; bước kiểm chứng từ chối kết luận; hai lượt điều tra cuối lặp lại kết luận đó cho đến khi hết giới hạn 6 lượt. Các phiên kết thúc ở trạng thái `CHUA_XAC_NHAN`.
+
+Trong 14 phiên này:
+- 8 phiên trên máy Khôi: SLM chọn `T1070.001` dù ứng viên có dấu vết là `T1053.005`.
+- 5 phiên: SLM chọn `T1003.001` dù ứng viên có dấu vết là `T1547.001` hoặc `T1059.001`.
+- 1 phiên tấn công `babyshark_mimikatz_powershell #4`: SLM chọn `T1053.005` dù dấu vết thuộc `T1003.001`, làm mất một phát hiện đúng.
+
+Kết quả này cho thấy khả năng chọn ứng viên tốt trên bộ phát triển không đảm bảo khả năng tổng quát hóa trên bộ thử. Trên bộ phát triển, fine-tune trùng hành vi với bản không SLM ở 3.150/3.152 phiên; nhưng trên máy Khôi, mô hình chọn sai ứng viên ở 12/15 phiên có SLM.
+
+**Nhận định:** vấn đề không chỉ nằm ở việc SLM chưa đủ bằng chứng để kết luận. Mô hình còn có xu hướng giữ một ứng viên sai và lặp lại lựa chọn đó qua nhiều lượt, dù bước kiểm chứng đã từ chối. Đây là hạn chế về lựa chọn và điều chỉnh ứng viên trong vòng lặp điều tra. Cần phân tích log từng lượt để xác định vì sao mô hình tiếp tục giữ ứng viên sai thay vì chuyển sang ứng viên có dấu vết.
 ## 4. Đánh giá chung
 
 1. Fine-tune cải thiện rõ khả năng đưa ra kết luận đúng trên 21 phiên tấn công của bộ phát triển: hỏi một lần tăng từ 1 lên 12 phiên.
