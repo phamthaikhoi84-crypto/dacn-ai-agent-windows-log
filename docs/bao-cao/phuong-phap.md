@@ -82,15 +82,16 @@ Chỉ bật khi demo (`agent.py --canh-bao`), chạy sau khi đã có kết lu�
 
 Sau nhận xét của thầy qua GitHub sau tuần 4, nhóm bỏ tầng rộng, chỉ giữ 8 kỹ thuật (mục 2): tập trung vào câu hỏi cốt lõi — SLM có phát hiện tốt hơn luật + dấu vết không; giữ 8 kỹ thuật, không mở rộng. Từ tuần 4, toàn bộ công sức dồn vào làm sâu và kiểm chứng kỹ 8 kỹ thuật.
 
-## 4. Fine-tune SLM (D1)
+4. Fine-tune SLM (D1)
+Dữ liệu fine-tune sinh từ log huấn luyện (data/nhan-file.csv, Splunk Attack Data), không dùng bộ phát triển, bộ thử hay log T1 (src/sinh_du_lieu_finetune.py). Với mỗi file có nhãn, chạy lại bước [1]-[3] để có đúng danh sách ứng viên và dòng log như khi agent chạy thật; đầu vào là prompt của bước kết luận, đáp án là JSON gồm mã kỹ thuật và số dòng bằng chứng. Được 60 mẫu tấn công phủ 8 kỹ thuật (T1059.001 24, T1021.001 7, T1053.005 7, T1547.001 7, T1105 6, T1003.001 5, T1070.001 3, T1136.001 1).
 
-Dữ liệu fine-tune sinh từ log huấn luyện (`data/nhan-file.csv`, Splunk Attack Data), không dùng bộ phát triển, bộ thử hay log T1 (`src/sinh_du_lieu_finetune.py`). Với mỗi file có nhãn, chạy lại bước [1]-[3] để có đúng danh sách ứng viên và dòng log như khi agent chạy thật; đầu vào là prompt của bước kết luận, đáp án là JSON gồm mã kỹ thuật và số dòng bằng chứng. Được 60 mẫu tấn công phủ 8 kỹ thuật (T1059.001 24, T1021.001 7, T1053.005 7, T1547.001 7, T1105 6, T1003.001 5, T1070.001 3, T1136.001 1).
+Không có mẫu BINH_THUONG: bản đầu gán BINH_THUONG cho phiên đủ dấu vết nhưng không khớp chuỗi tấn công đã biết, kiểm tra lại thấy lẫn phiên tấn công thật (mimikatz đọc lsass, cài Invoke-AtomicRedTeam) và rất nhiều lệnh -EncodedCommand, nên bỏ; log bình thường của nhóm gần như không có phiên đủ dấu vết (log Dũng: 1/353 phiên) nên không lấy thêm được.
 
-Không có mẫu BINH_THUONG: bản đầu gán BINH_THUONG cho phiên đủ dấu vết nhưng không khớp chuỗi tấn công đã biết, kiểm tra lại thấy lẫn phiên tấn công thật (mimikatz đọc lsass, cài Invoke-AtomicRedTeam) và rất nhiều lệnh `-EncodedCommand`, nên bỏ; log bình thường của nhóm gần như không có phiên đủ dấu vết (log Dũng: 1/353 phiên) nên không lấy thêm được.
+Huấn luyện: QLoRA 4-bit trên Phi-4-mini-instruct, Google Colab GPU Tesla T4 15 GB; LoRA r = 16, alpha = 32 trên các lớp qkv_proj, o_proj, gate_up_proj, down_proj. Huấn luyện 3 epoch với learning rate 2e-4; loss theo từng epoch lần lượt là 0,342 → 0,029 → 0,009; thời gian 45 phút; VRAM đỉnh 8,74 GB. Prompt dài nhất có 6.632 token. Mô hình sau fine-tune được merge và lượng tử hóa GGUF Q4_K_M để so sánh với mô hình gốc trên cùng bộ phát triển và cùng prompt.
 
-Huấn luyện: QLoRA 4-bit trên phi4-mini, Colab T4 15 GB, LoRA r = 16, alpha = 32 trên các lớp qkv_proj, o_proj, gate_up_proj, down_proj; loss chỉ tính trên phần đáp án; *[Dũng điền: số epoch, lr, loss, thời gian, VRAM đỉnh]*. *[Dũng xác nhận có dùng cách này không:]* vì từ vựng phi4-mini có 200.064 token, logits được tính chỉ ở các vị trí đáp án để vừa VRAM với prompt dài nhất *[Dũng điền số token]*. So sánh trước/sau trên bộ phát triển với cùng prompt, cùng mức lượng tử Q4_K_M.
+Lưu ý xác minh: Các số liệu epoch, learning rate, loss, thời gian, VRAM và độ dài prompt được cung cấp từ kết quả chạy D1. Chưa có notebook/script huấn luyện gốc để xác nhận loss có chỉ tính trên phần đáp án hay không, và logits có chỉ được tính tại các vị trí đáp án hay không; vì vậy không khẳng định hai kỹ thuật này đã được sử dụng. Việc gán nhãn -100 cho token prompt (nếu có) chỉ loại các token đó khỏi loss, tự nó không chứng minh logits chỉ được tính ở vị trí đáp án.
 
-Fine-tune theo cách hỏi một lần (prompt kết luận của `slm.py`, `SLM_PROMPT_MOI=1`), nên D2 so trước/sau ở chế độ hỏi một lần; dùng mô hình fine-tune trong vòng lặp điều tra (mục 2, bước [4]) là khác định dạng lúc huấn luyện.
+Fine-tune theo cách hỏi một lần (prompt kết luận của slm.py, SLM_PROMPT_MOI=1), nên D2 so trước/sau ở chế độ hỏi một lần; dùng mô hình fine-tune trong vòng lặp điều tra (mục 2, bước [4]) là khác định dạng lúc huấn luyện.
 
 ## 5. Cách đo kết quả
 
