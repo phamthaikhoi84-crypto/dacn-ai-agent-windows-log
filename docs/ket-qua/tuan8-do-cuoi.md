@@ -16,7 +16,7 @@ python src\danh_gia.py --thu-muc (như trên) --che-do dieu-tra --khong-do-som -
 
 ## Bảng chính
 
-Chỉ tính file chưa dùng để chỉnh agent: **29 phiên tấn công** (14 file evtx-samples) và **3.290 phiên bình thường**
+Chỉ tính file chưa dùng để chỉnh agent: **29 phiên tấn công** (19 file evtx-samples) và **3.290 phiên bình thường**
 (Thiên tuần 3: 807, Thiên tuần 4: 1.704, máy Khôi 7 ngày: 779).
 
 | Chế độ | Đúng | Sai mã | Bỏ sót: dừng bước 2 / chưa xác nhận | Báo nhầm | Precision | Recall | F1 | Giây TB/phiên | Phiên hỏi SLM: số, giây TB, lượt TB |
@@ -24,13 +24,36 @@ Chỉ tính file chưa dùng để chỉnh agent: **29 phiên tấn công** (14 
 | Không SLM (luật + dấu vết) | 7/29 | 0 | 17 / 5 | 0,55% (18/3.290) | 0,280 | 0,241 | 0,259 | 0,35 | - |
 | Vòng lặp, phi4-mini gốc | 7/29 | 0 | 17 / 5 | 0,49% (16/3.290) | 0,304 | 0,241 | 0,269 | 1,27 | 25; 161,6; 4,4 |
 | Vòng lặp, fine-tune (D1) | 6/29 | 0 | 17 / 6 | 0,15% (5/3.290) | 0,545 | 0,207 | 0,300 | 1,13 | 25; 130,8; 5,8 |
-| Sigma (Hayabusa, Thiên) | [Thiên điền từ `tuan8-do-cuoi-sigma.md`] | | | | | | | | |
+| Sigma (Hayabusa, Thiên) | chưa tách riêng phạm vi này, xem "So với Sigma" bên dưới | | | | | | | | |
 
 Khoảng tin cậy 95% (Wilson), để thấy mẫu nhỏ đến mức nào: recall 7/29 là 12–42%, 6/29 là 10–38%; báo nhầm 18/3.290
 là 0,35–0,86%, 5/3.290 là 0,06–0,36%.
 
 Tính cả file đã dùng để chỉnh (log Dũng, 3 phiên tấn công): Không SLM F1 0,239 (8/32, báo nhầm 27/5.863); vòng lặp gốc
 0,250 (8/32, 24/5.863); vòng lặp fine-tune 0,275 (7/32, 12/5.863).
+
+### So với Sigma (mọi file)
+
+Sigma do Thiên đo trên mọi file của bộ thử (`tuan8-do-cuoi-sigma.md`): 32 phiên tấn công, 5.863 phiên bình thường,
+cùng cách tính với dòng "mọi file" của agent (FP = báo nhầm trên log bình thường + kết luận sai mã). Sigma không được
+chỉnh theo file nào nên phạm vi mọi file công bằng với Sigma; agent ở phạm vi này hơi được lợi ở log Dũng.
+
+| Cách | Đúng | Sai mã | Báo nhầm | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|
+| Sigma (Hayabusa, Thiên) | 16/32 | 2 | 4,71% (276/5.863) | 0,054 | 0,500 | 0,098 |
+| Không SLM | 8/32 | 0 | 0,46% (27/5.863) | 0,229 | 0,250 | 0,239 |
+| Vòng lặp, phi4-mini gốc | 8/32 | 0 | 0,41% (24/5.863) | 0,250 | 0,250 | 0,250 |
+| Vòng lặp, fine-tune | 7/32 | 0 | 0,20% (12/5.863) | 0,368 | 0,219 | 0,275 |
+
+| Kỹ thuật | Phiên | Sigma | Không SLM |
+|---|---|---|---|
+| T1003.001 | 7 | 7 | 6 |
+| T1053.005 | 4 | 2 | 2 |
+| T1547.001 | 4 | 4 | 0 |
+| T1105 | 4 | 2 | 0 |
+| T1136.001 | 7 | 1 | 0 |
+| T1021.001 | 5 | 0 (2 sai mã) | 0 |
+| T1059.001 | 1 | 0 | 0 |
 
 ### Báo nhầm theo máy
 
@@ -92,12 +115,15 @@ không giải thích được: phiên log Dũng cũng dài 2.700–5.000 token m
    báo nhầm đến từ kiểm chứng và giới hạn lượt. Kết luận này giống bộ phát triển (`tuan8-d2-fine-tune.md`).
 6. **Chi phí:** không SLM 0,35 giây/phiên; có vòng lặp 1,1–1,3 giây/phiên trung bình, nhưng mỗi phiên phải hỏi SLM mất
    2–2,7 phút trên CPU (máy Khôi: 15 phiên hỏi SLM chiếm gần hết 2.891 giây).
-7. **So với Sigma:** chờ Thiên đo Sigma trên bộ thử (`tuan8-do-cuoi-sigma.md`). Trên bộ phát triển Sigma bắt nhiều hơn
-   (15/21) nhưng báo nhầm 5%, gấp khoảng 15 lần agent.
+7. **So với Sigma (mọi file):** Sigma bắt gấp đôi (16/32 so với 8/32) nhưng báo nhầm gấp khoảng 10 lần (276 so với
+   27 phiên bình thường); F1 của agent cao hơn 2,4–2,8 lần. Cùng xu hướng với bộ phát triển (Sigma 15/21, báo nhầm 5%).
+   Phần Sigma hơn nằm ở T1547.001 (4 so với 0) và T1105 (2 so với 0): luật Sigma bắt từng sự kiện đơn lẻ (khóa Run,
+   file trong thư mục Startup), còn agent chặn các phiên này ngay ở bước 2 vì mẫu chuỗi không khớp, chưa kịp tới bước
+   kiểm dấu vết (agent có luật dấu vết cho T1547.001 từ K5, nhưng không được dùng tới). Đây là hạn chế của thiết kế "mẫu chuỗi trước, dấu vết sau".
 
 ## Hạn chế
 
-- 29 phiên tấn công từ 14 file evtx-samples, mỗi file một kịch bản dựng sẵn, phiên ngắn; 3 máy bình thường. Khoảng tin
+- 29 phiên tấn công từ 19 file evtx-samples, mỗi file một kịch bản dựng sẵn, phiên ngắn; 3 máy bình thường. Khoảng tin
   cậy rộng, chênh 1–2 phiên không có ý nghĩa.
 - Phiên tấn công ngắn, phiên bình thường dài: hành vi SLM khác nhau giữa hai loại bị lẫn với độ dài và nguồn phiên.
 - `may-khoi-7ngay.evtx` đã được đo một lần trước khi sửa bước 4 (tuần 7), nhóm đã biết 15 kết luận nhầm của nó. File
@@ -106,7 +132,8 @@ không giải thích được: phiên log Dũng cũng dài 2.700–5.000 token m
 
 ## Việc tiếp theo
 
-- Thiên: chạy Sigma trên bộ thử (cần `may-khoi-7ngay.evtx`, 779 phiên), điền dòng Sigma ở bảng chính.
+- Thiên: tách số Sigma trên đúng phạm vi bảng chính (bỏ log Dũng, outlfank_dumpert, LM_sysmon_3_12_13_1_SharpRDP)
+  để điền dòng Sigma ở bảng chính.
 - Dũng (D3): phân tích 14 phiên fine-tune chọn ứng viên thiếu dấu vết, đặc biệt 8 phiên T1070.001 trên máy Khôi.
 - K6: đã đo log máy anh Khánh Dương (máy chưa thấy) bằng đúng cấu hình khóa này, ghi riêng ở
   `tuan8-k6-may-khanh.md`: báo nhầm 5 / 3 / 2 trên 1.332 phiên (không SLM / vòng lặp gốc / fine-tune).
