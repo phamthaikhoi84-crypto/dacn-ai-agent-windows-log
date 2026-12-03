@@ -108,6 +108,7 @@ không giải thích được: phiên log Dũng cũng dài 2.700–5.000 token m
 
 - Thiên: chạy Sigma trên bộ thử (cần `may-khoi-7ngay.evtx`, 779 phiên), điền dòng Sigma ở bảng chính.
 - Dũng (D3): phân tích 14 phiên fine-tune chọn ứng viên thiếu dấu vết, đặc biệt 8 phiên T1070.001 trên máy Khôi.
-- K6: đo log anh Khánh Dương bằng đúng cấu hình khóa này, ghi riêng, không gộp vào bảng chính.
+- K6: đã đo log máy anh Khánh Dương (máy chưa thấy) bằng đúng cấu hình khóa này, ghi riêng ở
+  `tuan8-k6-may-khanh.md`: báo nhầm 5 / 3 / 2 trên 1.332 phiên (không SLM / vòng lặp gốc / fine-tune).
 
 Bảng đầy đủ và từng phiên: `output/do-cuoi-goc`, `output/do-cuoi-ft` (`bang.md`, `ket_qua_phien.csv`, `dieu-tra/`).
