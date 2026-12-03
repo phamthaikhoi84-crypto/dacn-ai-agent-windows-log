@@ -72,6 +72,11 @@ def main():
 
     sk = pd.read_csv(os.path.join(a.thu_muc, "su_kien_phien.csv"), encoding="utf-8-sig")
     bp = pd.read_csv(os.path.join(a.thu_muc, "bang_phien.csv"), encoding="utf-8-sig")
+    # Chuan hoa Tep ve basename (bo thu muc con) de khop voi Tep cua Hayabusa
+    # (doc_hayabusa() cung lay basename) - can thiet vi bo thu co file tan cong
+    # nam trong thu muc con theo ky thuat (evtx-samples/<Ky thuat>/...).
+    sk["Tep"] = sk["Tep"].apply(os.path.basename)
+    bp["Tep"] = bp["Tep"].apply(os.path.basename)
 
     khoa_sk = set(zip(sk["Tep"], sk["EventID"], sk["ThoiGianUTC"]))
     hb["CoKhop"] = [
