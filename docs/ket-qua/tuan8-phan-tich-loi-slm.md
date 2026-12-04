@@ -68,7 +68,7 @@ Vì vậy, phần giảm báo nhầm chủ yếu đến từ cơ chế kiểm ch
 Kết quả đo cuối ngày 03/12/2026 trên bộ thử cố định cho thấy bản fine-tune có 14 phiên khác biệt so với cấu hình không SLM: 13 phiên bình thường và 1 phiên tấn công. Trong các phiên này, mô hình có xu hướng giữ ứng viên thiếu dấu vết bắt buộc; bộ kiểm chứng từ chối kết luận nhưng mô hình vẫn lặp lại lựa chọn cho đến khi hết giới hạn lượt.
 
 Trong 14 phiên:
-- 8 phiên trên máy Khôi: fine-tune chọn `T1070.001` dù dấu vết có sẵn phù hợp với `T1053.005`.
+- 8 phiên trên máy Khôi là hoạt động bình thường: phần mềm Lenovo tạo scheduled task `LvfDriverRemoval` và `LvfGuiRemoval`. Fine-tune chọn `T1070.001` ở các phiên này dù không có dấu vết bắt buộc của kỹ thuật đó.
 - 5 phiên: fine-tune chọn `T1003.001` dù dấu vết phù hợp với `T1547.001` hoặc `T1059.001`.
 - 1 phiên tấn công `babyshark_mimikatz_powershell #4`: fine-tune chọn `T1053.005` dù dấu vết thuộc `T1003.001`, làm mất một phát hiện đúng.
 
@@ -95,21 +95,23 @@ Trong 29 phiên fine-tune có chuỗi tra Event ID hai lần rồi tra MITRE hai
 
 **Phân tích 8 phiên chọn sai `T1070.001` trên máy Khôi:**
 
-Ở cả 8 phiên, điểm ứng viên `T1053.005` là 0,865, cao hơn `T1070.001` là 0,682. Dấu vết bắt buộc `schtasks.exe /Create` của `T1053.005` có xuất hiện, trong khi dấu vết bắt buộc của `T1070.001` như `wevtutil cl` hoặc `Clear-EventLog` không xuất hiện.
+Cả 8 phiên đều là hoạt động bình thường do phần mềm Lenovo tạo các scheduled task `LvfDriverRemoval` và `LvfGuiRemoval`. Lệnh `schtasks.exe /Create` có xuất hiện nên dấu vết của ứng viên `T1053.005` được ghi nhận, nhưng riêng dấu vết này không đủ để kết luận có tấn công. Dấu vết bắt buộc của `T1070.001` như `wevtutil cl` hoặc `Clear-EventLog` không xuất hiện.
 
-Trong các phiên này, lượt đầu tiên tra MITRE ở lượt thứ 3 đã thể hiện việc chọn `T1070.001`. Mô hình tiếp tục tra cứu cùng kỹ thuật và gọi `ket_luan` với mã đó ở các lượt sau. Bộ kiểm chứng từ chối kết luận vì thiếu dấu vết bắt buộc, nhưng mô hình không chuyển sang ứng viên có bằng chứng. Mô hình gốc xử lý đúng 7/8 phiên thành `T1053.005`; phiên còn lại cũng chọn `T1070.001` và không xác nhận được.
+Trong các phiên này, lượt tra MITRE thứ 3 đã thể hiện việc fine-tune chọn `T1070.001`. Mô hình tiếp tục tra cứu cùng kỹ thuật và gọi `ket_luan` với mã đó ở các lượt sau. Bộ kiểm chứng từ chối kết luận vì thiếu dấu vết bắt buộc, nhưng mô hình không chuyển sang ứng viên khác. Mô hình gốc chọn ứng viên có dấu vết `T1053.005` ở 7/8 phiên; do cả 8 phiên thực tế đều là hoạt động bình thường, 7 kết luận này là báo nhầm. Ở phiên còn lại, mô hình gốc cũng chọn `T1070.001` nhưng không xác nhận được. Fine-tune tránh được các kết luận báo nhầm này vì lựa chọn `T1070.001` không vượt qua kiểm chứng, chứ không phải vì mô hình đã nhận diện đúng hoạt động bình thường.
 
 Đáng chú ý, Event ID 10 được tra cứu trong 69/71 lần gọi `tra_event_id` của fine-tune. Event ID 10 liên quan đến hoạt động truy cập tiến trình, không tự nó chứng minh hành vi xóa nhật ký. Vì vậy, việc tra Event ID 10 không phải bằng chứng đủ để kết luận `T1070.001`.
 
 **Trả lời các câu hỏi điều tra:**
 
-(a) Trong 8 phiên máy Khôi, lựa chọn sai `T1070.001` thể hiện từ lượt tra MITRE thứ 3; kết luận sai được thử ở các lượt gọi `ket_luan` tiếp theo nhưng bị bộ kiểm chứng từ chối.
+(a) Trong 8 phiên bình thường trên máy Khôi, fine-tune chọn `T1070.001` từ lượt tra MITRE thứ 3; các kết luận thử ở những lượt `ket_luan` tiếp theo đều bị bộ kiểm chứng từ chối do thiếu dấu vết bắt buộc.
 
 (b) Hành vi này phù hợp với giả thuyết fine-tune bằng dữ liệu hỏi một lần làm mô hình thiên về chọn mã/kết luận thay vì sử dụng công cụ kiểm chứng. Tuy nhiên, log hiện tại chỉ chứng minh sự thay đổi hành vi sử dụng công cụ, chưa chứng minh quan hệ nhân quả. Cần thí nghiệm đối chứng với dữ liệu huấn luyện có và không có mẫu sử dụng công cụ để xác nhận.
 
-(c) Trong 8 phiên máy Khôi, mô hình ưu tiên `T1070.001` dù điểm thấp hơn và thiếu dấu vết bắt buộc, sau khi tra Event ID 10 rồi tra MITRE. Đây là hành vi chọn ứng viên không phù hợp với bằng chứng; không thể kết luận Event ID 10 là nguyên nhân trực tiếp khiến mô hình chọn kỹ thuật này.
+(c) Trong 8 phiên bình thường trên máy Khôi, fine-tune ưu tiên `T1070.001` dù thiếu dấu vết bắt buộc, sau khi tra Event ID 10 rồi tra MITRE. Đây là hành vi chọn ứng viên không phù hợp với bằng chứng; không thể kết luận Event ID 10 là nguyên nhân trực tiếp khiến mô hình chọn kỹ thuật này.
 
-**Nhận định:** Fine-tune đã thay đổi chiến lược điều tra theo hướng tăng tra cứu lặp lại và giảm kiểm chứng bằng `kiem_dau_vet`, `lay_log_quanh`. Bộ kiểm chứng vẫn ngăn được việc xác nhận kết luận thiếu bằng chứng, nhưng chưa khiến mô hình đổi ứng viên. Đây là hạn chế trong lựa chọn và điều chỉnh ứng viên qua nhiều lượt.## 4. Đánh giá chung
+**Nhận định:** Fine-tune đã thay đổi chiến lược điều tra theo hướng tăng tra cứu lặp lại và giảm kiểm chứng bằng `kiem_dau_vet`, `lay_log_quanh`. Bộ kiểm chứng vẫn ngăn được việc xác nhận kết luận thiếu bằng chứng, nhưng chưa khiến mô hình đổi ứng viên. Đây là hạn chế trong lựa chọn và điều chỉnh ứng viên qua nhiều lượt.
+
+## 4. Đánh giá chung
 
 1. Trên 21 phiên tấn công của bộ phát triển, fine-tune cải thiện khả năng kết luận đúng khi hỏi một lần, từ 1 lên 12 phiên. Kết quả này không đảm bảo khả năng tổng quát hóa trên bộ thử.
 2. Trên bộ thử cố định gồm 29 phiên tấn công và 3.290 phiên bình thường:
@@ -119,14 +121,15 @@ Trong các phiên này, lượt đầu tiên tra MITRE ở lượt thứ 3 đã 
 | Không SLM | 7/29 | 18/3.290 (0,55%) | 0,280 | 0,241 | 0,259 |
 | Mô hình gốc, vòng lặp | 7/29 | 16/3.290 (0,49%) | 0,304 | 0,241 | 0,269 |
 | Fine-tune, vòng lặp | 6/29 | 5/3.290 (0,15%) | 0,545 | 0,207 | 0,300 |
+| Sigma (Hayabusa) | 15/29 | 149/3.290 (4,53%) | 0,091 | 0,517 | 0,155 |
 
-Fine-tune giảm báo nhầm nhưng cũng giảm số phiên tấn công phát hiện đúng. F1 tăng không đồng nghĩa khả năng phát hiện tấn công được cải thiện toàn diện.
+Fine-tune giảm báo nhầm nhưng cũng giảm số phiên tấn công phát hiện đúng. F1 tăng không đồng nghĩa khả năng phát hiện tấn công được cải thiện toàn diện. Dòng Sigma sử dụng số liệu Khôi bàn giao sau khi tách đúng cùng phạm vi 29 phiên tấn công và 3.290 phiên bình thường; không dùng số liệu Sigma trên toàn bộ file thay thế cho dòng này.
 
 3. Kết quả Sigma trong phép đánh giá trên bộ phát triển là 15/21 phiên tấn công, Recall 0,714; báo nhầm 155/3.099 phiên bình thường (5,00%) và có 2 phiên sai mã. Đây là kết quả trên bộ phát triển, không gộp với bộ thử cố định ở bảng trên.
-4. Trên máy Khôi (K6), kết quả báo nhầm được đo riêng trên 1.332 phiên bình thường: không SLM 5 phiên, mô hình gốc 3 phiên, fine-tune 2 phiên. Không cộng K6 vào bộ thử chính.
+4. Trên máy anh Khánh Dương (K6), kết quả báo nhầm được đo riêng trên 1.332 phiên bình thường: không SLM 5 phiên, mô hình gốc 3 phiên, fine-tune 2 phiên. Không cộng K6 vào bộ thử chính.
 5. Loss huấn luyện 0,009 không chứng minh mô hình tổng quát hóa tốt. Bộ huấn luyện có 60 mẫu tấn công, chưa có tập validation độc lập và chưa có mẫu bình thường.
 6. Phân tích từng lượt cho thấy fine-tune tăng tra cứu nhưng giảm kiểm chứng bằng công cụ. Mô hình có thể lặp lại ứng viên sai dù bộ kiểm chứng đã từ chối.
-7. **So sánh Sigma trên phạm vi mọi file:** Sigma phát hiện 16/32 phiên tấn công, có 2 phiên sai mã và báo nhầm 276/5.863 phiên bình thường (4,71%); Precision 0,054, Recall 0,500, F1 0,098. Đây là phạm vi gồm cả các file đã dùng để chỉnh agent, không cùng phạm vi với bảng chính 29 phiên tấn công và 3.290 phiên bình thường. Trong phạm vi mọi file, kết quả agent được ghi riêng trong tuan8-do-cuoi.md.
+7. **So sánh Sigma trên phạm vi mọi file:** Sigma phát hiện 16/32 phiên tấn công, có 2 phiên sai mã và báo nhầm 276/5.863 phiên bình thường (4,71%); Precision 0,054, Recall 0,500, F1 0,098. Đây là phép đo bổ sung trên toàn bộ file, bao gồm cả các file đã dùng để chỉnh agent. Khi đối chiếu trực tiếp với agent trên cùng phạm vi này, xem bảng trong `docs/ket-qua/tuan8-do-cuoi.md`.
 
 ## 5. Hướng khắc phục
 
@@ -142,6 +145,6 @@ Fine-tune giảm báo nhầm nhưng cũng giảm số phiên tấn công phát h
 - D2: `docs/ket-qua/tuan8-d2-fine-tune.md`.
 - K2: `docs/ket-qua/tuan8-k2-vong-lap.md`.
 - Phương pháp: `docs/bao-cao/phuong-phap.md`, mục 4.
-- Bộ thử cuối: `docs/ket-qua/ttuan8-do-cuoi.md`.
+- Bộ thử cuối: `docs/ket-qua/tuan8-do-cuoi.md`.
 - K6: `docs/ket-qua/tuan8-k6-may-khanh.md`.
 - Phân tích từng lượt: dữ liệu trong `d3-dieu-tra.zip` do Khôi bàn giao. Chỉ sử dụng số liệu phân tích; không đưa ZIP, EVTX hoặc log máy Khôi lên Git.
