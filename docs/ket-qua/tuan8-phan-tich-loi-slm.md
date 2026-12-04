@@ -14,20 +14,32 @@ D2 được đo ngày 03/12/2026 trên laptop Khôi (CPU, Ollama), dùng cùng b
 
 ## 2. Kết quả D1 — huấn luyện LoRA
 
-Cấu hình và số liệu được bàn giao:
+**Lần D1 ban đầu (đã bàn giao):**
 - Nền: Phi-4-mini-instruct; QLoRA 4-bit trên Google Colab, GPU Tesla T4 15 GB.
 - LoRA: `r=16`, `alpha=32`; các lớp `qkv_proj`, `o_proj`, `gate_up_proj`, `down_proj`.
-- Số epoch: 3.
-- Learning rate: `2e-4`.
+- Số epoch: 3; learning rate: `2e-4`.
 - Loss theo từng epoch: `0,342 → 0,029 → 0,009`.
-- Thời gian huấn luyện: 45 phút.
-- VRAM đỉnh: 8,74 GB.
+- Thời gian huấn luyện: khoảng 45 phút; VRAM allocated đỉnh: 8,74 GB.
 - Prompt dài nhất: 6.632 token.
 
-Loss giảm mạnh qua ba epoch cho thấy mô hình khớp rất tốt với 60 mẫu huấn luyện. Tuy nhiên, loss huấn luyện thấp không tự chứng minh khả năng tổng quát hóa; bộ dữ liệu nhỏ và chưa có tập validation độc lập là hạn chế cần nêu rõ.
+**Lần D1 sửa giảm VRAM (đã chạy và xác minh):** Phi-4-mini-instruct, QLoRA 4-bit NF4, attention SDPA và chỉ chiếu `lm_head` tại vị trí dự đoán token đáp án; 60 mẫu, 3 epoch, learning rate `2e-4`, gradient accumulation 4; chạy trên Tesla T4 với VRAM tổng 14,56 GB.
 
-**Xác minh mã nguồn bản sửa D1:** đã kiểm tra `d1_sua_thieu_vram_hoan_chinh.py` và notebook `D1_Sua_Thieu_VRAM_Hoan_Chinh.ipynb`. Bản sửa mask phần system/user bằng nhãn `-100`, chỉ giữ loss trên token đáp án; đồng thời lấy hidden state tại các vị trí dự đoán đáp án rồi mới chiếu qua `lm_head`, nên chỉ tạo logits tại các vị trí này. Bản sửa cũng dùng attention SDPA để giảm VRAM. Đây là xác nhận từ mã nguồn, không phải xác nhận lần chạy đã hoàn tất. Các số liệu D1 đang báo cáo vẫn thuộc lần huấn luyện đã bàn giao trước đó; lần chạy notebook sửa cần có nhật ký và kết quả hoàn tất riêng trước khi quy các số liệu huấn luyện cho bản sửa.
+| Chỉ số lần chạy sửa | Kết quả |
+|---|---:|
+| Loss trung bình epoch 1 | 0,323625 |
+| Loss trung bình epoch 2 | 0,030656 |
+| Loss trung bình epoch 3 | 0,007841 |
+| Thời gian huấn luyện | 1.532,10 giây (~25 phút 32 giây) |
+| VRAM allocated đỉnh | 8,41 GB |
+| VRAM reserved đỉnh | 9,73 GB |
+| Token mẫu dài nhất | 6.632 |
+| VRAM allocated đỉnh khi thử forward + backward mẫu dài nhất | 8,15 GB |
 
+**Kiểm chứng phép tính loss:** trên mẫu ngắn nhất (chỉ số 8), loss tự tính và loss Hugging Face đều bằng `0,985877`; độ lệch tuyệt đối `0,000000`, đạt điều kiện nhỏ hơn `0,01`. Thử forward + backward trên mẫu dài nhất 6.632 token hoàn tất.
+
+**Xác minh lưu kết quả:** file nhật ký `d1-nhat-ky-sua-thieu-vram.json` tồn tại và ghi `status=COMPLETED`, 60 mẫu, 3 epoch; thư mục adapter riêng `phi4mini-lora-tuan8-sdpa-answer-only` tồn tại, có `adapter_model.safetensors` (92.309.112 byte), cấu hình và tokenizer. Adapter cùng nhật ký đã được đóng gói thành `D1_sua_VRAM_adapter_va_nhat_ky.zip` (84,39 MB).
+
+Loss huấn luyện giảm mạnh qua ba epoch cho thấy mô hình khớp tốt với 60 mẫu huấn luyện. Tuy nhiên, loss huấn luyện thấp không tự chứng minh khả năng tổng quát hóa; bộ dữ liệu nhỏ, chỉ gồm mẫu tấn công và chưa có tập validation độc lập là hạn chế cần nêu rõ. Hai lần chạy D1 có adapter và số liệu riêng; không thay thế hoặc gộp kết quả lần ban đầu với lần sửa.
 ## 3. Kết quả D2 — trước và sau fine-tune
 
 | Cách chạy | Đúng phiên tấn công | Sai mã | Báo nhầm trên log thường | Precision | Recall | F1 |
@@ -141,7 +153,7 @@ Fine-tune giảm báo nhầm nhưng cũng giảm số phiên tấn công phát h
 
 ## 6. Nguồn kết quả
 
-- D1: số liệu huấn luyện được nhóm bàn giao (3 epoch, learning rate `2e-4`, loss `0,342 → 0,029 → 0,009`, 45 phút, VRAM đỉnh 8,74 GB).
+- D1 ban đầu và lần chạy sửa giảm VRAM: mục 2 của báo cáo này; nhật ký xác minh lần chạy sửa là `d1-nhat-ky-sua-thieu-vram.json`, adapter được đóng gói trong `D1_sua_VRAM_adapter_va_nhat_ky.zip`.
 - D2: `docs/ket-qua/tuan8-d2-fine-tune.md`.
 - K2: `docs/ket-qua/tuan8-k2-vong-lap.md`.
 - Phương pháp: `docs/bao-cao/phuong-phap.md`, mục 4.

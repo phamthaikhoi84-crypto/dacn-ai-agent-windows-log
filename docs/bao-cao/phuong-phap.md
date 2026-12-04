@@ -1,6 +1,6 @@
 # Phương pháp phát hiện hành vi tấn công
 
-Bản nháp chương Phương pháp (T3), tuần 8 — bản 3, sau góp ý của Khôi (2/12/2026), cập nhật theo hệ thống tuần 8 (K1/K4/K5). Phần fine-tune (mục 4) còn chờ số liệu của Dũng.
+Bản nháp chương Phương pháp (T3), tuần 8 — bản 3, sau góp ý của Khôi (2/12/2026), cập nhật theo hệ thống tuần 8 (K1/K4/K5) và kết quả huấn luyện D1 đã xác minh.
 
 ## 1. Định nghĩa hành vi
 
@@ -87,10 +87,9 @@ Dữ liệu fine-tune sinh từ log huấn luyện (data/nhan-file.csv, Splunk A
 
 Không có mẫu BINH_THUONG: bản đầu gán BINH_THUONG cho phiên đủ dấu vết nhưng không khớp chuỗi tấn công đã biết, kiểm tra lại thấy lẫn phiên tấn công thật (mimikatz đọc lsass, cài Invoke-AtomicRedTeam) và rất nhiều lệnh -EncodedCommand, nên bỏ; log bình thường của nhóm gần như không có phiên đủ dấu vết (log Dũng: 1/353 phiên) nên không lấy thêm được.
 
-Huấn luyện: QLoRA 4-bit trên Phi-4-mini-instruct, Google Colab GPU Tesla T4 15 GB; LoRA r = 16, alpha = 32 trên các lớp qkv_proj, o_proj, gate_up_proj, down_proj. Huấn luyện 3 epoch với learning rate 2e-4; loss theo từng epoch lần lượt là 0,342 → 0,029 → 0,009; thời gian 45 phút; VRAM đỉnh 8,74 GB. Prompt dài nhất có 6.632 token. Mô hình sau fine-tune được merge và lượng tử hóa GGUF Q4_K_M để so sánh với mô hình gốc trên cùng bộ phát triển và cùng prompt.
+Huấn luyện D1 ban đầu (đã bàn giao): QLoRA 4-bit trên Phi-4-mini-instruct, Google Colab GPU Tesla T4 15 GB; LoRA r = 16, alpha = 32 trên các lớp qkv_proj, o_proj, gate_up_proj, down_proj; 3 epoch, learning rate 2e-4; loss theo từng epoch 0,342 → 0,029 → 0,009; thời gian khoảng 45 phút; VRAM allocated đỉnh 8,74 GB. Đây là số liệu của lần chạy ban đầu, không phải lần chạy sửa. Prompt dài nhất của bộ dữ liệu có 6.632 token. Adapter D1 ban đầu được dùng cho bước merge và lượng tử hóa GGUF Q4_K_M để so sánh với mô hình gốc trên cùng bộ phát triển và cùng prompt.
 
-Bản sửa giảm VRAM `d1_sua_thieu_vram_hoan_chinh.py`/notebook `D1_Sua_Thieu_VRAM_Hoan_Chinh.ipynb` đã được kiểm tra mã nguồn: (1) dataset gán nhãn `-100` cho phần system/user và chỉ giữ nhãn ở câu trả lời assistant, nên loss chỉ tính trên token đáp án; (2) hàm loss lấy hidden state tại các vị trí dự đoán token đáp án rồi mới gọi `lm_head`, nên logits chỉ được tạo tại các vị trí đó; (3) dùng attention SDPA để giảm bộ nhớ. Đây là mô tả đúng theo mã nguồn bản sửa. Tuy nhiên, số liệu D1 đang trình bày (3 epoch, loss `0,342 → 0,029 → 0,009`, 45 phút, VRAM 8,74 GB) thuộc lần huấn luyện D1 đã bàn giao trước đó; chưa có nhật ký/kết quả hoàn tất của lần chạy notebook sửa để khẳng định các số liệu ấy được tạo ra bằng bản sửa. Không gộp hai lần chạy hoặc ghi nhận lần chạy sửa là hoàn tất trước khi có nhật ký.
-
+**Lần chạy D1 sửa giảm VRAM — đã chạy và xác minh hoàn tất:** dùng cùng Phi-4-mini-instruct, QLoRA 4-bit NF4, attention SDPA và chỉ chiếu `lm_head` tại các vị trí dự đoán token đáp án; dataset 60 mẫu, 3 epoch, learning rate `2e-4`, gradient accumulation 4. Chạy trên Tesla T4 (VRAM tổng 14,56 GB). Loss trung bình theo epoch: `0,323625 → 0,030656 → 0,007841`; thời gian `1.532,10 giây` (khoảng 25 phút 32 giây); VRAM allocated đỉnh `8,41 GB`, reserved đỉnh `9,73 GB`. Mẫu dài nhất 6.632 token, thử forward + backward thành công với VRAM allocated đỉnh `8,15 GB`. Đối chiếu phép tính loss tùy chỉnh với loss Hugging Face trên mẫu ngắn nhất cho kết quả bằng nhau (`0,985877` và `0,985877`, độ lệch `0`, đạt ngưỡng dưới `0,01`). Nhật ký `d1-nhat-ky-sua-thieu-vram.json` ghi `status=COMPLETED`; adapter được lưu riêng tại `phi4mini-lora-tuan8-sdpa-answer-only` và đóng gói cùng nhật ký thành `D1_sua_VRAM_adapter_va_nhat_ky.zip` (84,39 MB). Lần chạy sửa có adapter riêng, không ghi đè adapter D1 ban đầu.
 Fine-tune theo cách hỏi một lần (prompt kết luận của slm.py, SLM_PROMPT_MOI=1), nên D2 so trước/sau ở chế độ hỏi một lần; dùng mô hình fine-tune trong vòng lặp điều tra (mục 2, bước [4]) là khác định dạng lúc huấn luyện.
 
 ## 5. Cách đo kết quả
