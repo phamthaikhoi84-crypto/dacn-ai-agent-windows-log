@@ -2,7 +2,8 @@
 
 Đo ngày 3/12/2026 trên laptop Khôi (CPU, Ollama), commit `322a3ef` (tag `khoa-do-cuoi-tuan8`). Bộ thử
 `data/bo-thu.csv`: 25 file đo được, 1 dòng chưa tính (`sysmon_10_1_memdump_comsvcs_minidump.evtx`, còn ghi "can kiem
-tra"). **Bộ thử chỉ đo đúng một lần.** Sau khi xem kết quả, nhóm không đổi cấu hình, không chạy lại.
+tra"). **Cấu hình khóa đo bộ thử đúng một lần.** Sau khi xem kết quả, nhóm không đổi cấu hình, không chạy lại. Bộ thử
+đã được đo ở tuần 5–6 với cấu hình cũ (xem Hạn chế).
 
 Cấu hình khóa: mẫu chuỗi `mau_chuoi.json` (sha256 `4255be121581`), ngưỡng 0,5, 3 ứng viên, dấu vết bắt buộc sau K5,
 vòng lặp điều tra tối đa 6 lượt, luật Startup tắt. SLM lỗi: 0 ở cả ba chế độ.
@@ -124,6 +125,10 @@ không giải thích được: phiên log Dũng cũng dài 2.700–5.000 token m
 
 ## Hạn chế
 
+- Bộ thử không phải "chưa thấy": tuần 5 và tuần 6 đã đo trên bộ thử với cấu hình cũ (`tuan5-lan4-hai-che-do.md`,
+  `tuan6-lan6-*.md`, `tuan6-k3-slm-*.md`), nên nhóm đã biết các phiên bỏ sót và báo nhầm. Từ tuần 6 mọi chỉnh sửa làm
+  trên bộ phát triển; luật Startup (thiết kế sau khi đọc bộ thử) để tắt. Phép đo trên dữ liệu chưa ai xem là máy lạ
+  thứ hai (`tuan8-k6-may-khanh.md`).
 - 29 phiên tấn công từ 19 file evtx-samples, mỗi file một kịch bản dựng sẵn, phiên ngắn; 3 máy bình thường. Khoảng tin
   cậy rộng, chênh 1–2 phiên không có ý nghĩa.
 - Phiên tấn công ngắn, phiên bình thường dài: hành vi SLM khác nhau giữa hai loại bị lẫn với độ dài và nguồn phiên.

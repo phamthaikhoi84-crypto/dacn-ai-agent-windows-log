@@ -132,4 +132,145 @@ Giao diện Streamlit hạ ưu tiên: thầy cần demo agent điều tra từng
 
 ## Kết quả
 
-(Điền cuối tuần.)
+Cập nhật tối T6 4/12 (hạn chính). D3 của Dũng đang sửa theo góp ý, gộp trong hạn bù CN 6/12.
+
+| Việc | Trạng thái | Commit / file |
+|---|---|---|
+| K1 vòng lặp điều tra | Xong | `e9130be`, `4802495`, `5e2450a`; `src/dieu_tra.py` |
+| K2 chỉnh trên bộ phát triển, thử ngưỡng 0,3 | Xong, giữ ngưỡng 0,5 | `1b52fa2`, `f9c8800`; `docs/ket-qua/tuan8-k2-vong-lap.md` |
+| K3 precision, recall, F1, thời gian; bảng phiên | Xong | `f37ac74`, `831fae5`, `27b3496` |
+| K4 demo | Xong bản đầu | `cad7a18`, `c8f7b5a`, `087e359`; `docs/demo.md` |
+| K5 dấu vết T1547.001 | Xong | `2850f3e`, `1f9e704` |
+| K6 máy lạ thứ hai | Xong, đã đo | `0e8b629`, `3c3c3b4`; `docs/ket-qua/tuan8-k6-may-khanh.md` |
+| Đo cuối (kéo về tuần 8) | Xong | tag `khoa-do-cuoi-tuan8` (`322a3ef`); `3f301ab`, `a230a38`, `043e1b7`; `docs/ket-qua/tuan8-do-cuoi.md` |
+| K7 `tuan-8.md`, `ai-logs/` | Xong | file này |
+| T1 dữ liệu fine-tune | Xong: 60 mẫu tấn công, không có mẫu BINH_THUONG | `821ebea`, `2b1345b`, `6214afb` |
+| T2 Sigma trên bộ phát triển | Xong | `add774c`, `902ef99`, `e0bf6f8`, `ffb690d`, `585bf50`; `tuan8-cau-hinh-sigma.md`, `tuan8-ket-qua-sigma.md` |
+| T2 Sigma đo cuối | Xong | `6fdf4b0`, `bb99f2a`; `docs/ket-qua/tuan8-do-cuoi-sigma.md` |
+| T3 chương Phương pháp | Xong bản nháp | `2f3c8ae`; `docs/bao-cao/phuong-phap.md` |
+| D1 fine-tune | Xong | số liệu ở `docs/bao-cao/phuong-phap.md` mục 4 (`9c59739`, `8e7aa28`) |
+| D2 trước / sau fine-tune | Xong (đo trên laptop Khôi) | `322a3ef`; `docs/ket-qua/tuan8-d2-fine-tune.md` |
+| D3 tài liệu SLM | Đang sửa theo góp ý | nhánh `tuan8-dung-d3` (`b4abd7c`) |
+
+### Vòng lặp điều tra (K1, K2)
+
+- Mỗi lượt SLM chọn một trong 5 công cụ (`tra_event_id`, `tra_mitre`, `lay_log_quanh`, `kiem_dau_vet`, `ket_luan`),
+  Python chạy công cụ và trả kết quả, tối đa 6 lượt. Khuôn JSON của Ollama ép đúng định dạng hành động; hành động gọi
+  lặp lại bị khóa; 2 lượt cuối chỉ được `ket_luan`. Bước kiểm chứng giữ nguyên: mã phải nằm trong ứng viên, đủ dấu vết
+  bắt buộc, bằng chứng có thật trong log.
+- Bộ phát triển (21 phiên tấn công, 3.099 phiên bình thường), phi4-mini gốc. Lần 1 mất 3 phiên tấn công: lời từ chối
+  của bước kiểm chứng gợi ý BINH_THUONG, và BINH_THUONG luôn được nhận. Sửa: lời từ chối chỉ ra dòng dấu vết, không gợi
+  ý BINH_THUONG; khi có ứng viên đủ dấu vết thì hỏi lại một lần. Lần 2: 11/21, báo nhầm 9 (0,29%), F1 0,537; không SLM
+  12/21, báo nhầm 10, F1 0,558.
+- Ngưỡng vào vòng lặp 0,3: không SLM bắt thêm 1 phiên nhưng thêm 1 sai mã, báo nhầm 10 lên 14; vòng lặp F1 0,465. Không
+  đạt điều kiện đã chốt ngày 29/11 nên giữ 0,5.
+
+### Fine-tune (T1, D1, D2)
+
+- Dữ liệu: 60 mẫu tấn công từ log huấn luyện (Splunk), 8 kỹ thuật. Bản đầu có mẫu BINH_THUONG nhưng kiểm tra lại thấy lẫn
+  phiên tấn công thật nên bỏ.
+- QLoRA phi4-mini trên Colab T4: 3 epoch, loss 0,342 → 0,029 → 0,009, 45 phút, VRAM đỉnh 8,74 GB. Chuyển GGUF Q4_K_M,
+  nạp vào Ollama (`phi4mini-tuan8`).
+- Bộ phát triển: hỏi một lần 1/21 lên 12/21 (F1 0,080 lên 0,571); vòng lặp 11/21 lên 12/21 (F1 0,537 lên 0,585). Bản
+  fine-tune cho kết quả trùng với không SLM ở 3.150/3.152 phiên: nó học chọn ứng viên đủ dấu vết, đúng như dữ liệu dạy,
+  chứ không học phân biệt tấn công với bình thường.
+
+### Sigma (T2)
+
+- Hayabusa, bộ luật mặc định, mức cảnh báo medium trở lên, chốt trước khi chạy (`tuan8-cau-hinh-sigma.md`). Gán cảnh báo
+  vào phiên của agent theo (file, Event ID, UtcTime), tính đúng kỹ thuật qua `MitreTags`.
+- Bộ phát triển: 15/21, 2 sai mã, báo nhầm 5,00% (155/3.099), F1 0,155.
+
+### Đo cuối (kéo về tuần 8)
+
+Tối T5 3/12 đủ ba điều kiện (vòng lặp ổn, fine-tune có số, Sigma chạy được), nên khóa cấu hình bằng tag
+`khoa-do-cuoi-tuan8`: mẫu chuỗi bản 1, ngưỡng 0,5, 3 ứng viên, vòng lặp 6 lượt, luật Startup tắt, dấu vết sau K5. Cấu hình
+khóa đo bộ thử đúng một lần, không chỉnh gì sau khi xem kết quả.
+
+Bộ thử, chỉ file chưa dùng để chỉnh agent (29 phiên tấn công, 3.290 phiên bình thường):
+
+| Cách | Đúng | Báo nhầm | Precision | Recall | F1 | Giây TB/phiên |
+|---|---|---|---|---|---|---|
+| Sigma (Hayabusa) | 15/29 | 4,53% (149) | 0,091 | 0,517 | 0,155 | - |
+| Không SLM (luật + dấu vết) | 7/29 | 0,55% (18) | 0,280 | 0,241 | 0,259 | 0,35 |
+| Vòng lặp, phi4-mini gốc | 7/29 | 0,49% (16) | 0,304 | 0,241 | 0,269 | 1,27 |
+| Vòng lặp, phi4-mini fine-tune | 6/29 | 0,15% (5) | 0,545 | 0,207 | 0,300 | 1,13 |
+
+Máy lạ thứ hai (K6): 1.332 phiên trong 8 ngày, nhóm chưa xem log trước khi đo. Báo nhầm 5 / 3 / 2 phiên (không SLM /
+vòng lặp gốc / fine-tune). Cả 5 là T1059.001 do dấu vết khớp tham số `-NoProfile` của lệnh PowerShell hỏi thông tin máy.
+
+Đọc kết quả:
+
+1. Recall của agent thấp: 22 phiên bỏ sót thì 17 dừng ở bước 2 (mẫu chuỗi không khớp), mất trắng T1021.001, T1136.001,
+   T1547.001 và 3/4 phiên T1105. SLM chỉ được gọi sau bước 3 nên không cứu được các phiên này.
+2. SLM gốc hay fine-tune đều không phát hiện thêm phiên nào. Báo nhầm giảm là do bước kiểm chứng và giới hạn lượt: SLM
+   chọn ứng viên thiếu dấu vết, bị chặn rồi hết lượt. Không lần nào SLM trả BINH_THUONG. Bản fine-tune mất 1 phiên tấn
+   công thật theo đúng cơ chế đó.
+3. So với Sigma: Sigma bắt gấp đôi nhưng báo nhầm gấp khoảng 8–30 lần (149 so với 18 / 16 / 5); F1 của agent cao hơn. Sigma hơn ở T1547.001 và
+   T1105, vì luật Sigma bắt từng sự kiện đơn lẻ còn agent chặn các phiên này ở bước 2.
+4. Với ngưỡng 0,5 (cấu hình đã khóa), agent không có kết luận sai mã nào trên bộ phát triển, bộ thử và máy lạ
+   thứ hai.
+
+### Demo (K4)
+
+- `docs/demo.md`: đưa log T1 (chuỗi 6 kỹ thuật) và file Dumpert vào agent, in từng lượt điều tra (công cụ SLM chọn, kết
+  quả trả về, lý do), ví dụ bước kiểm chứng chặn kết luận sai của SLM, bước [6] viết cảnh báo kèm giải thích
+  (`agent.py --canh-bao`). Ảnh `docs/hinh/demo-t1-1.png`, `demo-t1-2.png` đã che tên máy và người dùng.
+
+### D3 (Dũng)
+
+- Bản `b4abd7c` có bảng đếm công cụ theo từng lượt: trên bộ thử, bản fine-tune gần như bỏ `kiem_dau_vet` (2/35 phiên,
+  bản gốc 26/35), tra `id=10` ở 69/71 lần gọi `tra_event_id`, rồi kết luận đúng mã vừa tra ở `tra_mitre`.
+- Đang sửa: cách viết về 8 phiên Lenovo trên máy Khôi (phiên bình thường, bản gốc kết luận là báo nhầm), thêm dòng Sigma
+  bộ thử, xác nhận cách tính loss/logits khi huấn luyện, phân tích lỗi theo kỹ thuật và Event ID, gộp 2 file trùng.
+
+## Nội dung ghi phiếu tiến độ
+
+Phiếu tuần 8 (30/11 – 6/12/2026), 4 dòng:
+
+- Vòng lặp điều tra: SLM tự gọi công cụ
+- Fine-tune phi4-mini, so trước / sau
+- So sánh Sigma, chỉ số P/R/F1, demo
+- Đo cuối bộ thử và máy lạ thứ hai
+
+## Kết luận tạm
+
+- Agent đã là vòng lặp điều tra như thầy yêu cầu: SLM tự gọi công cụ, lặp đến khi kết luận qua được bước kiểm chứng,
+  in từng lượt để demo.
+- Câu hỏi cốt lõi của đề tài: trên bộ phát triển, bộ thử và máy lạ thứ hai, SLM (gốc hay fine-tune) không phát hiện tốt
+  hơn luật + dấu vết. Phần SLM "giảm báo nhầm" đến từ bước kiểm chứng và giới hạn lượt, không phải SLM nhận ra hoạt
+  động bình thường.
+- Fine-tune có tác dụng rõ với cách hỏi một lần (F1 0,080 lên 0,571 trên bộ phát triển) nhưng mô hình học lại quy tắc của
+  luật; muốn SLM phân biệt được bình thường thì cần mẫu BINH_THUONG đúng, mà log của nhóm gần như không có.
+- So với Sigma, agent báo nhầm ít hơn nhiều, bỏ sót nhiều hơn. Điểm yếu chính vẫn là bước 2.
+
+## Hạn chế cần ghi rõ
+
+- Bộ thử đã được đo ở tuần 5 và tuần 6 với cấu hình cũ (`tuan5-lan4-hai-che-do.md`, `tuan6-lan6-*.md`,
+  `tuan6-k3-slm-*.md`), nên nhóm đã biết trước các phiên bỏ sót và báo nhầm của bộ thử. Từ tuần 6 mọi chỉnh sửa làm
+  trên bộ phát triển; luật Startup (thiết kế sau khi đọc bộ thử) để tắt. Đo cuối là lần duy nhất của cấu hình đã khóa,
+  không phải lần đầu nhìn thấy bộ thử. Máy lạ thứ hai là phép đo duy nhất trên dữ liệu chưa ai xem.
+- Bộ thử nhỏ: 29 phiên tấn công từ 19 file evtx-samples; khoảng tin cậy 95% của recall 7/29 là 12–42%.
+- Fine-tune: 60 mẫu, không có mẫu bình thường, theo định dạng hỏi một lần; dùng trong vòng lặp là khác định dạng lúc
+  huấn luyện.
+- Script ghép Sigma có lỗi đường dẫn thư mục con, Thiên sửa trước khi có số hợp lệ (ghi trong `tuan8-do-cuoi-sigma.md`).
+- Dấu vết T1059.001 khớp `-NoProfile` một mình, gây cả 5 báo nhầm trên máy lạ thứ hai; không sửa vì cấu hình đã khóa.
+- Quy ước commit chưa đều: 4 commit sửa trên web đẩy thẳng `main` (`a217c25`, `7b4b2de` tên "Update phuong-phap.md");
+  một số commit có tác giả `unknown` do chưa đặt `user.name`.
+
+## Việc tuần 9
+
+- Gộp D3 sau khi sửa (hạn bù CN 6/12).
+- Video demo theo `docs/demo.md`.
+- Báo cáo đủ chương: thêm chương Kết quả (đo cuối, Sigma, máy lạ thứ hai), Mở đầu, Kết luận; dọn `docs/phuong-phap.md`,
+  `docs/danh-gia.md` cũ trùng tên với file trong `docs/bao-cao/`.
+- Không đo lại bộ thử, không chỉnh cấu hình đã khóa.
+
+## Dùng AI
+
+- Claude (Anthropic) hỗ trợ Khôi viết `src/dieu_tra.py`, phần vòng lặp và bước [6] trong `agent.py`, chỉ số trong
+  `danh_gia.py`, `src/bang_phien.py`, sửa dấu vết T1547.001; xem và góp ý T1, T2, T3 của Thiên và D1 của Dũng (kèm
+  script sửa lỗi thiếu VRAM); hướng dẫn chuyển mô hình sang GGUF và nạp vào Ollama; phân tích kết quả và viết các file
+  `docs/ket-qua/tuan8-*.md` của Khôi, `docs/demo.md` và phần kết quả tuần này. Mọi lần chạy (K1 trên Dumpert và log T1,
+  K2, D2, đo cuối, máy lạ thứ hai) do Khôi chạy trên máy thật; số liệu lấy từ `bang.md`, `ket_qua_phien.csv` và chi
+  tiết từng lượt do nhóm tự chạy, không do AI tạo. Chi tiết trong `ai-logs/`.
