@@ -1,15 +1,15 @@
-# Tuần 8 — K6: báo nhầm trên máy anh Khánh Dương (máy chưa thấy)
+# Tuần 8 — K6: báo nhầm trên máy lạ thứ hai (máy chưa thấy)
 
-Đo đêm 3–4/12/2026 trên laptop Khôi, cấu hình khóa `khoa-do-cuoi-tuan8` (commit đo `0e8b629` chỉ thêm danh sách
-`data/k6-may-khanh.csv`, không đổi code). Log Sysmon máy anh Khánh từ 25/11 đến 3/12: 34.975 sự kiện, **1.332 phiên**,
+Đo đêm 3–4/12/2026 trên laptop Khôi, cấu hình khóa `khoa-do-cuoi-tuan8` (commit đo `0e8b629` chỉ thêm danh sách đo,
+nay là `data/k6-may-la-thu-hai.csv` sau khi đổi tên file log cho kín đáo; không đổi code). Log Sysmon máy lạ thứ hai (laptop Windows của một người quen ngoài nhóm) từ 25/11 đến 3/12: 34.975 sự kiện, **1.332 phiên**,
 toàn bộ là hoạt động bình thường. Nhóm chưa từng xem log này trước khi đo, và đo đúng một lần. Kết quả ghi riêng,
 không gộp vào bảng chính của bộ thử (`tuan8-do-cuoi.md`). Log gốc để ngoài repo.
 
 ```powershell
 $env:SLM_MODEL = "phi4-mini:latest"
-python src\danh_gia.py --bo-thu data\k6-may-khanh.csv --thu-muc D:\DoAnChuyenNganh\log-k6 --che-do khong-slm dieu-tra --khong-do-som --ra output\k6-goc
+python src\danh_gia.py --bo-thu data\k6-may-la-thu-hai.csv --thu-muc D:\DoAnChuyenNganh\log-k6 --che-do khong-slm dieu-tra --khong-do-som --ra output\k6-goc
 $env:SLM_MODEL = "phi4mini-tuan8:latest"
-python src\danh_gia.py --bo-thu data\k6-may-khanh.csv --thu-muc D:\DoAnChuyenNganh\log-k6 --che-do dieu-tra --khong-do-som --ra output\k6-ft
+python src\danh_gia.py --bo-thu data\k6-may-la-thu-hai.csv --thu-muc D:\DoAnChuyenNganh\log-k6 --che-do dieu-tra --khong-do-som --ra output\k6-ft
 ```
 
 ## Kết quả
@@ -24,7 +24,7 @@ SLM lỗi: 0. Không SLM: 1.287 phiên BÌNH THƯỜNG ở bước 2, 40 phiên 
 5 phiên KẾT LUẬN.
 
 So với các máy trong bộ thử (không SLM): Thiên tuần 3 0/807, Thiên tuần 4 3/1.704 (0,18%), máy Khôi 15/779 (1,9%).
-Máy anh Khánh nằm giữa.
+Máy lạ thứ hai nằm giữa.
 
 ## 5 phiên báo nhầm
 

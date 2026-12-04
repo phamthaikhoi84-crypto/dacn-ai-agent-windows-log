@@ -128,7 +128,7 @@ không giải thích được: phiên log Dũng cũng dài 2.700–5.000 token m
 - Bộ thử không phải "chưa thấy": tuần 5 và tuần 6 đã đo trên bộ thử với cấu hình cũ (`tuan5-lan4-hai-che-do.md`,
   `tuan6-lan6-*.md`, `tuan6-k3-slm-*.md`), nên nhóm đã biết các phiên bỏ sót và báo nhầm. Từ tuần 6 mọi chỉnh sửa làm
   trên bộ phát triển; luật Startup (thiết kế sau khi đọc bộ thử) để tắt. Phép đo trên dữ liệu chưa ai xem là máy lạ
-  thứ hai (`tuan8-k6-may-khanh.md`).
+  thứ hai (`tuan8-k6-may-la-thu-hai.md`).
 - 29 phiên tấn công từ 19 file evtx-samples, mỗi file một kịch bản dựng sẵn, phiên ngắn; 3 máy bình thường. Khoảng tin
   cậy rộng, chênh 1–2 phiên không có ý nghĩa.
 - Phiên tấn công ngắn, phiên bình thường dài: hành vi SLM khác nhau giữa hai loại bị lẫn với độ dài và nguồn phiên.
@@ -139,7 +139,7 @@ không giải thích được: phiên log Dũng cũng dài 2.700–5.000 token m
 ## Việc tiếp theo
 
 - Dũng (D3): phân tích 14 phiên fine-tune chọn ứng viên thiếu dấu vết, đặc biệt 8 phiên T1070.001 trên máy Khôi.
-- K6: đã đo log máy anh Khánh Dương (máy chưa thấy) bằng đúng cấu hình khóa này, ghi riêng ở
-  `tuan8-k6-may-khanh.md`: báo nhầm 5 / 3 / 2 trên 1.332 phiên (không SLM / vòng lặp gốc / fine-tune).
+- K6: đã đo log máy lạ thứ hai (máy chưa thấy) bằng đúng cấu hình khóa này, ghi riêng ở
+  `tuan8-k6-may-la-thu-hai.md`: báo nhầm 5 / 3 / 2 trên 1.332 phiên (không SLM / vòng lặp gốc / fine-tune).
 
 Bảng đầy đủ và từng phiên: `output/do-cuoi-goc`, `output/do-cuoi-ft` (`bang.md`, `ket_qua_phien.csv`, `dieu-tra/`).

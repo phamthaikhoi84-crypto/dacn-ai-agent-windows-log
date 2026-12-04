@@ -141,7 +141,7 @@ Cập nhật tối T6 4/12 (hạn chính). D3 của Dũng đang sửa theo góp 
 | K3 precision, recall, F1, thời gian; bảng phiên | Xong | `f37ac74`, `831fae5`, `27b3496` |
 | K4 demo | Xong bản đầu | `cad7a18`, `c8f7b5a`, `087e359`; `docs/demo.md` |
 | K5 dấu vết T1547.001 | Xong | `2850f3e`, `1f9e704` |
-| K6 máy lạ thứ hai | Xong, đã đo | `0e8b629`, `3c3c3b4`; `docs/ket-qua/tuan8-k6-may-khanh.md` |
+| K6 máy lạ thứ hai | Xong, đã đo | `0e8b629`, `3c3c3b4`; `docs/ket-qua/tuan8-k6-may-la-thu-hai.md` |
 | Đo cuối (kéo về tuần 8) | Xong | tag `khoa-do-cuoi-tuan8` (`322a3ef`); `3f301ab`, `a230a38`, `043e1b7`; `docs/ket-qua/tuan8-do-cuoi.md` |
 | K7 `tuan-8.md`, `ai-logs/` | Xong | file này |
 | T1 dữ liệu fine-tune | Xong: 60 mẫu tấn công, không có mẫu BINH_THUONG | `821ebea`, `2b1345b`, `6214afb` |
