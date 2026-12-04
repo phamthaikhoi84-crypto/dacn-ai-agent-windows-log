@@ -82,10 +82,49 @@ Chi tiết theo kỹ thuật (đúng kỹ thuật / có cảnh báo bất kỳ):
 | T1021.001 | 0/5 | 2/5 |
 | T1059.001 | 0/1 | 0/1 |
 
+### (3) Phạm vi file chưa dùng để chỉnh agent (so sánh với bảng chính của agent)
+
+Loại 3 file từng dùng để chỉnh agent khỏi phạm vi tính chỉ số (chỉ lọc lại
+kết quả ghép đã có, không chạy lại Hayabusa): `benign_sysmon_dung.evtx`,
+`sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx`,
+`LM_sysmon_3_12_13_1_SharpRDP.evtx`. Còn lại 29 phiên `tan_cong` và 3.290
+phiên `binh_thuong` — đúng phạm vi bảng chính của agent.
+
+| | Có cảnh báo | Không cảnh báo | Tổng |
+|---|---|---|---|
+| tan_cong | 16 | 13 | 29 |
+| binh_thuong | 149 | 3.141 | 3.290 |
+
+Precision = 0,0970 · Recall = 0,5517 · F1 = 0,1649 (có cảnh báo bất kỳ)
+
+| | | Số lượng |
+|---|---|---|
+| TP (đúng kỹ thuật) | | 15 |
+| FN (bỏ sót kỹ thuật đúng) | trong đó có cảnh báo nhưng sai kỹ thuật | 14 (1) |
+| FP (báo nhầm) | từ binh_thuong + từ tan_cong sai kỹ thuật | 150 (149 + 1) |
+| TN | | 3.141 |
+
+- **Precision** = 0,0909
+- **Recall** = 0,5172
+- **F1** = 0,1546
+- **Tỉ lệ báo nhầm trên binh_thuong** = **0,0453** (4,53%)
+
+Chi tiết theo kỹ thuật (đúng kỹ thuật / có cảnh báo bất kỳ):
+
+| Kỹ thuật | Đúng kỹ thuật | Có cảnh báo bất kỳ |
+|---|---|---|
+| T1003.001 | 6/6 | 6/6 |
+| T1547.001 | 4/4 | 4/4 |
+| T1053.005 | 2/4 | 2/4 |
+| T1105 | 2/4 | 2/4 |
+| T1136.001 | 1/7 | 1/7 |
+| T1021.001 | 0/3 | 1/3 |
+| T1059.001 | 0/1 | 0/1 |
+
 ## Nhận xét
 
 - Đây là kết quả đo cuối (khóa cấu hình, một lần duy nhất) của Sigma/Hayabusa
-  trên bộ thử chính thức — dùng để so sánh với agent (K2).
+  trên bộ thử chính thức — dùng để so sánh với agent đo cuối (`tuan8-do-cuoi.md`).
 - Recall giảm so với bộ phát triển (0,50 so với 0,71 đúng kỹ thuật) — bộ thử
   có nhiều kỹ thuật hơn (7/8 so với 5/8) và một số kỹ thuật mới có đặc điểm
   phát hiện khác hẳn: T1003.001 Sigma phát hiện tuyệt đối (7/7) nhưng
