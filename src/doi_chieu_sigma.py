@@ -59,6 +59,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--thu-muc", default=os.path.join(GOC_REPO, "output", "bang_phien"))
     ap.add_argument("--ra", default=os.path.join(GOC_REPO, "output", "bang_phien", "so_sanh_sigma.csv"))
+    ap.add_argument("--loai-tru-tep", nargs="*", default=[],
+                     help="Basename file se bi loai khoi pham vi tinh chi so rieng (vd: file da dung de chinh agent)")
     a = ap.parse_args()
 
     hb1 = doc_hayabusa(os.path.join(a.thu_muc, "hayabusa-bo-phat-trien.csv"))
@@ -165,6 +167,56 @@ def main():
         dung = int(nhom["CoCanhBaoDungKyThuat"].sum())
         bat_ky = int(nhom["CoCanhBaoBatKy"].sum())
         print(f"  {kt}: dung ky thuat {dung}/{len(nhom)}, co canh bao bat ky {bat_ky}/{len(nhom)}")
+
+
+    if a.loai_tru_tep:
+        loai_tru = set(a.loai_tru_tep)
+        print()
+        print(f"=== Pham vi chua dung de chinh (da loai {len(loai_tru)} file: "
+              f"{', '.join(sorted(loai_tru))}) ===")
+        bp3 = bp[~bp["Tep"].isin(loai_tru)].copy()
+        tan_cong3 = bp3[bp3["Loai"] == "tan_cong"]
+        binh_thuong3 = bp3[bp3["Loai"] == "binh_thuong"]
+        con_lai3 = bp3[bp3["Loai"] == "con_lai"]
+
+        tp_bat_ky3 = int(tan_cong3["CoCanhBaoBatKy"].sum())
+        fn_bat_ky3 = len(tan_cong3) - tp_bat_ky3
+        fp_bat_ky3 = int(binh_thuong3["CoCanhBaoBatKy"].sum())
+        tn_bat_ky3 = len(binh_thuong3) - fp_bat_ky3
+
+        tp3 = int(tan_cong3["CoCanhBaoDungKyThuat"].sum())
+        fn3 = len(tan_cong3) - tp3
+        sai_ky_thuat3 = tan_cong3[~tan_cong3["CoCanhBaoDungKyThuat"] & tan_cong3["CoCanhBaoBatKy"]]
+        fp_tu_tan_cong_sai3 = len(sai_ky_thuat3)
+        fp_tu_binh_thuong3 = int(binh_thuong3["CoCanhBaoBatKy"].sum())
+        fp3 = fp_tu_binh_thuong3 + fp_tu_tan_cong_sai3
+        tn3 = len(binh_thuong3) - fp_tu_binh_thuong3
+
+        p1b, r1b, f1_1b = tinh_chi_so(tp_bat_ky3, fn_bat_ky3, fp_bat_ky3)
+        p2b, r2b, f1_2b = tinh_chi_so(tp3, fn3, fp3)
+        ty_le3 = fp_tu_binh_thuong3 / (fp_tu_binh_thuong3 + tn3) if (fp_tu_binh_thuong3 + tn3) else float("nan")
+
+        print()
+        print("--- (1) Co canh bao Sigma bat ky ---")
+        print(f"tan_cong: TP={tp_bat_ky3} FN={fn_bat_ky3} / {len(tan_cong3)}")
+        print(f"binh_thuong: FP={fp_bat_ky3} TN={tn_bat_ky3} / {len(binh_thuong3)}")
+        print(f"Precision={p1b:.4f}  Recall={r1b:.4f}  F1={f1_1b:.4f}")
+
+        print()
+        print("--- (2) Dung ky thuat ---")
+        print(f"TP={tp3} FN={fn3} (trong do co canh bao sai ky thuat: {fp_tu_tan_cong_sai3})")
+        print(f"FP={fp3} (tu binh_thuong {fp_tu_binh_thuong3} + tu tan_cong sai ky thuat "
+              f"{fp_tu_tan_cong_sai3})  TN={tn3}")
+        print(f"Precision={p2b:.4f}  Recall={r2b:.4f}  F1={f1_2b:.4f}")
+        print(f"Ty le bao nham tren binh_thuong = {ty_le3:.6f}")
+        print(f"So phien con_lai (loai tru): {len(con_lai3)}")
+
+        print()
+        print("Chi tiet theo ky thuat (pham vi chua dung de chinh):")
+        for kt, nhom in tan_cong3.groupby("NhanThat"):
+            dung = int(nhom["CoCanhBaoDungKyThuat"].sum())
+            bat_ky = int(nhom["CoCanhBaoBatKy"].sum())
+            print(f"  {kt}: dung ky thuat {dung}/{len(nhom)}, co canh bao bat ky {bat_ky}/{len(nhom)}")
 
 
 if __name__ == "__main__":
