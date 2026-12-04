@@ -24,7 +24,7 @@ Chỉ tính file chưa dùng để chỉnh agent: **29 phiên tấn công** (19 
 | Không SLM (luật + dấu vết) | 7/29 | 0 | 17 / 5 | 0,55% (18/3.290) | 0,280 | 0,241 | 0,259 | 0,35 | - |
 | Vòng lặp, phi4-mini gốc | 7/29 | 0 | 17 / 5 | 0,49% (16/3.290) | 0,304 | 0,241 | 0,269 | 1,27 | 25; 161,6; 4,4 |
 | Vòng lặp, fine-tune (D1) | 6/29 | 0 | 17 / 6 | 0,15% (5/3.290) | 0,545 | 0,207 | 0,300 | 1,13 | 25; 130,8; 5,8 |
-| Sigma (Hayabusa, Thiên) | chưa tách riêng phạm vi này, xem "So với Sigma" bên dưới | | | | | | | | |
+| Sigma (Hayabusa, Thiên) | 15/29 | 1 | 13 không cảnh báo | 4,53% (149/3.290) | 0,091 | 0,517 | 0,155 | - | - |
 
 Khoảng tin cậy 95% (Wilson), để thấy mẫu nhỏ đến mức nào: recall 7/29 là 12–42%, 6/29 là 10–38%; báo nhầm 18/3.290
 là 0,35–0,86%, 5/3.290 là 0,06–0,36%.
@@ -66,15 +66,15 @@ chỉnh theo file nào nên phạm vi mọi file công bằng với Sigma; agent
 
 ### Phát hiện theo kỹ thuật
 
-| Kỹ thuật | Phiên | Không SLM | Vòng lặp gốc | Vòng lặp fine-tune | Bỏ sót ở đâu |
-|---|---|---|---|---|---|
-| T1003.001 | 6 | 5 | 5 | 4 | rdrleakdiag: thiếu dấu vết; babyshark: fine-tune hết lượt |
-| T1053.005 | 4 | 2 | 2 | 2 | phiên thứ 2 của schedtask và mshta: thiếu dấu vết |
-| T1059.001 | 1 | 0 | 0 | 0 | powercat: thiếu dấu vết |
-| T1021.001 | 3 | 0 | 0 | 0 | dừng bước 2 (điểm 0) |
-| T1105 | 4 | 0 | 0 | 0 | 3 dừng bước 2; smbmap: ứng viên T1053.005 thiếu dấu vết |
-| T1136.001 | 7 | 0 | 0 | 0 | dừng bước 2 (điểm 0,015) |
-| T1547.001 | 4 | 0 | 0 | 0 | dừng bước 2 (điểm 0,015–0,165) |
+| Kỹ thuật | Phiên | Không SLM | Vòng lặp gốc | Vòng lặp fine-tune | Sigma | Bỏ sót ở đâu (agent) |
+|---|---|---|---|---|---|---|
+| T1003.001 | 6 | 5 | 5 | 4 | 6 | rdrleakdiag: thiếu dấu vết; babyshark: fine-tune hết lượt |
+| T1053.005 | 4 | 2 | 2 | 2 | 2 | phiên thứ 2 của schedtask và mshta: thiếu dấu vết |
+| T1059.001 | 1 | 0 | 0 | 0 | 0 | powercat: thiếu dấu vết |
+| T1021.001 | 3 | 0 | 0 | 0 | 0 (1 sai mã) | dừng bước 2 (điểm 0) |
+| T1105 | 4 | 0 | 0 | 0 | 2 | 3 dừng bước 2; smbmap: ứng viên T1053.005 thiếu dấu vết |
+| T1136.001 | 7 | 0 | 0 | 0 | 1 | dừng bước 2 (điểm 0,015) |
+| T1547.001 | 4 | 0 | 0 | 0 | 4 | dừng bước 2 (điểm 0,015–0,165) |
 
 ## So từng phiên
 
@@ -115,8 +115,9 @@ không giải thích được: phiên log Dũng cũng dài 2.700–5.000 token m
    báo nhầm đến từ kiểm chứng và giới hạn lượt. Kết luận này giống bộ phát triển (`tuan8-d2-fine-tune.md`).
 6. **Chi phí:** không SLM 0,35 giây/phiên; có vòng lặp 1,1–1,3 giây/phiên trung bình, nhưng mỗi phiên phải hỏi SLM mất
    2–2,7 phút trên CPU (máy Khôi: 15 phiên hỏi SLM chiếm gần hết 2.891 giây).
-7. **So với Sigma (mọi file):** Sigma bắt gấp đôi (16/32 so với 8/32) nhưng báo nhầm gấp khoảng 10 lần (276 so với
-   27 phiên bình thường); F1 của agent cao hơn 2,4–2,8 lần. Cùng xu hướng với bộ phát triển (Sigma 15/21, báo nhầm 5%).
+7. **So với Sigma:** trên phạm vi bảng chính, Sigma bắt 15/29 so với 7/29 của agent nhưng báo nhầm 149 phiên so với
+   18 / 16 / 5; F1 Sigma 0,155, agent 0,259–0,300. Phạm vi mọi file cũng vậy: Sigma bắt gấp đôi (16/32 so với 8/32),
+   báo nhầm gấp khoảng 10 lần (276 so với 27); F1 của agent cao hơn 2,4–2,8 lần. Cùng xu hướng với bộ phát triển (Sigma 15/21, báo nhầm 5%).
    Phần Sigma hơn nằm ở T1547.001 (4 so với 0) và T1105 (2 so với 0): luật Sigma bắt từng sự kiện đơn lẻ (khóa Run,
    file trong thư mục Startup), còn agent chặn các phiên này ngay ở bước 2 vì mẫu chuỗi không khớp, chưa kịp tới bước
    kiểm dấu vết (agent có luật dấu vết cho T1547.001 từ K5, nhưng không được dùng tới). Đây là hạn chế của thiết kế "mẫu chuỗi trước, dấu vết sau".
@@ -132,8 +133,6 @@ không giải thích được: phiên log Dũng cũng dài 2.700–5.000 token m
 
 ## Việc tiếp theo
 
-- Thiên: tách số Sigma trên đúng phạm vi bảng chính (bỏ log Dũng, outlfank_dumpert, LM_sysmon_3_12_13_1_SharpRDP)
-  để điền dòng Sigma ở bảng chính.
 - Dũng (D3): phân tích 14 phiên fine-tune chọn ứng viên thiếu dấu vết, đặc biệt 8 phiên T1070.001 trên máy Khôi.
 - K6: đã đo log máy anh Khánh Dương (máy chưa thấy) bằng đúng cấu hình khóa này, ghi riêng ở
   `tuan8-k6-may-khanh.md`: báo nhầm 5 / 3 / 2 trên 1.332 phiên (không SLM / vòng lặp gốc / fine-tune).
