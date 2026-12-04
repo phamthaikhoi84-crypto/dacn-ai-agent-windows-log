@@ -26,7 +26,7 @@ Cấu hình và số liệu được bàn giao:
 
 Loss giảm mạnh qua ba epoch cho thấy mô hình khớp rất tốt với 60 mẫu huấn luyện. Tuy nhiên, loss huấn luyện thấp không tự chứng minh khả năng tổng quát hóa; bộ dữ liệu nhỏ và chưa có tập validation độc lập là hạn chế cần nêu rõ.
 
-**Giới hạn xác minh triển khai:** hiện chưa có notebook/script huấn luyện gốc để kiểm tra trực tiếp cách tạo `labels` và tính `logits`. Vì vậy, báo cáo này chưa khẳng định loss chỉ tính trên token đáp án, cũng chưa khẳng định logits chỉ được tính tại vị trí đáp án. Hai kỹ thuật này là hai việc khác nhau: đặt nhãn prompt thành `-100` thường chỉ loại prompt khỏi loss, không đồng nghĩa mô hình chỉ tạo logits ở các vị trí đáp án.
+**Xác minh mã nguồn bản sửa D1:** đã kiểm tra `d1_sua_thieu_vram_hoan_chinh.py` và notebook `D1_Sua_Thieu_VRAM_Hoan_Chinh.ipynb`. Bản sửa mask phần system/user bằng nhãn `-100`, chỉ giữ loss trên token đáp án; đồng thời lấy hidden state tại các vị trí dự đoán đáp án rồi mới chiếu qua `lm_head`, nên chỉ tạo logits tại các vị trí này. Bản sửa cũng dùng attention SDPA để giảm VRAM. Đây là xác nhận từ mã nguồn, không phải xác nhận lần chạy đã hoàn tất. Các số liệu D1 đang báo cáo vẫn thuộc lần huấn luyện đã bàn giao trước đó; lần chạy notebook sửa cần có nhật ký và kết quả hoàn tất riêng trước khi quy các số liệu huấn luyện cho bản sửa.
 
 ## 3. Kết quả D2 — trước và sau fine-tune
 
