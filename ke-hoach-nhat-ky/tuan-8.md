@@ -150,7 +150,7 @@ Cập nhật tối T6 4/12 (hạn chính). D3 của Dũng đang sửa theo góp 
 | T3 chương Phương pháp | Xong bản nháp | `2f3c8ae`; `docs/bao-cao/phuong-phap.md` |
 | D1 fine-tune | Xong | số liệu ở `docs/bao-cao/phuong-phap.md` mục 4 (`9c59739`, `8e7aa28`) |
 | D2 trước / sau fine-tune | Xong (đo trên laptop Khôi) | `322a3ef`; `docs/ket-qua/tuan8-d2-fine-tune.md` |
-| D3 tài liệu SLM | Đang sửa theo góp ý | nhánh `tuan8-dung-d3` (`b4abd7c`) |
+| D3 tài liệu SLM | Đã gộp; còn thiếu phân tích theo Event ID và gộp 2 file trùng (làm đến CN 6/12) | `41f6f73`; `docs/ket-qua/tuan8-phan-tich-loi-slm.md` |
 
 ### Vòng lặp điều tra (K1, K2)
 
@@ -221,8 +221,12 @@ vòng lặp gốc / fine-tune). Cả 5 là T1059.001 do dấu vết khớp tham 
 
 - Bản `b4abd7c` có bảng đếm công cụ theo từng lượt: trên bộ thử, bản fine-tune gần như bỏ `kiem_dau_vet` (2/35 phiên,
   bản gốc 26/35), tra `id=10` ở 69/71 lần gọi `tra_event_id`, rồi kết luận đúng mã vừa tra ở `tra_mitre`.
-- Đang sửa: cách viết về 8 phiên Lenovo trên máy Khôi (phiên bình thường, bản gốc kết luận là báo nhầm), thêm dòng Sigma
-  bộ thử, xác nhận cách tính loss/logits khi huấn luyện, phân tích lỗi theo kỹ thuật và Event ID, gộp 2 file trùng.
+- Đã sửa theo góp ý (gộp `41f6f73`): 8 phiên Lenovo trên máy Khôi là phiên bình thường, bản gốc kết luận ở 7 phiên là
+  báo nhầm, bản fine-tune chỉ vô tình tránh được do bị kiểm chứng chặn; thêm dòng Sigma bộ thử.
+- D1 chạy lại bản sửa thiếu VRAM (chỉ tính logits ở vị trí đáp án): loss 0,324 → 0,031 → 0,008, 25,5 phút, VRAM đỉnh
+  8,41 GB; loss tự tính khớp loss Hugging Face. Adapter lần này để riêng; mọi số đo dùng adapter lần đầu.
+- Còn thiếu: phân tích lỗi theo kỹ thuật và Event ID (câu thầy hỏi), gộp 2 file trùng `D3-danh-gia-prompt-moi.md` và
+  `d3-prompt-moi.md`.
 
 ## Nội dung ghi phiếu tiến độ
 

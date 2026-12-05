@@ -9,7 +9,7 @@ D2 được đo ngày 03/12/2026 trên laptop Khôi (CPU, Ollama), dùng cùng b
 - `data/bo-phat-trien-so-sanh-v1-v2.csv`
 - 21 phiên tấn công, log Dũng có 2.573 phiên và log Thiên tuần 1 có 526 phiên.
 - Ngưỡng 0,5; luật Startup tắt.
-- Hai mô hình dùng lượng tử Q4_K_M. Mô hình fine-tune là Phi-4-mini sau khi gộp adapter LoRA D1 và chuyển GGUF.
+- Hai mô hình dùng lượng tử Q4_K_M. Mô hình fine-tune là Phi-4-mini sau khi gộp adapter LoRA của lần D1 ban đầu và chuyển GGUF (`phi4mini-tuan8`); D2, đo cuối và K6 đều đo mô hình này, không đo adapter của lần chạy sửa VRAM (mục 2).
 - Dữ liệu D1 gồm 60 mẫu tấn công, 8 kỹ thuật; huấn luyện 3 epoch.
 
 ## 2. Kết quả D1 — huấn luyện LoRA
@@ -138,7 +138,7 @@ Trong các phiên này, lượt tra MITRE thứ 3 đã thể hiện việc fine-
 Fine-tune giảm báo nhầm nhưng cũng giảm số phiên tấn công phát hiện đúng. F1 tăng không đồng nghĩa khả năng phát hiện tấn công được cải thiện toàn diện. Dòng Sigma sử dụng số liệu Khôi bàn giao sau khi tách đúng cùng phạm vi 29 phiên tấn công và 3.290 phiên bình thường; không dùng số liệu Sigma trên toàn bộ file thay thế cho dòng này.
 
 3. Kết quả Sigma trong phép đánh giá trên bộ phát triển là 15/21 phiên tấn công, Recall 0,714; báo nhầm 155/3.099 phiên bình thường (5,00%) và có 2 phiên sai mã. Đây là kết quả trên bộ phát triển, không gộp với bộ thử cố định ở bảng trên.
-4. Trên máy anh Khánh Dương (K6), kết quả báo nhầm được đo riêng trên 1.332 phiên bình thường: không SLM 5 phiên, mô hình gốc 3 phiên, fine-tune 2 phiên. Không cộng K6 vào bộ thử chính.
+4. Trên máy lạ thứ hai (K6, laptop của một người quen ngoài nhóm), kết quả báo nhầm được đo riêng trên 1.332 phiên bình thường: không SLM 5 phiên, mô hình gốc 3 phiên, fine-tune 2 phiên. Không cộng K6 vào bộ thử chính.
 5. Loss huấn luyện 0,009 không chứng minh mô hình tổng quát hóa tốt. Bộ huấn luyện có 60 mẫu tấn công, chưa có tập validation độc lập và chưa có mẫu bình thường.
 6. Phân tích từng lượt cho thấy fine-tune tăng tra cứu nhưng giảm kiểm chứng bằng công cụ. Mô hình có thể lặp lại ứng viên sai dù bộ kiểm chứng đã từ chối.
 7. **So sánh Sigma trên phạm vi mọi file:** Sigma phát hiện 16/32 phiên tấn công, có 2 phiên sai mã và báo nhầm 276/5.863 phiên bình thường (4,71%); Precision 0,054, Recall 0,500, F1 0,098. Đây là phép đo bổ sung trên toàn bộ file, bao gồm cả các file đã dùng để chỉnh agent. Khi đối chiếu trực tiếp với agent trên cùng phạm vi này, xem bảng trong `docs/ket-qua/tuan8-do-cuoi.md`.
@@ -158,5 +158,5 @@ Fine-tune giảm báo nhầm nhưng cũng giảm số phiên tấn công phát h
 - K2: `docs/ket-qua/tuan8-k2-vong-lap.md`.
 - Phương pháp: `docs/bao-cao/phuong-phap.md`, mục 4.
 - Bộ thử cuối: `docs/ket-qua/tuan8-do-cuoi.md`.
-- K6: `docs/ket-qua/tuan8-k6-may-khanh.md`.
+- K6: `docs/ket-qua/tuan8-k6-may-la-thu-hai.md`.
 - Phân tích từng lượt: dữ liệu trong `d3-dieu-tra.zip` do Khôi bàn giao. Chỉ sử dụng số liệu phân tích; không đưa ZIP, EVTX hoặc log máy Khôi lên Git.
