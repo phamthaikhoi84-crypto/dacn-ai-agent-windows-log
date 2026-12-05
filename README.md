@@ -10,6 +10,8 @@
 
 Giảng viên hướng dẫn: ...
 
+**Video demo:** https://youtu.be/6STfGPau76Q (12 phút 40 giây, có thuyết minh): agent điều tra hai log tấn công từng bước, bước kiểm chứng bắt lỗi của mô hình ngôn ngữ, kết quả đo cuối so với Sigma. Kịch bản và lệnh chạy lại: `docs/demo.md`.
+
 ## Giới thiệu đề tài
 
 Đề tài xây dựng một AI Agent tự viết bằng Python (không dùng LangChain/LangGraph), chạy mô hình ngôn ngữ nhỏ cục bộ qua Ollama, để phân tích log Windows và phát hiện chuỗi hành vi tấn công.

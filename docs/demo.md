@@ -3,6 +3,11 @@
 Bản đầu, chạy ngày 2/12/2026 trên laptop của Khôi (CPU, Ollama, phi4-mini), commit `cad7a18`. Toàn bộ nội dung in ra
 nằm trong `output/demo-t1.txt` và `output/demo-dumpert.txt` khi chạy lại các lệnh ở mục 2.
 
+**Video demo:** https://youtu.be/6STfGPau76Q (12 phút 40 giây, cả nhóm thuyết minh). Quay ngày 6/12/2026: chạy lại hai lệnh ở
+mục 2 với cùng cấu hình; kết quả giống hệt lần 2/12 (cùng công cụ mỗi lượt, cùng kết luận), chỉ thời gian mỗi lượt khác
+vài giây. Hai lệnh được chạy trước rồi cuộn lại để trình bày, nên video không có đoạn chờ mô hình. Cuối video là kết quả
+đo cuối (`docs/ket-qua/tuan8-do-cuoi.md`).
+
 ## 1. Agent làm gì
 
 Với mỗi phiên hoạt động (cùng máy, cùng LogonId), agent đi qua 6 bước:

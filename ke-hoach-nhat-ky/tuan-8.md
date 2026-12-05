@@ -139,7 +139,7 @@ Cập nhật tối T6 4/12 (hạn chính). D3 của Dũng đang sửa theo góp 
 | K1 vòng lặp điều tra | Xong | `e9130be`, `4802495`, `5e2450a`; `src/dieu_tra.py` |
 | K2 chỉnh trên bộ phát triển, thử ngưỡng 0,3 | Xong, giữ ngưỡng 0,5 | `1b52fa2`, `f9c8800`; `docs/ket-qua/tuan8-k2-vong-lap.md` |
 | K3 precision, recall, F1, thời gian; bảng phiên | Xong | `f37ac74`, `831fae5`, `27b3496` |
-| K4 demo | Xong bản đầu | `cad7a18`, `c8f7b5a`, `087e359`; `docs/demo.md` |
+| K4 demo | Xong, có video | `cad7a18`, `c8f7b5a`, `087e359`; `docs/demo.md`; video https://youtu.be/6STfGPau76Q |
 | K5 dấu vết T1547.001 | Xong | `2850f3e`, `1f9e704` |
 | K6 máy lạ thứ hai | Xong, đã đo | `0e8b629`, `3c3c3b4`; `docs/ket-qua/tuan8-k6-may-la-thu-hai.md` |
 | Đo cuối (kéo về tuần 8) | Xong | tag `khoa-do-cuoi-tuan8` (`322a3ef`); `3f301ab`, `a230a38`, `043e1b7`; `docs/ket-qua/tuan8-do-cuoi.md` |
@@ -216,6 +216,8 @@ vòng lặp gốc / fine-tune). Cả 5 là T1059.001 do dấu vết khớp tham 
 - `docs/demo.md`: đưa log T1 (chuỗi 6 kỹ thuật) và file Dumpert vào agent, in từng lượt điều tra (công cụ SLM chọn, kết
   quả trả về, lý do), ví dụ bước kiểm chứng chặn kết luận sai của SLM, bước [6] viết cảnh báo kèm giải thích
   (`agent.py --canh-bao`). Ảnh `docs/hinh/demo-t1-1.png`, `demo-t1-2.png` đã che tên máy và người dùng.
+- Video demo theo yêu cầu thầy (nhắn 3/12): https://youtu.be/6STfGPau76Q, 12 phút 40 giây, có thuyết minh, quay ngày 6/12. Gồm giới
+  thiệu, sáu bước của agent, hai kịch bản chạy thật (log T1 và Dumpert), kết quả đo cuối so với Sigma, kết luận.
 
 ### D3 (Dũng)
 
@@ -267,7 +269,6 @@ Phiếu tuần 8 (30/11 – 6/12/2026), 4 dòng:
 ## Việc tuần 9
 
 - Gộp D3 sau khi sửa (hạn bù CN 6/12).
-- Video demo theo `docs/demo.md`.
 - Báo cáo đủ chương: thêm chương Kết quả (đo cuối, Sigma, máy lạ thứ hai), Mở đầu, Kết luận; dọn `docs/phuong-phap.md`,
   `docs/danh-gia.md` cũ trùng tên với file trong `docs/bao-cao/`.
 - Không đo lại bộ thử, không chỉnh cấu hình đã khóa.
