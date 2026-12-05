@@ -34,6 +34,8 @@ Kết quả cho thấy prompt mới chưa đạt mục tiêu phân biệt rõ ho
 
 ## 4. Kết quả chạy trên log D3
 
+> **Cảnh báo về tính hợp lệ của lần chạy:** Theo ghi chú của Khôi ngày 22/11/2026, lần chạy trên log Dũng sử dụng `agent.py` đã sửa ở nhánh `review-dung-d2-d3`, bổ sung điều kiện kiểm tra bằng chứng liên quan tại bước 5. Hai định dạng dòng bằng chứng từ SLM và DuckDB không tương thích, khiến điều kiện kiểm tra chặn các kết luận. Thay đổi này không được gộp vào main. Vì vậy, số liệu dưới đây chỉ mô tả đầu ra thu thập được, không dùng để đánh giá độc lập khả năng suy luận của SLM.
+
 Báo cáo chạy trên log D3 ghi nhận:
 - 72 kết quả được trích xuất; đây là số kết quả/đầu mục được ghi nhận, không mặc nhiên là 72 phiên liên tục độc lập.
 - 65 dòng có mã kỹ thuật.
@@ -74,7 +76,13 @@ Nguồn log: `sysmon_binh_thuong_D3_20261119_072713.evtx`.
 
 ## 7. Fine-tune LoRA
 
-Tuần 7 chưa làm kịp, làm ở tuần 8. Fine-tune là yêu cầu của giảng viên và có trong đề cương, nên không bỏ. Kế hoạch và mốc dừng: xem `docs/ket-qua/d3-prompt-moi.md` mục 8.
+Trong tuần 7, nhóm chưa hoàn thành fine-tune nên chuyển công việc sang tuần 8.
+
+Đến tuần 8, D1 đã hoàn thành fine-tune LoRA trên Google Colab bằng GPU Tesla T4. Lần chạy sửa giảm VRAM đã được xác minh: 60 mẫu, 3 epoch, loss lần lượt 0,323625; 0,030656; 0,007841, VRAM cấp phát đỉnh 8,41 GB.
+
+D2 đã thực hiện đánh giá trước và sau fine-tune trên bộ dữ liệu phát triển và log bình thường. Kết quả, cấu hình và giới hạn đánh giá được trình bày trong `docs/ket-qua/tuan8-phan-tich-loi-slm.md`.
+
+Việc D1 hoàn thành không đồng nghĩa D3 đã đạt. Kết quả đánh giá prompt mới trong báo cáo này vẫn giữ trạng thái chưa đạt tiêu chí chấp nhận.
 
 ## 8. Kết luận
 
@@ -99,3 +107,96 @@ Các vấn đề chính:
 **Đã triển khai và đã đánh giá – chưa đạt tiêu chí chấp nhận.**
 
 Không ghi D3 là “đạt” hoặc “hoàn thành đạt yêu cầu”. Có thể ghi nhận phần công việc thử nghiệm và báo cáo đã hoàn tất, đồng thời giữ kết luận kỹ thuật là chưa đạt.
+
+## Bổ sung — phân tích lỗi theo kỹ thuật và Event ID
+
+### 1. So sánh kết quả theo kỹ thuật ở tuần 6
+
+Đối chiếu hai lần chạy trên cùng bộ phát triển gồm 21 phiên tấn công:
+
+| Kỹ thuật | Số phiên | Prompt cũ đúng | Prompt mới đúng | Số phiên giảm |
+|---|---:|---:|---:|---:|
+| T1053.005 | 5 | 2 | 0 | 2 |
+| T1059.001 | 4 | 2 | 0 | 2 |
+| T1105 | 3 | 2 | 0 | 2 |
+| T1136.001 | 4 | 2 | 1 | 1 |
+| T1547.001 | 5 | 4 | 1 | 3 |
+| **Tổng** | **21** | **12** | **2** | **10** |
+
+10 phiên giảm đều chuyển thành `CHUA_XAC_NHAN`; không có phiên nào chuyển thành `BINH_THUONG`. Đây là kết quả so sánh giữa hai prompt, không phải thống kê số lần lỗi theo Event ID.
+
+### 2. Bảng phân tích kỹ thuật và Event ID
+
+Bảng dưới đây tổng hợp các mối liên hệ kỹ thuật và Event ID được nêu trong yêu cầu phân tích. Do không tìm thấy gói dữ liệu điều tra gốc `d3-dieu-tra.zip` hoặc dữ liệu CSV/JSON tương ứng trong thư mục dự án và Downloads, chưa thể thống kê tần suất lỗi theo từng Event ID.
+
+| Kỹ thuật | Event ID được đối chiếu | Dấu vết hoặc hoạt động liên quan | Nhận xét |
+|---|---:|---|---|
+| T1053.005 | 1 | `schtasks.exe /Create`; trường hợp Lenovo tạo scheduled task | Lệnh tạo scheduled task có thể xuất hiện trong hoạt động hợp lệ; cần kiểm tra ngữ cảnh trước khi kết luận tấn công |
+| T1547.001 | 13 | Ghi Run key; trường hợp Edge/UniKey | Cần phân biệt hoạt động thiết lập khởi động hợp lệ với hành vi persistence đáng ngờ |
+| T1059.001 | 1 | PowerShell có tham số `-NoProfile` | Tham số này cần được đánh giá cùng command line và ngữ cảnh tiến trình |
+| T1003.001 | 10 | Hoạt động truy cập tiến trình | Event ID 10 không tự nó chứng minh hành vi truy xuất thông tin xác thực |
+| T1070.001 (trường hợp chọn sai) | 10 | Fine-tune tra cứu Event ID 10 khi điều tra hoạt động bình thường | Báo cáo tuần 8 ghi nhận 69/71 lần gọi `tra_event_id` có tra Event ID 10; đây là số lần tra cứu, không phải số phiên lỗi |
+
+**Giới hạn thống kê:** chưa có dữ liệu gốc để xác định số lần SLM chọn sai, bị kiểm chứng từ chối hoặc bỏ sót riêng cho từng Event ID. Không diễn giải số lần tra cứu Event ID thành số phiên lỗi. Các liên hệ Event ID trong bảng là nội dung đối chiếu, không phải kết quả đếm tần suất độc lập.
+
+### 3. Chi tiết lần chạy D3 trên log bình thường
+
+Lần chạy D3 sử dụng log `sysmon_binh_thuong_D3_20261119_072713.evtx`, cơ sở dữ liệu `output/D3_prompt_moi.duckdb` và kết quả `output/D3_prompt_moi.txt`.
+
+Bản ghi tổng hợp có 72 kết quả được trích xuất, thuộc các phiên có ID trong khoảng #74–#276; đây không phải 72 phiên liên tiếp hoặc toàn bộ phiên trong log.
+
+Các mã kỹ thuật được đề xuất gồm:
+
+| Kỹ thuật | Số lần xuất hiện trong kết quả đề xuất |
+|---|---:|
+| T1053.005 | 25 |
+| T1136.001 | 15 |
+| T1003.001 | 13 |
+| T1070.001 | 8 |
+| T1059.001 | 3 |
+| T1105 | 1 |
+| **Tổng** | **65** |
+
+Các con số trên là số lần mã kỹ thuật xuất hiện trong kết quả đề xuất, không phải số cuộc tấn công được xác nhận.
+
+Trong phần kết quả được tổng hợp:
+- 64 dòng có mã kỹ thuật nhưng chưa đủ điều kiện xác minh.
+- 7 dòng không có ứng viên và không có bằng chứng (0/0).
+- Một trường hợp T1053.005 có bằng chứng cốt lõi 3/3 nhưng bằng chứng liên quan 0/3.
+- Không có kết luận tấn công được xác nhận trong lần chạy này.
+
+### 4. Lưu ý về giới hạn của lần chạy D3
+
+Một lần chạy trước đó được thực hiện trên phiên bản `agent.py` có bổ sung bước kiểm tra “bằng chứng liên quan” ở bước 5 trong nhánh `review-dung-d2-d3`.
+
+Theo ghi chú bàn giao, định dạng dòng bằng chứng từ `chon_dong_cho_slm` khác định dạng dòng bằng chứng từ `dau_vet.dong_log`, khiến bước đối chiếu không khớp. Kết quả liên quan đến điều kiện kiểm tra này không thể được dùng để kết luận độc lập về khả năng suy luận của SLM.
+
+Ví dụ được ghi nhận: phiên `sysmon_1_11_exec_as_system_via_schedtask.evtx` được phiên bản chính kết luận T1053.005, nhưng phiên bản có thay đổi bước 5 trả `CHUA_XAC_NHAN`, kể cả ở chế độ không SLM. Thay đổi này không được xem là kết quả đánh giá prompt thuần túy.
+
+### 5. Liên hệ với công việc fine-tune tuần 8
+
+Dữ liệu fine-tune D1 gồm 60 mẫu tấn công thuộc 8 kỹ thuật. Báo cáo tuần 8 ghi nhận lần chạy sửa giảm VRAM đã hoàn tất và được xác minh, nhưng dữ liệu huấn luyện chưa có mẫu `BINH_THUONG` và chưa có tập validation độc lập.
+
+Do đó, kết quả fine-tune tăng khả năng chọn mã kỹ thuật không đồng nghĩa mô hình đã học được ranh giới giữa hoạt động tấn công và hoạt động bình thường. Chi tiết đánh giá trước/sau fine-tune được trình bày trong `docs/ket-qua/tuan8-phan-tich-loi-slm.md`.
+
+## Bổ sung — cấu hình và giới hạn đo lường D3
+
+### Cấu hình lần chạy được ghi nhận
+
+- Máy thử nghiệm: máy Dũng.
+- Dữ liệu: log Sysmon bình thường mới.
+- Chế độ prompt: `SLM_PROMPT_MOI=1`.
+- Context: 8192 tokens.
+- Cơ sở dữ liệu: `output/D3_prompt_moi.duckdb`.
+- File kết quả: `output/D3_prompt_moi.txt`.
+- Mô hình: mô hình được cấu hình trong Ollama tại thời điểm thử nghiệm; không suy diễn tên mô hình nếu log lần chạy không xác nhận.
+- Phương pháp: chạy Agent trên log và thu thập kết quả đầu ra.
+
+### Giới hạn đo lường
+
+1. File đo token ghi nhận 21 dòng đo. Không mặc định xem đây là toàn bộ lượt gọi SLM của mọi phiên trong log.
+2. Token Prompt lớn nhất là 7427/8192, tương đương khoảng 90,66% context. Các prompt dài hơn có nguy cơ vượt giới hạn context.
+3. Chưa đo RAM đỉnh trong lần chạy D3 này.
+4. Chưa có đủ dữ liệu ground truth để tính đầy đủ Precision, Recall và F1 cho toàn bộ lần chạy D3.
+5. Do vấn đề mã hóa và giới hạn đầu ra, chưa xác định được đầy đủ số phiên `KET_LUAN` và `SLM_BINH_THUONG` trên log riêng của Dũng.
+6. Kết quả 12/21 và 2/21 thuộc bộ dữ liệu phát triển của Thiên; không gộp các kết quả này với 72 mục trích xuất từ log riêng của Dũng.
