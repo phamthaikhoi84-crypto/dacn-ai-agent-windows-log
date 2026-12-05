@@ -160,3 +160,42 @@ Fine-tune giảm báo nhầm nhưng cũng giảm số phiên tấn công phát h
 - Bộ thử cuối: `docs/ket-qua/tuan8-do-cuoi.md`.
 - K6: `docs/ket-qua/tuan8-k6-may-la-thu-hai.md`.
 - Phân tích từng lượt: dữ liệu trong `d3-dieu-tra.zip` do Khôi bàn giao. Chỉ sử dụng số liệu phân tích; không đưa ZIP, EVTX hoặc log máy Khôi lên Git.
+
+## 7. Bổ sung: đếm lỗi theo kỹ thuật và Event ID (Khôi, 5/12/2026)
+
+Đếm từ `ket_qua_phien.csv` và chi tiết từng lượt của lần đo cuối (`output/do-cuoi-goc`, `output/do-cuoi-ft`) và K6
+(`output/k6-goc`, `output/k6-ft`) trên máy Khôi, cấu hình khóa `khoa-do-cuoi-tuan8`. Chỉ tính log chưa dùng để chỉnh
+agent: 4.622 phiên bình thường (Thiên tuần 3, Thiên tuần 4, máy Khôi, máy lạ thứ hai) và 29 phiên tấn công của bộ thử.
+
+**Báo nhầm theo kỹ thuật** (phiên bình thường bị KẾT LUẬN). Event ID là loại sự kiện làm dấu vết bắt buộc trong
+`src/dau_vet.py`.
+
+| Kỹ thuật | Event ID của dấu vết | Không SLM | Vòng lặp gốc | Vòng lặp fine-tune | Hoạt động hợp lệ gây ra (không SLM) |
+|---|---|---|---|---|---|
+| T1053.005 | 1 (`schtasks /create`) | 10 | 8 | 2 | Lenovo tạo task `LvfDriverRemoval` (máy Khôi 9), Thiên tuần 4 (1) |
+| T1059.001 | 1 (dòng lệnh PowerShell) | 7 | 6 | 3 | PowerShell `-NoProfile` hỏi RAM, bản quyền (máy lạ thứ hai 5), PowerShell ẩn của VS Code (máy Khôi 2) |
+| T1547.001 | 13 (ghi khóa Run) | 6 | 5 | 2 | Edge, UniKey ghi khóa Run (máy Khôi 4), Thiên tuần 4 (2) |
+| **Tổng** | | **23** | **19** | **7** | |
+
+Không có báo nhầm nào ở T1003.001 (Event 10), T1105, T1136.001, T1070.001, T1021.001.
+
+**Kết luận của SLM bị bước kiểm chứng từ chối** (đếm theo lượt, một phiên có thể bị từ chối nhiều lượt):
+
+| Lý do từ chối | Mã SLM chọn | Vòng lặp gốc | Vòng lặp fine-tune |
+|---|---|---|---|
+| Chọn ứng viên thiếu dấu vết bắt buộc | T1070.001 (cần Event 1 `wevtutil cl`) | 4 | 16 |
+| | T1003.001 (cần Event 10 đọc lsass) | 2 | 14 |
+| | T1053.005 | 2 | 4 |
+| Đúng mã nhưng dẫn sai dòng bằng chứng | T1053.005, T1547.001, T1059.001 | 8 | 6 |
+| Mã không nằm trong ứng viên | T1003.001 | 1 | 0 |
+| **Tổng** | | **17** | **40** |
+
+Đọc bảng:
+
+- Báo nhầm tập trung ở 3 kỹ thuật có dấu vết là **Event 1 (tạo tiến trình) và Event 13 (ghi registry)**: phần mềm hợp lệ
+  tạo đúng loại sự kiện mà kỹ thuật tấn công để lại. Dấu vết dựa trên Event 10 (đọc bộ nhớ lsass) không gây báo nhầm.
+- Lỗi chính của SLM là **chọn ứng viên không có dấu vết**, nhất là T1070.001 và T1003.001: hai mã này có trong danh sách
+  ứng viên ở bước 2 nhưng phiên không có Event 1 `wevtutil cl` hay Event 10 đọc lsass. Bản fine-tune mắc lỗi này
+  34 lượt, bản gốc 8 lượt, khớp với việc bản fine-tune gần như không gọi `kiem_dau_vet` (mục 3.4).
+- Bản gốc hay "đúng mã nhưng dẫn sai dòng" hơn (8 so với 6): biết kỹ thuật nhưng chỉ vào dòng log không phải dòng
+  dấu vết; bước kiểm chứng chỉ ra dòng đúng để SLM sửa ở lượt sau (ví dụ kịch bản Dumpert trong `docs/demo.md`).

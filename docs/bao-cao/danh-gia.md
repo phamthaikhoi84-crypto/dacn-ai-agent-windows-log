@@ -60,7 +60,7 @@ Thử cách hỏi mới (D3, Thiên đo 22/11/2026, commit 695320d, trên bộ p
 | Số lần hỏi | 12 | 12 |
 | Thời gian | 82 giây | 127 giây |
 
-Theo phân tích của Dũng (docs/ket-qua/d3-prompt-moi.md mục 5): cả 10 phiên bị mất đều do SLM chọn CHƯA_XÁC_NHẬN, không phiên nào chọn BÌNH_THƯỜNG. Tức là khi được cho thêm lựa chọn "bình thường" và thấy rõ ứng viên thiếu dấu vết, mô hình trở nên quá thận trọng, né tránh kết luận ngay cả khi đúng, chứ không dùng lựa chọn mới để lọc log bình thường. Kết luận: đã thử, chưa đạt — cách hỏi cũ vẫn dùng tiếp.
+Theo phân tích của Dũng (docs/ket-qua/D3-danh-gia-prompt-moi.md mục 3): cả 10 phiên bị mất đều do SLM chọn CHƯA_XÁC_NHẬN, không phiên nào chọn BÌNH_THƯỜNG. Tức là khi được cho thêm lựa chọn "bình thường" và thấy rõ ứng viên thiếu dấu vết, mô hình trở nên quá thận trọng, né tránh kết luận ngay cả khi đúng, chứ không dùng lựa chọn mới để lọc log bình thường. Kết luận: đã thử, chưa đạt — cách hỏi cũ vẫn dùng tiếp.
 
 ## 5. Bộ phát triển và tinh chỉnh luật (tuần 6)
 
