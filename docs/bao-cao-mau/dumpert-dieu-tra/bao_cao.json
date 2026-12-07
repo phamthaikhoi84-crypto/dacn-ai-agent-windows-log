@@ -1,0 +1,202 @@
+{
+ "phien_ban_dinh_dang": 1,
+ "tao_luc": "2026-12-07 22:55:31",
+ "cau_hinh": {
+  "che_do": "dieu_tra",
+  "model": "phi4-mini:latest",
+  "nguong": 0.5,
+  "so_ung_vien": 3,
+  "so_luot": 6,
+  "canh_bao": true,
+  "mo_hinh": "models/mau_chuoi.json",
+  "luat_startup": false,
+  "chi_xet_phien": null,
+  "mo_hinh_sha256": "4255be121581",
+  "git_commit": "d76661c"
+ },
+ "log": [
+  "D:\\DoAnChuyenNganh\\log\\sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx"
+ ],
+ "tong_su_kien": 15,
+ "so_phien_gom": 1,
+ "tong_ket": {
+  "so_phien_da_xet": 1,
+  "BINH_THUONG": 0,
+  "CHUA_XAC_NHAN": 0,
+  "KET_LUAN": 1,
+  "LOI_SLM": 0
+ },
+ "phien": [
+  {
+   "so": 1,
+   "may": "alice.insecurebank.local",
+   "nguoi_dung": "insecurebank\\Administrator",
+   "logon_id": "0xf6a26",
+   "so_su_kien": 15,
+   "so_cay_tien_trinh": 1,
+   "bat_dau": "2019-06-21 07:35:37.101000",
+   "ket_thuc": "2019-06-21 07:36:50.992000",
+   "do_dai_chuoi": 14,
+   "chuoi_ky_hieu": [
+    "TAO_TIEN_TRINH:outflank-dumpert.exe",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_FILE:*.dmp",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_TIEN_TRINH:rundll32.exe",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_FILE:*.dmp",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_FILE:*.dmp",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_TIEN_TRINH:andrewspecial.exe",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_FILE:*.dmp",
+    "MO_BO_NHO:lsass.exe:DAY_DU"
+   ],
+   "ung_vien": [
+    {
+     "ma": "T1003.001",
+     "ten": "OS Credential Dumping: LSASS Memory (đánh cắp thông tin đăng nhập từ bộ nhớ LSASS)",
+     "diem": 0.9778,
+     "dat_nguong": true
+    }
+   ],
+   "diem_cao_nhat": 0.9778,
+   "luat_startup": null,
+   "doan_khop_nhat": [
+    "TAO_TIEN_TRINH:outflank-dumpert.exe",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_FILE:*.dmp",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_TIEN_TRINH:rundll32.exe",
+    "MO_BO_NHO:lsass.exe:DAY_DU"
+   ],
+   "dau_vet": {
+    "T1003.001": {
+     "du": true,
+     "thieu": [],
+     "bang_chung": [
+      {
+       "ten": "Đọc bộ nhớ lsass.exe (Event 10 có quyền PROCESS_VM_READ, trừ tiến trình hệ thống lúc khởi động)",
+       "dong": [
+        "07:35:37.316 [10] Outflank-Dumpert.exe: C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff)",
+        "07:35:37.377 [10] Outflank-Dumpert.exe: C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff)",
+        "07:35:50.254 [10] rundll32.exe: C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff)"
+       ]
+      }
+     ]
+    }
+   },
+   "buoc_4": {
+    "cach": "dieu_tra",
+    "nguon": "dieu_tra.py, phi4-mini:latest",
+    "giay": 123.16,
+    "so_dong_gui": null,
+    "tra_ve": null
+   },
+   "dieu_tra": {
+    "ket_qua": "KET_LUAN",
+    "so_luot": 6,
+    "giay": 123.16,
+    "giai_thich_cuoi": "Gọi lại ket_luan với các dòng dấu vết bắt buộc của T1003.001: [2, 4, 6].",
+    "luot": [
+     {
+      "luot": 1,
+      "hanh_dong": "tra_event_id",
+      "tham_so": {
+       "id": 10
+      },
+      "giai_thich": "Sự khớp chuỗi cao giữa các dòng mở bộ nhớ tiến trình LSASS và tạo file dumpert.dmp, cùng với việc chạy các tệp liên quan, cho thấy hành vi đáng nghi.",
+      "ket_qua": "Event ID 10: Sysmon 10 - Mở tiến trình khác (ProcessAccess). GrantedAccess là quyền xin: có bit 0x10 (PROCESS_VM_READ) là ĐỌC ĐƯỢC bộ nhớ; 0x1fffff là toàn quyền. Mở lsass.exe với quyền đọc bộ nhớ là dấu hiệu lấy mật khẩu (T1003.001). Quyền 0x1000, 0x1400 chỉ truy vấn thông tin, thường do Defender/phần mềm hệ thống.",
+      "giay": 32.73
+     },
+     {
+      "luot": 2,
+      "hanh_dong": "tra_event_id",
+      "tham_so": {
+       "id": 10
+      },
+      "giai_thich": "Sự khớp chuỗi giữa các dòng mở tiến trình LSASS và tạo file dumpert.dmp, cùng với việc chạy các tệp liên quan, cho thấy hành vi đáng nghi, đặc biệt là việc mở tiến trình LSASS với quyền đọc bộ nhớ, một dấu hiệu của việc lấy mật khẩu (T1003.001).",
+      "ket_qua": "Bạn đã gọi đúng hành động này ở lượt 1, kết quả không đổi, xem lại kết quả lượt đó. Hành động tra_event_id bị KHÓA từ giờ. Chọn hành động khác hoặc ket_luan (mã kỹ thuật kèm bang_chung là số dòng, hoặc BINH_THUONG).",
+      "giay": 15.56
+     },
+     {
+      "luot": 3,
+      "hanh_dong": "lay_log_quanh",
+      "tham_so": {
+       "thoi_diem": "L5",
+       "phut": 2
+      },
+      "giai_thich": "Nhận thấy hành động tra_event_id đã được gọi trước đó và không đổi, cần chọn một hành động khác để tiếp tục điều tra.",
+      "ket_qua": "Quanh dòng L5 (07:35:50) ±2 phút, cùng máy, cùng LogonId (kèm PowerShell 4104 cùng máy): 15 sự kiện, 11 đã có trong log. Thêm 4 dòng mới:\nL11: 07:36:50 [1] C:\\Windows\\System32\\cmd.exe chạy C:\\Users\\administrator\\Desktop\\AndrewSpecial.exe: AndrewSpecial.exe\nL12: 07:36:50 [10] C:\\Users\\administrator\\Desktop\\AndrewSpecial.exe mở bộ nhớ tiến trình C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff) -> toàn quyền, CÓ quyền đọc bộ nhớ (tiến trình cha: C:\\Windows\\System32\\cmd.exe)\nL13: 07:36:50 [11] C:\\Users\\administrator\\Desktop\\AndrewSpecial.exe tạo file C:\\Users\\administrator\\Desktop\\Andrew.dmp (tiến trình cha: C:\\Windows\\System32\\cmd.exe)\nL14: 07:36:50 [10] C:\\Users\\administrator\\Desktop\\AndrewSpecial.exe mở bộ nhớ tiến trình C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff) -> toàn quyền, CÓ quyền đọc bộ nhớ (tiến trình cha: C:\\Windows\\System32\\cmd.exe)",
+      "giay": 12.63
+     },
+     {
+      "luot": 4,
+      "hanh_dong": "lay_log_quanh",
+      "tham_so": {
+       "thoi_diem": "L11",
+       "phut": 2
+      },
+      "giai_thich": "Lấy thêm sự kiện cùng máy, cùng LogonId trong khoảng thời gian gầnrightarrow Lotte 07:35:50, để so sánh hành vi và tìm dấu vết bắt buộc.",
+      "ket_qua": "Quanh dòng L11 (07:36:50) ±2 phút, cùng máy, cùng LogonId (kèm PowerShell 4104 cùng máy): 15 sự kiện, 15 đã có trong log. Không có dòng mới.",
+      "giay": 19.6
+     },
+     {
+      "luot": 5,
+      "hanh_dong": "ket_luan",
+      "tham_so": {
+       "ma": "T1003.001",
+       "bang_chung": [
+        11
+       ]
+      },
+      "giai_thich": "Không có sự kiện mới trong khoảng thời gian gầnrightarrow Lotte 07:36:50, nên kết thúc điều tra bằng việc xác định các mã kỹ thuật hoặc BINH_THUONG.",
+      "ket_qua": "KẾT LUẬN BỊ TỪ CHỐI: không dòng nào trong L11 là sự kiện dấu vết bắt buộc của T1003.001; dùng kiem_dau_vet để xem dấu vết nằm ở dòng nào. Dấu vết bắt buộc của T1003.001 nằm ở dòng L2, L4, L6, L8:\nL2: 07:35:37 [10] C:\\Users\\administrator\\Desktop\\x64\\Outflank-Dumpert.exe mở bộ nhớ tiến trình C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff) -> toàn quyền, CÓ quyền đọc bộ nhớ (tiến trình cha: C:\\Windows\\System32\\cmd.exe)\nL4: 07:35:37 [10] C:\\Users\\administrator\\Desktop\\x64\\Outflank-Dumpert.exe mở bộ nhớ tiến trình C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff) -> toàn quyền, CÓ quyền đọc bộ nhớ (tiến trình cha: C:\\Windows\\System32\\cmd.exe)\nL6: 07:35:50 [10] C:\\Windows\\system32\\rundll32.exe mở bộ nhớ tiến trình C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff) -> toàn quyền, CÓ quyền đọc bộ nhớ (tiến trình cha: C:\\Windows\\System32\\cmd.exe)\nL8: 07:35:50 [10] C:\\Windows\\system32\\rundll32.exe mở bộ nhớ tiến trình C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff) -> toàn quyền, CÓ quyền đọc bộ nhớ (tiến trình cha: C:\\Windows\\System32\\cmd.exe) (lặp lại 2 lần)\nGọi lại ket_luan với \"ma\": \"T1003.001\" và \"bang_chung\" là số dòng, ví dụ [2, 4, 6].",
+      "giay": 15.8
+     },
+     {
+      "luot": 6,
+      "hanh_dong": "ket_luan",
+      "tham_so": {
+       "ma": "T1003.001",
+       "bang_chung": [
+        2,
+        4,
+        6
+       ]
+      },
+      "giai_thich": "Gọi lại ket_luan với các dòng dấu vết bắt buộc của T1003.001: [2, 4, 6].",
+      "ket_qua": "Kiểm chứng T1003.001: nằm trong ứng viên: có | đủ dấu vết: có | bằng chứng có thật và là dấu vết: có (L2, L4, L6)",
+      "giay": 26.85
+     }
+    ]
+   },
+   "kiem_chung": {
+    "ma": "T1003.001",
+    "trong_ung_vien": true,
+    "du_dau_vet": true,
+    "bang_chung_that": null,
+    "bang_chung_slm": null
+   },
+   "canh_bao": {
+    "ma": "T1003.001",
+    "ten": "OS Credential Dumping: LSASS Memory (đánh cắp thông tin đăng nhập từ bộ nhớ LSASS)",
+    "giai_thich": "Tiến trình Outflank-Dumpert.exe mở bộ nhớ tiến trình lsass.exe (đường dẫn C:\\Windows\\system32\\lsass.exe) với quyền toàn quyền, có quyền đọc bộ nhớ. Tiếp theo, tiến trình rundll32.exe mở bộ nhớ tiến trình lsass.exe (đường dẫn C:\\Windows\\system32\\lsass.exe) với quyền toàn quyền, có quyền đọc bộ nhớ.",
+    "de_xuat": "Kiểm tra quyền truy cập và hoạt động của tiến trình. Tìm kiếm các tệp hoặc tệp nhật ký bất thường liên quan đến Outflank-Dumpert.exe và rundll32.exe.",
+    "loi": null,
+    "giay": 25.56
+   },
+   "buoc_dung": 5,
+   "ket_qua": "KET_LUAN",
+   "ma": "T1003.001",
+   "diem": 0.9778,
+   "ly_do": "T1003.001 nằm trong ứng viên và đủ dấu vết bắt buộc (bước 5 kiểm chứng đạt).",
+   "bang_chung": [
+    "L2: 07:35:37 [10] C:\\Users\\administrator\\Desktop\\x64\\Outflank-Dumpert.exe mở bộ nhớ tiến trình C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff) -> toàn quyền, CÓ quyền đọc bộ nhớ (tiến trình cha: C:\\Windows\\System32\\cmd.exe)",
+    "L4: 07:35:37 [10] C:\\Users\\administrator\\Desktop\\x64\\Outflank-Dumpert.exe mở bộ nhớ tiến trình C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff) -> toàn quyền, CÓ quyền đọc bộ nhớ (tiến trình cha: C:\\Windows\\System32\\cmd.exe)",
+    "L6: 07:35:50 [10] C:\\Windows\\system32\\rundll32.exe mở bộ nhớ tiến trình C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff) -> toàn quyền, CÓ quyền đọc bộ nhớ (tiến trình cha: C:\\Windows\\System32\\cmd.exe)"
+   ]
+  }
+ ]
+}
