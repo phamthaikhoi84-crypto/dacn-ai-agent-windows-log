@@ -1,0 +1,130 @@
+{
+ "phien_ban_dinh_dang": 1,
+ "tao_luc": "2026-12-07 15:46:48",
+ "cau_hinh": {
+  "che_do": "khong_slm",
+  "model": null,
+  "nguong": 0.5,
+  "so_ung_vien": 3,
+  "so_luot": null,
+  "canh_bao": false,
+  "mo_hinh": "models/mau_chuoi.json",
+  "luat_startup": false,
+  "chi_xet_phien": null,
+  "mo_hinh_sha256": "4255be121581",
+  "git_commit": "528acd4"
+ },
+ "log": [
+  "../../log/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx"
+ ],
+ "tong_su_kien": 15,
+ "so_phien_gom": 1,
+ "tong_ket": {
+  "so_phien_da_xet": 1,
+  "BINH_THUONG": 0,
+  "CHUA_XAC_NHAN": 0,
+  "KET_LUAN": 1,
+  "LOI_SLM": 0
+ },
+ "phien": [
+  {
+   "so": 1,
+   "may": "alice.insecurebank.local",
+   "nguoi_dung": "insecurebank\\Administrator",
+   "logon_id": "0xf6a26",
+   "so_su_kien": 15,
+   "so_cay_tien_trinh": 1,
+   "bat_dau": "2019-06-21 07:35:37.101000",
+   "ket_thuc": "2019-06-21 07:36:50.992000",
+   "do_dai_chuoi": 14,
+   "chuoi_ky_hieu": [
+    "TAO_TIEN_TRINH:outflank-dumpert.exe",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_FILE:*.dmp",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_TIEN_TRINH:rundll32.exe",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_FILE:*.dmp",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_FILE:*.dmp",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_TIEN_TRINH:andrewspecial.exe",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_FILE:*.dmp",
+    "MO_BO_NHO:lsass.exe:DAY_DU"
+   ],
+   "ung_vien": [
+    {
+     "ma": "T1003.001",
+     "ten": "OS Credential Dumping: LSASS Memory (đánh cắp thông tin đăng nhập từ bộ nhớ LSASS)",
+     "diem": 0.9778,
+     "dat_nguong": true
+    }
+   ],
+   "diem_cao_nhat": 0.9778,
+   "luat_startup": null,
+   "doan_khop_nhat": [
+    "TAO_TIEN_TRINH:outflank-dumpert.exe",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_FILE:*.dmp",
+    "MO_BO_NHO:lsass.exe:DAY_DU",
+    "TAO_TIEN_TRINH:rundll32.exe",
+    "MO_BO_NHO:lsass.exe:DAY_DU"
+   ],
+   "dau_vet": {
+    "T1003.001": {
+     "du": true,
+     "thieu": [],
+     "bang_chung": [
+      {
+       "ten": "Đọc bộ nhớ lsass.exe (Event 10 có quyền PROCESS_VM_READ, trừ tiến trình hệ thống lúc khởi động)",
+       "dong": [
+        "07:35:37.316 [10] Outflank-Dumpert.exe: C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff)",
+        "07:35:37.377 [10] Outflank-Dumpert.exe: C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff)",
+        "07:35:50.254 [10] rundll32.exe: C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff)"
+       ]
+      }
+     ]
+    }
+   },
+   "buoc_4": {
+    "cach": "khong_slm",
+    "nguon": "KHÔNG SLM, chỉ luật + dấu vết",
+    "giay": 0.0,
+    "so_dong_gui": null,
+    "tra_ve": {
+     "ma_ky_thuat": "T1003.001",
+     "bang_chung": [
+      "07:35:37.316 [10] Outflank-Dumpert.exe: C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff)",
+      "07:35:37.377 [10] Outflank-Dumpert.exe: C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff)",
+      "07:35:50.254 [10] rundll32.exe: C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff)"
+     ],
+     "ly_do": "Không SLM: chọn ứng viên điểm cao nhất có đủ dấu vết bắt buộc."
+    }
+   },
+   "dieu_tra": null,
+   "kiem_chung": {
+    "ma": "T1003.001",
+    "trong_ung_vien": true,
+    "du_dau_vet": true,
+    "bang_chung_that": "3/3",
+    "bang_chung_slm": [
+     "07:35:37.316 [10] Outflank-Dumpert.exe: C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff)",
+     "07:35:37.377 [10] Outflank-Dumpert.exe: C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff)",
+     "07:35:50.254 [10] rundll32.exe: C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff)"
+    ]
+   },
+   "canh_bao": null,
+   "buoc_dung": 5,
+   "ket_qua": "KET_LUAN",
+   "ma": "T1003.001",
+   "diem": 0.9778,
+   "ly_do": "T1003.001 nằm trong ứng viên và đủ dấu vết bắt buộc (bước 5 kiểm chứng đạt).",
+   "bang_chung": [
+    "07:35:37.316 [10] Outflank-Dumpert.exe: C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff)",
+    "07:35:37.377 [10] Outflank-Dumpert.exe: C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff)",
+    "07:35:50.254 [10] rundll32.exe: C:\\Windows\\system32\\lsass.exe (quyền 0x1fffff)"
+   ]
+  }
+ ]
+}

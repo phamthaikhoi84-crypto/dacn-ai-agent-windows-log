@@ -21,6 +21,10 @@ Cách chạy (PowerShell, đứng ở thư mục gốc repo):
                                                           đã KẾT LUẬN; không đổi kết luận, danh_gia.py không bật)
   python src\\agent.py <file> --phat-lai [N] [--tre 0.5] (phát lại log theo thời gian, mỗi đợt N sự kiện,
                                                           chỉ in khi quyết định của một phiên thay đổi)
+  python src\\agent.py <file> [các cờ trên] --bao-cao <thư mục>
+                                                         (tuần 9: ghi bao_cao.json + bao_cao.md vào thư mục; chỉ ghi
+                                                          lại kết quả, không đổi cách phát hiện; xem bao_cao.py và
+                                                          docs/dinh-dang-bao-cao.md; không dùng cùng --phat-lai)
 """
 import argparse
 import contextlib
@@ -33,6 +37,7 @@ import time
 
 import duckdb
 
+import bao_cao
 import dau_vet
 import train
 from doc_log import liet_ke_file, nap_log
@@ -228,6 +233,7 @@ def vong_lap_dieu_tra(so, may, logon, ds, ds_loc, ung_vien, diem, dv, con, cao_n
         f"{m} điểm {diem[m]:.3f} ({'ĐỦ' if dv[m]['du'] else 'THIẾU'} dấu vết)" for m in ung_vien), chi_file=True)
     kq = dieu_tra.dieu_tra(con, may, logon, ds, ds_loc, ung_vien, diem, dv, dong_day_du,
                            so_luot=a.so_luot, ghi=ghi_dieu_tra)
+    bao_cao.ghi_dieu_tra(kq, getattr(dieu_tra.slm, "MODEL_CHINH", "?"))
     tom = f"{kq['so_luot']} lượt, {kq['giay']:.1f} giây SLM"
     if kq["ket_qua"] == "KET_LUAN":
         ma = kq["ma"]
@@ -239,6 +245,7 @@ def vong_lap_dieu_tra(so, may, logon, ds, ds_loc, ung_vien, diem, dv, con, cao_n
         if getattr(a, "canh_bao", False):
             # Bước viết cảnh báo (K4, chỉ bật khi demo): chạy SAU khi đã kết luận, không đổi kết luận.
             cb, loi, giay = dieu_tra.viet_canh_bao(ma, kq["bang_chung"], may, ds[0]["nguoi_dung"])
+            bao_cao.ghi_canh_bao(ma, cb, loi, giay)
             ghi_dieu_tra("[6] CẢNH BÁO (SLM viết sau khi đã kết luận, không ảnh hưởng kết luận; "
                          "bằng chứng là các dòng log ở trên)")
             ghi_dieu_tra(f"       Kỹ thuật: {ma} - {dieu_tra.slm.TEN_KY_THUAT.get(ma, '')}")
@@ -278,6 +285,7 @@ def xu_ly_phien(so, may, logon, ds, con, mh, a):
             diem["T1547.001"] = a.nguong             # điểm ĐẶT bằng luật, không phải điểm khớp chuỗi
             ung_vien = sorted(set(ung_vien) | {"T1547.001"}, key=lambda m: -diem[m])
             cao_nhat = max(cao_nhat, a.nguong)
+    bao_cao.bat_dau_phien(so, may, logon, ds, seq, diem, ung_vien, bang_chung_luat)   # chỉ ghi khi --bao-cao
     if cao_nhat < a.nguong and not a.chi_tiet:
         return "BINH_THUONG", None, cao_nhat
 
@@ -302,7 +310,9 @@ def xu_ly_phien(so, may, logon, ds, con, mh, a):
     if bang_chung_luat:
         print(f"    LUẬT STARTUP (LUAT_STARTUP=1, phiên {len(ds)} sự kiện): {bang_chung_luat}")
     if ung_vien:
-        print(f"    đoạn khớp nhất với {ung_vien[0]}: {' > '.join(cua_so_khop_nhat(seq, ung_vien[0], mh))}")
+        doan = cua_so_khop_nhat(seq, ung_vien[0], mh)
+        print(f"    đoạn khớp nhất với {ung_vien[0]}: {' > '.join(doan)}")
+        bao_cao.ghi(doan_khop_nhat=doan)
     if cao_nhat < a.nguong:
         print(f"    -> điểm cao nhất {cao_nhat:.3f} < ngưỡng {a.nguong}: coi là BÌNH THƯỜNG, dừng ở bước 2.")
         return "BINH_THUONG", None, cao_nhat
@@ -323,6 +333,7 @@ def xu_ly_phien(so, may, logon, ds, con, mh, a):
                     print(f"           {d}")
         else:
             print(f"    {m}: THIẾU ({'; '.join(dv[m]['thieu'])})")
+    bao_cao.ghi_dau_vet(a.nguong, ung_vien, dv)
     if not any(dv[m]["du"] for m in ung_vien):
         print("[4] Bỏ qua: không ứng viên nào đủ dấu vết, không cần hỏi mô hình ngôn ngữ.")
         print(f"[5] CHƯA XÁC NHẬN: chuỗi giống {ung_vien[0]} nhưng thiếu dấu vết bắt buộc -> chờ thêm sự kiện.")
@@ -334,10 +345,12 @@ def xu_ly_phien(so, may, logon, ds, con, mh, a):
     if a.khong_slm:
         dong_log = []
         kq, nguon, giay = goi_mo_hinh_ngon_ngu(dong_log, ung_vien, dv, True)
+        bao_cao.ghi_buoc_4("khong_slm", nguon, giay, kq)
         print(f"[4] {nguon}: không hỏi mô hình ngôn ngữ, ứng viên {ung_vien}")
     else:
         dong_log, so_sk = chon_dong_cho_slm(ds_loc, dv, ung_vien)
         kq, nguon, giay = goi_mo_hinh_ngon_ngu(dong_log, ung_vien, dv, False)
+        bao_cao.ghi_buoc_4("hoi_mot_lan", nguon, giay, kq, len(dong_log))
         print(f"[4] Hỏi mô hình ngôn ngữ ({nguon}, {giay:.1f} giây): gửi {len(dong_log)} dòng "
               f"({so_sk} sự kiện quanh dấu vết, trong {len(ds_loc)} sự kiện của phiên) + ứng viên {ung_vien}")
         if a.in_dong_slm:
@@ -356,6 +369,7 @@ def xu_ly_phien(so, may, logon, ds, con, mh, a):
     cho_phep = dong_log + [d for m in ung_vien for _, ds_ in dv[m]["bang_chung"] for d in ds_]
     bc = [b for b in kq.get("bang_chung", []) if isinstance(b, str) and b.strip()]
     bc_that = [b for b in bc if any(b.strip() in d or d in b for d in cho_phep)]
+    bao_cao.ghi_kiem_chung(chon, trong_ds, du_dv, f"{len(bc_that)}/{len(bc)}", bc)
     print(f"[5] Kiểm chứng {chon}: nằm trong ứng viên: {'có' if trong_ds else 'KHÔNG'} | "
           f"đủ dấu vết: {'có' if du_dv else 'KHÔNG'} | bằng chứng có thật trong log: {len(bc_that)}/{len(bc)}")
     if trong_ds and du_dv:
@@ -450,7 +464,12 @@ def main():
     ap.add_argument("--phat-lai", type=int, nargs="?", const=1, default=0, metavar="N",
                     help="phát lại log theo thời gian, mỗi đợt N sự kiện (mặc định 1); chỉ in khi quyết định thay đổi")
     ap.add_argument("--tre", type=float, default=0.0, help="số giây nghỉ giữa 2 đợt khi phát lại (để demo dễ theo dõi)")
+    ap.add_argument("--bao-cao", metavar="THU_MUC",
+                    help="ghi bao_cao.json + bao_cao.md vào thư mục này sau khi quét (tuần 9; không dùng cùng --phat-lai)")
     a = ap.parse_args()
+    if a.bao_cao and a.phat_lai:
+        ap.error("--bao-cao chưa dùng được cùng --phat-lai")
+    bao_cao.BAT = bool(a.bao_cao)
     global _FILE_DIEU_TRA
 
     mh = nap_mo_hinh(a.mo_hinh)
@@ -474,7 +493,8 @@ def main():
 
     os.makedirs(os.path.dirname(a.db) or ".", exist_ok=True)
     con = duckdb.connect(a.db)
-    nap_log(con, liet_ke_file(a.duong_dan))
+    cac_log = liet_ke_file(a.duong_dan)
+    nap_log(con, cac_log)
     tong_su_kien = con.execute("SELECT count(*) FROM su_kien").fetchone()[0]
 
     if a.phat_lai:
@@ -486,7 +506,9 @@ def main():
         for so, ((may, logon), ds) in enumerate(phien_list, 1):
             if a.phien and so not in a.phien:
                 continue
-            ket_qua.append((f"phiên #{so}",) + xu_ly_phien(so, may, logon, ds, con, mh, a))
+            r = xu_ly_phien(so, may, logon, ds, con, mh, a)
+            bao_cao.ket_thuc_phien(*r)
+            ket_qua.append((f"phiên #{so}",) + r)
     con.close()
 
     dem = {k: sum(1 for r in ket_qua if r[1] == k) for k in ("BINH_THUONG", "CHUA_XAC_NHAN", "KET_LUAN", "LOI_SLM")}
@@ -500,6 +522,14 @@ def main():
     if _FILE_DIEU_TRA:
         _FILE_DIEU_TRA.close()
         print(f"Chi tiết từng lượt điều tra: {a.file_dieu_tra}")
+    if a.bao_cao:
+        che_do = "khong_slm" if a.khong_slm else ("dieu_tra" if a.dieu_tra else "hoi_mot_lan")
+        cau_hinh = {"che_do": che_do, "model": None if a.khong_slm else os.environ.get("SLM_MODEL", "phi4-mini:latest"),
+                    "nguong": a.nguong, "so_ung_vien": a.so_ung_vien, "so_luot": a.so_luot if a.dieu_tra else None,
+                    "canh_bao": bool(a.canh_bao and a.dieu_tra), "mo_hinh": a.mo_hinh,
+                    "luat_startup": LUAT_STARTUP, "chi_xet_phien": a.phien}
+        p_json, p_md = bao_cao.xuat(a.bao_cao, cau_hinh, cac_log, tong_su_kien, len(phien_list))
+        print(f"Báo cáo: {p_json} | {p_md}")
 
 
 if __name__ == "__main__":
