@@ -37,7 +37,7 @@ phải 2 cm. Tuần 9 viết nháp Markdown trong `docs/bao-cao/`; tuần 10 chu
 
 | Chương | Độ dài theo hướng dẫn | Nội dung | Nguồn đã có | File nháp | Người viết |
 |---|---|---|---|---|---|
-| 1. Tổng quan | 6–8 trang | Giới thiệu đề tài; nghiên cứu và công cụ liên quan (Sigma/Hayabusa, SIEM, LLM trong SOC), có trích dẫn; nhiệm vụ đồ án (tính cấp thiết, mục tiêu, đối tượng, phạm vi 8 kỹ thuật); cấu trúc đồ án | Đề cương, README | `chuong-1-tong-quan.md` | Thiên |
+| 1. Tổng quan | 6–8 trang | Giới thiệu đề tài; nghiên cứu và công cụ liên quan (Sigma/Hayabusa, SIEM, LLM trong SOC), có trích dẫn; nhiệm vụ đồ án (tính cấp thiết, mục tiêu, đối tượng, phạm vi 8 kỹ thuật); cấu trúc đồ án | Đề cương `docs/De_cuong_DACN.pdf` (bản v9), `README.md`, `tuan-0-de-cuong.md` (góp ý khi duyệt đề tài) | `chuong-1-tong-quan.md` | Thiên |
 | 2. Cơ sở lý thuyết | 15–25 trang | Sysmon và các Event ID dùng; MITRE ATT&CK và 8 kỹ thuật; mô hình ngôn ngữ nhỏ, Ollama, khuôn JSON; agent gọi công cụ; LoRA/QLoRA; phương pháp 6 bước; dữ liệu | `phuong-phap.md`, `du-lieu.md` | `chuong-2-co-so-ly-thuyet.md` (phần lý thuyết) | Thiên (lý thuyết), giữ `phuong-phap.md`, `du-lieu.md` làm các mục còn lại |
 | 3. Kết quả thực nghiệm | 3–10 trang | Thiết kế (UML), cài đặt, giao diện; kết quả: bộ phát triển, fine-tune trước/sau, đo cuối 4 cách, máy lạ thứ hai, lỗi theo Event ID, theo dõi trực tiếp, demo | `danh-gia.md`, `docs/ket-qua/tuan8-*.md`, `docs/demo.md` | `chuong-3-ket-qua-thuc-nghiem.md` | Khôi (thiết kế, kết quả), Dũng (giao diện) |
 | 4. Kết luận và kiến nghị | 1–2 trang | Kết quả đạt được, trả lời câu hỏi cốt lõi, hạn chế, hướng phát triển | `tuan-8.md` mục Kết luận tạm, Hạn chế | `chuong-4-ket-luan.md` | Thiên |
