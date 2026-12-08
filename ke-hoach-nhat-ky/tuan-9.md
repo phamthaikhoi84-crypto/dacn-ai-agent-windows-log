@@ -38,7 +38,7 @@ phải 2 cm. Tuần 9 viết nháp Markdown trong `docs/bao-cao/`; tuần 10 chu
 | Chương | Độ dài theo hướng dẫn | Nội dung | Nguồn đã có | File nháp | Người viết |
 |---|---|---|---|---|---|
 | 1. Tổng quan | 6–8 trang | Giới thiệu đề tài; nghiên cứu và công cụ liên quan (Sigma/Hayabusa, SIEM, LLM trong SOC), có trích dẫn; nhiệm vụ đồ án (tính cấp thiết, mục tiêu, đối tượng, phạm vi 8 kỹ thuật); cấu trúc đồ án | Đề cương `docs/De_cuong_DACN.pdf` (bản v9), `README.md`, `tuan-0-de-cuong.md` (góp ý khi duyệt đề tài) | `chuong-1-tong-quan.md` | Thiên |
-| 2. Cơ sở lý thuyết | 15–25 trang | Sysmon và các Event ID dùng; MITRE ATT&CK và 8 kỹ thuật; mô hình ngôn ngữ nhỏ, Ollama, khuôn JSON; agent gọi công cụ; LoRA/QLoRA; phương pháp 6 bước; dữ liệu | `phuong-phap.md`, `du-lieu.md` | `chuong-2-co-so-ly-thuyet.md` (phần lý thuyết) | Thiên (lý thuyết), giữ `phuong-phap.md`, `du-lieu.md` làm các mục còn lại |
+| 2. Cơ sở lý thuyết | 15–25 trang | Sysmon và các Event ID dùng; MITRE ATT&CK và 8 kỹ thuật; mô hình ngôn ngữ nhỏ, Ollama, khuôn JSON; agent gọi công cụ; LoRA/QLoRA; phương pháp 6 bước; dữ liệu | `phuong-phap.md`, `du-lieu.md` | `chuong-2-co-so-ly-thuyet.md` | Thiên (2.1–2.4 lý thuyết), Khôi (2.5 Phương pháp, 2.6 Dữ liệu, viết đầy đủ từ `phuong-phap.md`, `du-lieu.md`; đổi 8/12) |
 | 3. Kết quả thực nghiệm | 3–10 trang | Thiết kế (UML), cài đặt, giao diện; kết quả: bộ phát triển, fine-tune trước/sau, đo cuối 4 cách, máy lạ thứ hai, lỗi theo Event ID, theo dõi trực tiếp, demo | `danh-gia.md`, `docs/ket-qua/tuan8-*.md`, `docs/demo.md` | `chuong-3-ket-qua-thuc-nghiem.md` | Khôi (thiết kế, kết quả), Dũng (giao diện) |
 | 4. Kết luận và kiến nghị | 1–2 trang | Kết quả đạt được, trả lời câu hỏi cốt lõi, hạn chế, hướng phát triển | `tuan-8.md` mục Kết luận tạm, Hạn chế | `chuong-4-ket-luan.md` | Thiên |
 | Tài liệu tham khảo | | Xếp theo thứ tự từ điển, đúng mẫu của khoa | | `tai-lieu-tham-khao.md` | Thiên tổng hợp, mỗi người gửi nguồn mình dùng |
@@ -52,7 +52,7 @@ phải 2 cm. Tuần 9 viết nháp Markdown trong `docs/bao-cao/`; tuần 10 chu
 | K1. `agent.py --bao-cao <thư mục>`: xuất `bao_cao.json` (mỗi phiên: máy, người dùng, thời gian, ứng viên và điểm, dấu vết, từng lượt điều tra, kết quả, bằng chứng, cảnh báo) và `bao_cao.md` dễ đọc | **T3 8/12** có định dạng JSON và file mẫu (log T1, Dumpert) gửi Dũng |
 | K2. Hồ sơ thiết kế UML: sơ đồ ca sử dụng, sơ đồ hoạt động 6 bước, sơ đồ tuần tự vòng lặp điều tra, sơ đồ thành phần (Python, DuckDB, Ollama, Streamlit) | Nháp trong `docs/bao-cao/uml/`, xuất được ảnh |
 | K3. Chương 3 phần kết quả: cập nhật `danh-gia.md` mục 3 (đang là số tuần 6) bằng số đo cuối; gộp các bảng tuần 8 | Nháp `chuong-3-ket-qua-thuc-nghiem.md` |
-| K4. Dọn `docs/phuong-phap.md`, `docs/danh-gia.md` cũ (trùng tên với bản trong `docs/bao-cao/`); cập nhật README | Không còn 2 bản cùng tên |
+| K4. Dọn `docs/phuong-phap.md`, `docs/danh-gia.md` cũ (trùng tên với bản trong `docs/bao-cao/`); cập nhật README. Sửa `docs/bao-cao/du-lieu.md`, `phuong-phap.md`: bỏ OTRF (chỉ đọc metadata, không dùng log), bỏ "bộ thử chỉ đo một lần" (đã đo ở tuần 5–6 với cấu hình cũ), bỏ câu nhắc "chương Đánh giá". Viết đầy đủ mục 2.5, 2.6 của chương 2 (đổi 8/12) | Không còn 2 bản cùng tên; 2.5, 2.6 đủ nội dung |
 | K5. `tuan-9.md` kết quả, phiếu, `ai-logs/` | Đã push |
 
 ### Dũng (giao diện)
@@ -71,7 +71,7 @@ thêm dữ liệu trong `bao_cao.json` thì nhắn Khôi.
 | Việc | Xong khi |
 |---|---|
 | T1. Chương 1 Tổng quan (6–8 trang), có trích dẫn | Nháp `chuong-1-tong-quan.md` |
-| T2. Chương 2 phần lý thuyết: Sysmon và Event ID, MITRE ATT&CK, SLM và Ollama, agent gọi công cụ, LoRA/QLoRA | Nháp `chuong-2-co-so-ly-thuyet.md` |
+| T2. Chương 2 phần lý thuyết 2.1–2.4: Sysmon và Event ID (các trường ProcessGuid, LogonId, GrantedAccess), MITRE ATT&CK (mỗi kỹ thuật 1 đoạn kèm dấu vết), SLM và Ollama (lượng tử hóa, GGUF, khuôn JSON), agent gọi công cụ, LoRA/QLoRA. Mở rộng để cả chương đạt 15–25 trang (bản 8/12 khoảng 7 trang) | Nháp `chuong-2-co-so-ly-thuyet.md` |
 | T3. Chương 4 Kết luận và kiến nghị; `tai-lieu-tham-khao.md` theo mẫu của khoa | Nháp |
 | T4. Dòng `ai-logs/` tuần 8 và tuần 9; bật 2FA GitHub | Đã push |
 
