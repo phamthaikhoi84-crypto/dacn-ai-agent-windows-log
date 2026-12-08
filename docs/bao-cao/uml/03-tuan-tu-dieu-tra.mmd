@@ -1,0 +1,39 @@
+sequenceDiagram
+  autonumber
+  participant A as agent.py<br/>(xu_ly_phien)
+  participant D as dieu_tra.py<br/>(vòng lặp điều tra)
+  participant S as Ollama<br/>(phi4-mini, localhost:11434)
+  participant C as CongCu<br/>(5 công cụ)
+  participant DB as DuckDB<br/>(bảng su_kien)
+
+  A->>D: dieu_tra(phiên, ứng viên, điểm, dấu vết bước 3)
+  D->>D: chọn dòng log quanh dấu vết, đánh số L1, L2, ...
+  loop Lượt 1 đến 6
+    D->>S: POST /api/chat (tin nhắn + format = khuôn JSON)
+    Note over D,S: enum chỉ gồm hành động còn được phép,<br/>2 lượt cuối chỉ còn ket_luan
+    S-->>D: {"giai_thich", "hanh_dong", tham số}
+    alt JSON không hợp lệ hoặc gọi lặp hành động cũ
+      D->>D: báo lỗi định dạng / khóa hành động đó
+    else tra_event_id hoặc tra_mitre
+      D->>C: tra bảng có sẵn
+      C-->>D: ý nghĩa Event ID / mô tả, dấu vết, hoạt động dễ nhầm
+    else lay_log_quanh hoặc kiem_dau_vet
+      D->>C: gọi công cụ
+      C->>DB: SQL theo máy, LogonId, khoảng thời gian
+      DB-->>C: các dòng log
+      C-->>D: dòng mới (đánh số tiếp) / vị trí dòng dấu vết
+    else ket_luan(ma, bang_chung)
+      D->>C: kiểm chứng (bước 5)
+      C->>DB: dòng bằng chứng có phải dấu vết của ma?
+      DB-->>C: kết quả
+      alt đạt
+        C-->>D: chấp nhận
+        D-->>A: KET_LUAN (mã, dòng bằng chứng, các lượt)
+      else không đạt
+        C-->>D: KẾT LUẬN BỊ TỪ CHỐI, lý do, dòng dấu vết đúng
+      end
+    end
+    D->>D: thêm "KẾT QUẢ ..." vào tin nhắn cho lượt sau
+  end
+  D-->>A: HET_LUOT / SLM_BINH_THUONG / LOI_SLM
+  A->>A: ghi kết quả phiên (bao_cao.py khi bật --bao-cao)

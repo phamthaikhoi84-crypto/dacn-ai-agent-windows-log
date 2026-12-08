@@ -1,0 +1,47 @@
+flowchart LR
+  CV["«tác nhân»<br/>Chuyên viên<br/>phân tích SOC"]
+  NP["«tác nhân»<br/>Nhóm phát triển"]
+
+  subgraph HT["Hệ thống: AI Agent phát hiện mối đe dọa dựa trên log Windows"]
+    direction LR
+    subgraph G1[" "]
+      direction TB
+      UC1(["Quét file log .evtx"])
+      UC3(["Phát lại log theo thời gian"])
+      UC2(["Theo dõi trực tiếp<br/>máy đang chạy"])
+      UC7(["Xem báo cáo kèm bằng chứng<br/>(giao diện Streamlit: phiên, lượt, cảnh báo)"])
+      UC11(["Đo đánh giá trên bộ thử,<br/>so sánh với Sigma"])
+      UC9(["Huấn luyện mẫu chuỗi hành vi"])
+      UC10(["Fine-tune SLM (QLoRA)"])
+    end
+    subgraph G2[" "]
+      direction TB
+      UC4(["Phát hiện kỹ thuật tấn công<br/>(quy trình 6 bước)"])
+      UC8(["Nối chuỗi tấn công theo máy"])
+      UC5(["Điều tra bằng SLM<br/>(vòng lặp, tối đa 6 lượt)"])
+    end
+  end
+
+  WIN["«hệ thống ngoài»<br/>Windows + Sysmon,<br/>PowerShell 4104"]
+  OLL["«hệ thống ngoài»<br/>Ollama<br/>(SLM chạy cục bộ)"]
+
+  CV --- UC1
+  CV --- UC3
+  CV --- UC2
+  CV --- UC7
+  NP --- UC11
+  NP --- UC9
+  NP --- UC10
+
+  UC1 -. "«include»" .-> UC4
+  UC3 -. "«include»" .-> UC4
+  UC2 -. "«include»" .-> UC4
+  UC11 -. "«include»" .-> UC4
+  UC7 -. "«include»" .-> UC1
+  UC8 -. "«extend»" .-> UC2
+  UC5 -. "«extend»" .-> UC4
+
+  UC2 --- WIN
+  UC5 --- OLL
+  style G1 fill:none,stroke:none
+  style G2 fill:none,stroke:none

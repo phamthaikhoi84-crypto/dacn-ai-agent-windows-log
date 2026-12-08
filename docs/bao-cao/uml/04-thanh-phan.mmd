@@ -1,0 +1,61 @@
+flowchart LR
+  subgraph NGUON["Nguồn log Windows"]
+    direction TB
+    EVTX[("File .evtx<br/>Sysmon, PowerShell 4104")]
+    KENH[("Kênh nhật ký đang chạy<br/>(pywin32 hoặc wevtutil)")]
+  end
+
+  subgraph VAO["Cửa vào và đánh giá"]
+    direction TB
+    DACN["dacn.py<br/>dòng lệnh"]
+    TD["theo_doi.py<br/>theo dõi trực tiếp<br/>+ chuoi_tan_cong.py"]
+    DG["danh_gia.py<br/>đo P, R, F1, báo nhầm"]
+    HY["Hayabusa + luật Sigma<br/>(doi_chieu_sigma.py)"]
+  end
+
+  subgraph LOI["Lõi phát hiện (Python, chạy CPU)"]
+    direction TB
+    AG["agent.py<br/>điều phối 6 bước"]
+    DL["doc_log.py<br/>đọc, chuẩn hóa"]
+    GP["gom_phien.py<br/>bước 1"]
+    KH["ky_hieu.py, train.py<br/>bước 2"]
+    DV["dau_vet.py<br/>bước 3"]
+    DT["dieu_tra.py, slm.py<br/>bước 4-6"]
+    BC["bao_cao.py"]
+  end
+
+  subgraph DULIEU["Dữ liệu"]
+    direction TB
+    DB[("DuckDB<br/>bảng su_kien")]
+    MC[("mau_chuoi.json")]
+    OUT[("bao_cao.json, .md")]
+  end
+
+  subgraph NGOAI["Dịch vụ, công cụ ngoài"]
+    direction TB
+    OL["Ollama REST API<br/>localhost:11434<br/>phi4-mini / phi4mini-tuan8"]
+    GD["giao_dien.py<br/>Streamlit"]
+    COLAB["Google Colab T4<br/>QLoRA → GGUF Q4_K_M"]
+  end
+
+  EVTX --> DACN
+  KENH --> TD
+  DACN --> AG
+  TD --> AG
+  DG --> AG
+  AG --> DL
+  AG --> GP
+  AG --> KH
+  AG --> DV
+  AG --> DT
+  AG --> BC
+  DL --> DB
+  GP --> DB
+  DV --> DB
+  DT --> DB
+  KH --> MC
+  BC --> OUT
+  DT --> OL
+  OUT --> GD
+  HY -. "đối chiếu<br/>theo phiên" .-> DG
+  COLAB -. "mô hình fine-tune" .-> OL

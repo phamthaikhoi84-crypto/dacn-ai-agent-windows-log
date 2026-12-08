@@ -1,0 +1,32 @@
+flowchart TD
+  S((Bắt đầu)) --> A["Đọc log: file .evtx hoặc kênh Sysmon, PowerShell đang chạy<br/>rồi nạp vào bảng su_kien trong DuckDB"]
+  A --> C["[1] Gom phiên: cùng máy + LogonId + cây tiến trình,<br/>hai sự kiện liền nhau cách nhau không quá 300 giây"]
+  C --> D{"Còn phiên<br/>chưa xét?"}
+  D -- có --> F["[2] Đổi sự kiện thành ký hiệu hành vi,<br/>chấm điểm với mẫu chuỗi, lấy tối đa 3 ứng viên"]
+  F --> G{"Điểm cao nhất<br/>≥ 0,5?"}
+  G -- không --> R1["BÌNH THƯỜNG"]
+  G -- có --> H["[3] Tìm dấu vết bắt buộc của các ứng viên<br/>đạt ngưỡng (truy vấn DuckDB)"]
+  H --> I{"Có ứng viên<br/>đủ dấu vết?"}
+  I -- không --> R2["CHƯA XÁC NHẬN<br/>(chờ thêm sự kiện)"]
+  I -- có --> J{"Chế độ?"}
+  J -- "không SLM" --> K["Chọn ứng viên điểm cao nhất<br/>có đủ dấu vết"]
+  K --> V
+  J -- "vòng lặp điều tra" --> L["[4] Vòng lặp điều tra: mỗi lượt SLM chọn 1 công cụ<br/>(JSON), Python chạy và trả kết quả; tối đa 6 lượt"]
+  L -- "SLM gọi ket_luan<br/>với mã kỹ thuật" --> V["[5] Kiểm chứng: mã nằm trong ứng viên,<br/>đủ dấu vết, dòng bằng chứng là dòng dấu vết"]
+  V -- "không đạt: trả lý do,<br/>còn lượt" --> L
+  L -- "hết lượt / SLM vẫn cho là<br/>bình thường / Ollama lỗi" --> R4["CHƯA XÁC NHẬN<br/>hoặc SLM LỖI"]
+  V -- đạt --> R3["KẾT LUẬN tấn công"]
+  R3 --> P{"Bật<br/>--canh-bao?"}
+  P -- có --> Q["[6] SLM viết giải thích, đề xuất ứng phó<br/>từ dòng bằng chứng (không đổi kết luận)"]
+  R1 --> W["Ghi kết quả phiên<br/>(và vào bao_cao.json nếu bật --bao-cao)"]
+  R2 --> W
+  R4 --> W
+  P -- không --> W
+  Q --> W
+  W --> D
+  D -- không --> Z["Tổng kết, xuất báo cáo"] --> E((Kết thúc))
+
+  classDef kq fill:#eef3fb,stroke:#3b5b92
+  classDef tc fill:#fbeeee,stroke:#a33
+  class R1,R2,R4 kq
+  class R3 tc
