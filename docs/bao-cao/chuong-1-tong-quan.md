@@ -76,18 +76,20 @@ Windows.
 
 Một khảo sát gần đây về ứng dụng mô hình ngôn ngữ lớn trong SOC ghi nhận
 các mô hình này đang được dùng hỗ trợ phân tích log, phát hiện bất thường
-và phân loại cảnh báo; trong đó các mô hình họ GPT — phần lớn chỉ truy cập
-được qua API trả phí của nhà cung cấp đám mây — được dùng nhiều nhờ khả
-năng học trong ngữ cảnh (in-context learning) và dễ kết hợp với kỹ thuật
-truy xuất tăng cường (RAG) hay agent. Khảo sát này cũng xem hiện tượng mô
-hình trả lời sai nhưng nghe hợp lý (hallucination) là một hạn chế đã biết,
-và RAG là một hướng giảm thiểu đang được nghiên cứu (Habibzadeh và cộng sự,
-2025). Một nghiên cứu thực nghiệm khác, theo dõi 3.090 câu hỏi của 45 chuyên
-viên tại một công ty giám sát an ninh thuê ngoài gửi cho một mô hình GPT-4
-nội bộ trong 10 tháng, ghi nhận mô hình được dùng như công cụ hỗ trợ suy
-nghĩ cho các việc ở mức thấp (tra cứu lệnh, viết lại văn bản), chuyên viên
-luôn tự giữ quyết định cuối cùng, và nhóm nghiên cứu không có bước đánh giá
-độ chính xác câu trả lời một cách hình thức (Singh và cộng sự, 2025).
+và phân loại cảnh báo; trong đó hai họ mô hình được dùng nhiều nhất là BERT
+và GPT — BERT nhờ khả năng phân loại dựa trên hiểu ngữ cảnh hai chiều, còn
+GPT (phần lớn chỉ truy cập được qua API trả phí của nhà cung cấp đám mây)
+nhờ khả năng học trong ngữ cảnh (in-context learning) và dễ kết hợp với kỹ
+thuật truy xuất tăng cường (RAG) hay agent. Khảo sát này cũng xem hiện
+tượng mô hình trả lời sai nhưng nghe hợp lý (hallucination) là một hạn chế
+đã biết, và RAG là một hướng giảm thiểu đang được nghiên cứu (Habibzadeh và
+cộng sự, 2025). Một nghiên cứu thực nghiệm khác, theo dõi 3.090 câu hỏi của
+45 chuyên viên tại một công ty giám sát an ninh thuê ngoài gửi cho một mô
+hình GPT-4 nội bộ trong 10 tháng, ghi nhận mô hình được dùng như công cụ hỗ
+trợ suy nghĩ cho các việc ở mức thấp (tra cứu lệnh, viết lại văn bản),
+chuyên viên luôn tự giữ quyết định cuối cùng; nhóm nghiên cứu tự nhận ở
+phần hạn chế là không có số đo khách quan về hiệu năng, trong đó có độ
+chính xác câu trả lời của mô hình (Singh và cộng sự, 2025).
 
 Hai nghiên cứu trên cho thấy một khoảng trống: phần lớn cách dùng mô hình
 ngôn ngữ trong SOC hiện nay là hỗ trợ con người qua mô hình lớn chạy trên
@@ -187,8 +189,8 @@ của đề tài, nêu hạn chế và hướng phát triển.
 ## Tài liệu tham khảo dùng trong chương này
 
 Habibzadeh, A., Feyzi, F., & Atani, R. E. (2025). Large Language Models for
-Security Operations Centers: A Comprehensive Survey.
-https://arxiv.org/abs/2509.10858
+Security Operations Centers: A Comprehensive Survey. arXiv preprint
+arXiv:2509.10858. https://arxiv.org/abs/2509.10858
 
 LOLBAS Project (truy cập 2026). Living Off The Land Binaries, Scripts and
 Libraries. https://github.com/LOLBAS-Project
@@ -205,8 +207,8 @@ https://github.com/SigmaHQ/sigma
 
 Singh, R., Tariq, S., Jalalvand, F., Chhetri, M. B., Nepal, S., Paris, C.,
 & Lochner, M. (2025). LLMs in the SOC: An Empirical Study of Human-AI
-Collaboration in Security Operations Centres.
-https://arxiv.org/abs/2508.18947
+Collaboration in Security Operations Centres. arXiv preprint
+arXiv:2508.18947. https://arxiv.org/abs/2508.18947
 
 Strom, B. E., Applebaum, A., Miller, D. P., Nickels, K. C., Pennington,
 A. G., & Thomas, C. B. (2018). MITRE ATT&CK: Design and Philosophy.
