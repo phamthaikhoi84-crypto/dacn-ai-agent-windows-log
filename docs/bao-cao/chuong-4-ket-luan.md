@@ -13,98 +13,129 @@ So với 6 mục tiêu đề ra ở Chương 1 (mục 1.3.2):
    thành: toàn bộ 6 bước (Chương 2, mục 2.5) và các công cụ điều tra đều
    tự viết, gọi thẳng Ollama.
 4. **Xây dựng bước kiểm chứng bắt buộc bằng dấu vết log** — hoàn thành
-   (bước 5, Chương 2 mục 2.5.2): không kết luận nào được chấp nhận nếu
-   thiếu dấu vết hoặc bằng chứng không có thật trong log.
+   (bước 5, Chương 2 mục 2.5.2): kết luận sai mã kỹ thuật = 0 ở mọi chế độ
+   đo trên bộ thử chính thức (mục 4.2 dưới đây).
 5. **Nối các phát hiện rời rạc thành chuỗi tấn công** — đã xây dựng
    (`src/chuoi_tan_cong.py`) và thử nghiệm bước đầu trên một log tấn công
    nhiều giai đoạn; kết quả định lượng cụ thể trình bày ở Chương 3.
 6. **So sánh 4 mô hình nhỏ thuộc 4 họ khác nhau, trước/sau fine-tune** —
-   **đang thực hiện**: tính đến thời điểm viết chương này, nhóm mới chạy
-   thật và fine-tune đầy đủ cho 1 trong 4 mô hình dự kiến (phi4-mini); kết
-   quả so sánh 3 mô hình còn lại chưa có, sẽ bổ sung khi hoàn tất.
+   hoàn thành: tuần 6 đã so sánh đủ 4 mô hình (phi4-mini, qwen3, llama3.2,
+   gemma3) trên bộ thử, không mô hình nào phát hiện nhiều hơn chế độ không
+   dùng SLM (7/29 ở cả bốn: không SLM 7/29, phi4-mini 6/29, qwen3 7/29,
+   llama3.2 6/29, gemma3 6/29). Phần so sánh trước/sau fine-tune thực hiện
+   trên phi4-mini — mô hình được chọn để fine-tune (Chương 2, mục 2.4).
 
-Như vậy 4/6 mục tiêu đã hoàn thành đầy đủ, 1 mục tiêu hoàn thành ở mức thử
-nghiệm bước đầu, 1 mục tiêu đang thực hiện.
+Như vậy 5/6 mục tiêu đã hoàn thành đầy đủ; mục tiêu 5 (nối chuỗi tấn công)
+hoàn thành ở mức thử nghiệm bước đầu, kết quả định lượng để ở Chương 3.
 
 ## 4.2. Trả lời câu hỏi nghiên cứu cốt lõi
 
-Câu hỏi cốt lõi của đồ án (Chương 2, mục 2.5.4; cũng là lý do bỏ hướng tầng
-rộng từ tuần 4): **SLM có giúp agent phát hiện tốt hơn so với chỉ dùng luật
-+ dấu vết bắt buộc (không có SLM) hay không?**
+Câu hỏi cốt lõi của đồ án hình thành từ góp ý của giảng viên hướng dẫn qua
+GitHub sau tuần 4 (nhóm bỏ hướng tầng rộng 144 kỹ thuật để tập trung làm
+sâu 8 kỹ thuật, xem Chương 2 mục 2.5): **SLM có giúp agent phát hiện tốt
+hơn so với chỉ dùng luật + dấu vết bắt buộc (không có SLM) hay không?**
 
-Trên bộ phát triển (dữ liệu dùng trong lúc chỉnh code, không phải bộ thử
-chính thức), ba cách so sánh cho kết quả:
+Số liệu chính thức để trả lời câu hỏi này là kết quả đo cuối trên bộ thử
+cố định, cấu hình đã khóa, đo đúng một lần ở tuần 8 (`docs/ket-qua/tuan8-do-cuoi.md`):
 
-| Cách phát hiện | F1 |
-|---|---|
-| Luật + dấu vết bắt buộc (không SLM) | 0,558 |
-| Vòng lặp với SLM gốc (phi4-mini, chưa fine-tune) | 0,537 |
-| Vòng lặp với SLM sau fine-tune (D2) | 0,585 |
+| Chế độ | Đúng/29 | Sai mã | Báo nhầm/3.290 | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|
+| Không SLM (luật + dấu vết) | 7 | 0 | 0,55% (18) | 0,280 | 0,241 | 0,259 |
+| Vòng lặp, phi4-mini gốc | 7 | 0 | 0,49% (16) | 0,304 | 0,241 | 0,269 |
+| Vòng lặp, fine-tune (D1) | 6 | 0 | 0,15% (5) | 0,545 | 0,207 | 0,300 |
+| Sigma (Hayabusa) | 15 | 1 | 4,53% (149) | 0,091 | 0,517 | 0,155 |
 
-SLM gốc (chưa fine-tune) **chưa** giúp agent tốt hơn luật + dấu vết đơn
-thuần (0,537 so với 0,558) — mô hình nhỏ chưa qua huấn luyện thêm còn phí
-lượt và suy luận chưa ổn định. Sau khi fine-tune, SLM mới nhỉnh hơn một
-chút so với luật + dấu vết (0,585 so với 0,558); ở chế độ hỏi một lần
-(không qua vòng lặp điều tra), fine-tune cải thiện F1 rõ rệt hơn, từ 0,080
-lên 0,571.
+Trả lời ngắn gọn: **không.** Cả SLM gốc lẫn SLM sau fine-tune đều phát hiện
+đúng số phiên bằng hoặc ít hơn (7/29 và 6/29) so với chỉ dùng luật + dấu
+vết (7/29) — fine-tune còn làm mất một phiên tấn công thật đã phát hiện
+đúng trước đó (`babyshark_mimikatz_powershell`, SLM chọn nhầm T1053.005
+dù điểm so khớp cao nhất, trong khi đáp án đúng T1003.001 có ứng viên
+nhưng SLM không chọn). F1 có vẻ tăng dần (0,259 → 0,269 → 0,300) nhưng
+**không phải vì SLM phát hiện thêm hay nhận ra hoạt động bình thường** —
+toàn bộ chênh lệch đến từ báo nhầm giảm, và báo nhầm giảm là do SLM chọn
+một ứng viên **thiếu dấu vết bắt buộc**, bị bước kiểm chứng từ chối, lặp
+lại kết luận đó ở 2 lượt cuối rồi hết 6 lượt, phiên thành "chưa xác nhận"
+thay vì "kết luận". Không có lần nào SLM tự trả lời BÌNH_THƯỜNG.
 
-Trả lời ngắn gọn: **có, nhưng chỉ sau khi fine-tune, và mức cải thiện còn
-nhỏ** — trên dữ liệu và cấu hình hiện tại, SLM nhỏ chạy cục bộ chưa cho
-thấy lợi thế rõ rệt so với cách tiếp cận luật + dấu vết đơn giản hơn nhiều
-và không cần phần cứng GPU để huấn luyện. Kết quả đo cuối trên bộ thử cố
-định, máy lạ (số liệu chính thức để báo cáo hiệu năng) và so sánh với
-Sigma/Hayabusa trình bày đầy đủ ở Chương 3.
+Điểm mạnh duy nhất được xác nhận: bước kiểm chứng (bước 5) làm đúng việc
+của nó — **kết luận sai mã kỹ thuật = 0 ở cả ba chế độ** trên bộ thử. Trên
+log của một máy hoàn toàn chưa ai xem trước (máy lạ thứ hai,
+`docs/ket-qua/tuan8-k6-may-la-thu-hai.md`, 1.332 phiên trong 8 ngày),
+báo nhầm cũng giảm dần qua ba chế độ (5 → 3 → 2), nhưng bằng đúng cơ chế
+trên, không phải SLM nhận ra bình thường — bằng chứng rõ nhất: ba phiên có
+**cùng một lệnh PowerShell** làm bằng chứng nhưng SLM kết luận khác nhau
+giữa các phiên.
+
+So với Sigma/Hayabusa: Sigma bắt được nhiều kỹ thuật hơn (15/29 so với
+7/29) nhưng báo nhầm nhiều hơn hẳn (149 phiên so với 18/16/5), nên F1 của
+agent (0,259–0,300) vẫn cao hơn Sigma (0,155). Phần Sigma vượt trội nằm ở
+hai kỹ thuật T1547.001 và T1105: agent bị chặn ngay ở bước so khớp chuỗi
+(bước 2) vì mẫu chuỗi học được chưa khớp biến thể trong bộ thử, chưa kịp
+tới bước kiểm dấu vết (dù agent có đủ luật dấu vết cho hai kỹ thuật này từ
+K5) — đây là hạn chế của thiết kế "mẫu chuỗi trước, dấu vết sau", không
+phải do thiếu dấu vết.
 
 ## 4.3. Hạn chế
 
-- Hai ngưỡng quan trọng — 300 giây để tách phiên, 0,5 điểm để qua bước so
-  khớp chuỗi — đều chọn từ tuần 2, chưa thử nghiệm có hệ thống các giá trị
-  khác.
-- Ký hiệu hành vi (`SUA_REGISTRY`...) không phân biệt thao tác ghi và xóa;
-  bước kiểm chứng đã chặn được một số trường hợp sai cụ thể (xóa giá trị
-  khóa Run), nhưng bước so khớp chuỗi vẫn chấm điểm cao nhầm cho các thao
-  tác xóa cùng loại — muốn sửa dứt điểm phải đổi ký hiệu và train lại mẫu
-  chuỗi.
-- Vòng lặp điều tra với SLM còn phí lượt (gọi lặp một hành động một lần rồi
-  mới bị khóa), mỗi phiên hiện chỉ kết luận một kỹ thuật dù phiên có thể
-  chứa nhiều kỹ thuật nối tiếp, và câu giải thích cảnh báo do SLM viết đôi
-  khi còn sai chi tiết nhỏ.
-- Dữ liệu fine-tune không có mẫu BÌNH_THƯỜNG (log không chứa tấn công
-  nhưng đủ dấu vết), nên mô hình sau fine-tune vẫn có xu hướng chọn kỹ
-  thuật ngay cả trên một số phiên bình thường.
-- Hai kỹ thuật T1070.001 và T1136.001 có rất ít dữ liệu huấn luyện (2–3
-  chuỗi mỗi kỹ thuật), nên số đo liên quan đến hai kỹ thuật này chưa đáng
-  tin cậy.
-- Ký hiệu hành vi chỉ mang tên hành động và tên tiến trình/tài nguyên,
-  không mang nội dung dòng lệnh đầy đủ — hai lệnh khác nhau nhưng cùng
-  loại hành động, cùng tên tiến trình có thể không phân biệt được.
-- Lớp "bình thường" hiện học chủ yếu từ log của một thành viên nhóm; log
-  của một thành viên khác đã dùng để chỉnh dấu vết bắt buộc nên không còn
-  là dữ liệu "mù" khi đo báo nhầm trên máy đó.
-- Bộ phát triển dựng bằng Atomic Red Team có đặc điểm khác với tấn công
-  thật (tiến trình con tự động sinh thêm, một số kịch bản bị Windows
-  Defender chặn), nên chỉ dùng để chỉnh code, không dùng để báo cáo hiệu
-  năng chính thức.
+- **Điểm nghẽn là bước so khớp chuỗi, không phải SLM:** trong 22 phiên bị
+  bỏ sót trên bộ thử, 17 phiên dừng lại ngay ở bước 2 vì không ứng viên
+  nào đạt ngưỡng điểm 0,5 — mất trắng toàn bộ phiên của ba kỹ thuật
+  T1021.001, T1136.001, T1547.001 (và 3/4 phiên T1105). SLM chỉ được gọi
+  sau bước 3 nên không cứu được phiên nào trong số này. Mẫu chuỗi học từ
+  rất ít dữ liệu (ví dụ T1136.001 chỉ 3 chuỗi từ 1 file) nên biến thể mới
+  trong bộ thử không khớp.
+- **Dấu vết T1059.001 (PowerShell) quá rộng:** chỉ cần tham số
+  `-NoProfile`/`-nop` là khớp dấu vết, dù dòng lệnh thật chỉ là truy vấn
+  thông tin máy (bản quyền Windows, dung lượng RAM qua WMI/CIM) chứ không
+  phải tấn công — đây là nguồn gây toàn bộ 5 phiên báo nhầm trên máy lạ
+  thứ hai.
+- **Bộ thử không hoàn toàn "chưa thấy":** đã được đo ở tuần 5–6 với cấu
+  hình cũ, nên nhóm đã biết trước nhiều phiên bỏ sót/báo nhầm trước khi
+  khóa cấu hình ở tuần 8; dữ liệu thật sự chưa ai xem trước khi đo chỉ có
+  log máy lạ thứ hai.
+- **Mẫu thử nhỏ:** chỉ 29 phiên tấn công từ 19 file kịch bản dựng sẵn, nên
+  khoảng tin cậy 95% còn rộng (ví dụ recall 7/29 có khoảng tin cậy 12–42%),
+  chênh lệch 1–2 phiên giữa các chế độ không có nhiều ý nghĩa thống kê.
+- **Chi phí vận hành lớn so với mức cải thiện:** mỗi phiên cần hỏi SLM
+  tốn 2–2,7 phút trên CPU, trong khi không dùng SLM chỉ mất 0,35 giây/phiên
+  — mức cải thiện F1 (nếu có) chưa tương xứng với chi phí này.
+- Ký hiệu hành vi (`SUA_REGISTRY`...) không phân biệt thao tác ghi/xóa;
+  vẫn gây chấm điểm cao nhầm ở bước so khớp chuỗi cho thao tác xóa cùng
+  loại.
+- Vòng lặp điều tra còn phí lượt, mỗi phiên chỉ kết luận một kỹ thuật dù
+  phiên có thể chứa nhiều kỹ thuật nối tiếp, và câu giải thích cảnh báo do
+  SLM viết đôi khi còn sai chi tiết nhỏ.
+- Dữ liệu fine-tune không có mẫu BÌNH_THƯỜNG nên mô hình vẫn có xu hướng
+  chọn một kỹ thuật thay vì nhận ra hoạt động bình thường.
+- Hai kỹ thuật T1070.001, T1136.001 có rất ít dữ liệu huấn luyện, số đo
+  liên quan chưa đáng tin cậy.
+- Event ID 4104 (PowerShell Script Block Logging) hiện chưa được dùng làm
+  dấu vết bắt buộc cho kỹ thuật nào, dù có thể giúp thu hẹp dấu vết
+  T1059.001 chính xác hơn.
 - Đề tài chỉ dừng ở 8 kỹ thuật tầng sâu có dấu vết bắt buộc (hướng tầng
-  rộng 144 kỹ thuật đã bỏ từ tuần 4), nên chưa bao quát các kỹ thuật Windows
-  khác ngoài phạm vi.
+  rộng 144 kỹ thuật đã bỏ từ tuần 4), nên chưa bao quát các kỹ thuật
+  Windows khác ngoài phạm vi.
 
 ## 4.4. Hướng phát triển
 
-- Thử nghiệm có hệ thống các giá trị khác của ngưỡng tách phiên (300 giây)
-  và ngưỡng so khớp chuỗi (0,5) thay vì giữ nguyên giá trị chọn từ tuần 2.
-- Đổi ký hiệu hành vi để phân biệt thao tác ghi/xóa registry, và các loại
-  thao tác khác hiện đang gộp chung, rồi train lại mẫu chuỗi.
+- Giảm phụ thuộc cứng vào ngưỡng điểm so khớp chuỗi ở bước 2: cho phép một
+  phiên có điểm thấp nhưng đã đủ dấu vết bắt buộc vẫn được đi tiếp tới
+  bước 3–4, thay vì bị loại hoàn toàn ngay ở bước 2 — nhắm đúng điểm nghẽn
+  đã nêu ở mục 4.3 (17/22 phiên bỏ sót).
+- Thu hẹp lại dấu vết T1059.001: không coi riêng `-NoProfile`/`-NonInteractive`
+  là đủ, chỉ tính khi kèm theo mã hóa (`-enc`), tải mã (`DownloadString`,
+  `Invoke-Expression`) hoặc `-ExecutionPolicy Bypass`.
+- Dùng thêm Event ID 4104 (nội dung script PowerShell đầy đủ) làm một phần
+  dấu vết của T1059.001, thay vì chỉ dựa vào tham số dòng lệnh ở Event ID 1.
+- Đổi ký hiệu hành vi để phân biệt thao tác ghi/xóa registry, rồi train
+  lại mẫu chuỗi.
 - Thu thêm dữ liệu huấn luyện cho hai kỹ thuật T1070.001 và T1136.001.
-- Bổ sung mẫu BÌNH_THƯỜNG vào dữ liệu fine-tune, để giảm xu hướng mô hình
-  chọn kỹ thuật trên phiên không có tấn công.
-- Giảm phí lượt của vòng lặp điều tra (ví dụ nhớ lại kết quả công cụ đã
-  gọi trong cùng phiên) và cho phép một phiên kết luận nhiều kỹ thuật nối
-  tiếp thay vì chỉ một.
-- Hoàn tất so sánh đủ 4 mô hình thuộc 4 họ khác nhau (mục tiêu 6), cả
-  trước và sau fine-tune.
+- Bổ sung mẫu BÌNH_THƯỜNG vào dữ liệu fine-tune.
+- Giảm phí lượt của vòng lặp điều tra và cho phép một phiên kết luận nhiều
+  kỹ thuật nối tiếp thay vì chỉ một.
+- Fine-tune thêm các mô hình còn lại (qwen3, llama3.2, gemma3) để so sánh
+  đầy đủ trước/sau fine-tune cho cả 4 họ mô hình, không chỉ riêng phi4-mini.
 - Thu thêm log bình thường từ nhiều máy/người dùng khác nhau để lớp "bình
   thường" không phụ thuộc vào thói quen của một người.
 - Nếu còn thời gian và nguồn lực, cân nhắc mở rộng phạm vi sang các kỹ
-  thuật MITRE ATT&CK khác ngoài 8 kỹ thuật hiện tại, sau khi đã có dấu vết
-  bắt buộc và dữ liệu huấn luyện đủ tin cậy cho từng kỹ thuật mới.
+  thuật MITRE ATT&CK khác ngoài 8 kỹ thuật hiện tại.
