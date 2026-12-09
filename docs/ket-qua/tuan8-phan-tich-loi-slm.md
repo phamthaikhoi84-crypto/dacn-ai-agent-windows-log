@@ -156,7 +156,7 @@ Fine-tune giảm báo nhầm nhưng cũng giảm số phiên tấn công phát h
 - D1 ban đầu và lần chạy sửa giảm VRAM: mục 2 của báo cáo này; nhật ký xác minh lần chạy sửa là `d1-nhat-ky-sua-thieu-vram.json`, adapter được đóng gói trong `D1_sua_VRAM_adapter_va_nhat_ky.zip`.
 - D2: `docs/ket-qua/tuan8-d2-fine-tune.md`.
 - K2: `docs/ket-qua/tuan8-k2-vong-lap.md`.
-- Phương pháp: `docs/bao-cao/phuong-phap.md`, mục 4.
+- Phương pháp: `docs/bao-cao/chuong-2-co-so-ly-thuyet.md`, mục 2.5.5 (bản nháp cũ: `docs/luu-tru/phuong-phap-nhap-tuan8.md`, mục 4).
 - Bộ thử cuối: `docs/ket-qua/tuan8-do-cuoi.md`.
 - K6: `docs/ket-qua/tuan8-k6-may-la-thu-hai.md`.
 - Phân tích từng lượt: dữ liệu trong `d3-dieu-tra.zip` do Khôi bàn giao. Chỉ sử dụng số liệu phân tích; không đưa ZIP, EVTX hoặc log máy Khôi lên Git.

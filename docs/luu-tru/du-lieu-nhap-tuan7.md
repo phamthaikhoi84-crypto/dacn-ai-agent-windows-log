@@ -1,5 +1,7 @@
 # Dữ liệu
 
+> **Bản lưu trữ (trước đây là `docs/bao-cao/du-lieu.md`): nháp chương Dữ liệu tuần 7, đã viết lại thành `docs/bao-cao/chuong-2-co-so-ly-thuyet.md`, mục 2.6. Chỗ đã lỗi thời trong bản này: mục 1.1 ghi OTRF Security Datasets "bổ sung thêm log mẫu" (thực tế chỉ đọc metadata ở tuần 2, không dùng log nào của OTRF, xem `data/do-phu.md` mục 8); mục 4 ghi "đo một lần duy nhất ở tuần 8"; các câu nhắc "chương Đánh giá".**
+
 ## 1. Nguồn dữ liệu
 
 ### 1.1 Log tấn công có nhãn

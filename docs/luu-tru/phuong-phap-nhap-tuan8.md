@@ -1,5 +1,7 @@
 # Phương pháp phát hiện hành vi tấn công
 
+> **Bản lưu trữ (trước đây là `docs/bao-cao/phuong-phap.md`): nháp chương Phương pháp tuần 7–8, đã viết lại thành `docs/bao-cao/chuong-2-co-so-ly-thuyet.md`, mục 2.5. Chỗ đã lỗi thời trong bản này: mục 5 ghi "bộ thử chỉ đo một lần" (thực tế bộ thử đã đo ở tuần 5–6 với cấu hình cũ, chỉ cấu hình khóa tuần 8 đo một lần); mục 4 bước [4] ghi "tuần 8 mới chạy thật với phi4-mini" nhưng không nhắc lần so sánh 4 SLM tuần 6.**
+
 Bản nháp chương Phương pháp (T3), tuần 8 — bản 3, sau góp ý của Khôi (2/12/2026), cập nhật theo hệ thống tuần 8 (K1/K4/K5) và kết quả huấn luyện D1 đã xác minh.
 
 ## 1. Định nghĩa hành vi

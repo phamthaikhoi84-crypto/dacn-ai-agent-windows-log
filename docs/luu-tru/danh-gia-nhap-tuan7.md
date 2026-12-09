@@ -1,5 +1,7 @@
 # Đánh giá
 
+> **Bản lưu trữ (trước đây là `docs/bao-cao/danh-gia.md`): nháp chương Đánh giá tuần 7, số liệu mục 3–6 là của tuần 6. Bản hiện hành: `docs/bao-cao/chuong-3-ket-qua-thuc-nghiem.md` (mục 3.4.7 theo dõi trực tiếp và 3.4.8 nối chuỗi tóm tắt từ mục 7–8 của bản này).**
+
 ## 1. Câu hỏi đánh giá
 
 1. Khi gặp tấn công ngoài tập huấn luyện, agent kết luận đúng kỹ thuật bao nhiêu lần?
