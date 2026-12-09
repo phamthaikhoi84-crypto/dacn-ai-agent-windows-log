@@ -34,7 +34,7 @@ Ngoài Sysmon, đề tài còn dùng log PowerShell Script Block Logging, Event 
 lệnh bị mã hóa base64 hoặc viết rút gọn. Event ID 4104 **không** nằm trong
 dấu vết bắt buộc của kỹ thuật nào — dấu vết của T1059.001 chỉ dựa vào dòng
 lệnh trong Event ID 1 của Sysmon (xem đoạn dưới). Event ID 4104 chỉ được
-agent lấy thêm làm ngữ cảnh khi điều tra (công cụ `lay_log_quanh`, mục 2.5.3
+agent lấy thêm làm ngữ cảnh khi điều tra (công cụ `lay_log_quanh`, mục 2.5.2
 dưới đây), giúp SLM đọc được nội dung script đầy đủ quanh thời điểm nghi
 vấn, không phải là một trong các điều kiện kết luận.
 
@@ -73,8 +73,11 @@ vấn, không phải là một trong các điều kiện kết luận.
 Dấu vết bắt buộc là điều kiện CẦN, không phải điều kiện ĐỦ: ví dụ quản trị
 viên tạo một tác vụ hẹn giờ hợp lệ vẫn sinh ra đủ dấu vết của T1053.005.
 Việc phân biệt hành vi tấn công với hoạt động quản trị hợp lệ là việc của
-bước so khớp chuỗi (mục 2.5.2, bước 2) và bước kiểm chứng (bước 5), không
-phải của bảng dấu vết này.
+bước so khớp chuỗi (mục 2.5.2, bước 2, nhờ lớp "bình thường" trong mẫu
+chuỗi) và của SLM ở bước 4 (có thể kết luận BINH_THUONG), không phải của
+bảng dấu vết này. Bước 5 kiểm chứng chỉ bảo đảm một kết luận có đủ dấu vết
+và có dòng bằng chứng thật; nó không phân biệt được tấn công với quản trị
+hợp lệ khi cả hai để lại cùng một dấu vết.
 
 ## 2.2. Khung MITRE ATT&CK
 
@@ -130,12 +133,14 @@ ngôn ngữ tự nhiên với các hành động truy vấn nguồn bên ngoài;
 xuất mẫu này, cách làm này giúp mô hình bớt "ảo giác" hơn so với chỉ suy
 luận không có thông tin ngoài (chuỗi suy nghĩ thuần túy), đồng thời vẫn giữ
 được một vệt suy luận tường minh, dễ theo dõi hơn so với agent chỉ hành
-động mà không giải thích (Yao và cộng sự, 2022). Khác với ReAct bản gốc
-(sinh câu suy luận bằng văn bản tự do xen giữa các hành động), vòng lặp của
-nhóm ép mỗi lượt chỉ trả về đúng một hành động dạng JSON, không có câu suy
-luận tự do kèm theo — đơn giản hơn để kiểm soát và kiểm chứng ở bước 5
-(mục 2.5.2), nhưng cũng kém tường minh hơn về lý do mô hình chọn hành động
-đó.
+động mà không giải thích (Yao và cộng sự, 2022). Vòng lặp của nhóm
+giữ đúng cặp "suy nghĩ – hành động" của ReAct: mỗi lượt, khuôn JSON bắt buộc
+có trường `giai_thich` (tối đa 300 ký tự) ghi lý do, đi kèm một hành động và
+tham số. Khác ReAct bản gốc ở ba điểm: hành động chỉ được chọn trong danh
+sách cho phép và bị ép ở tầng sinh bằng khuôn JSON; hành động gọi lặp bị khóa,
+hai lượt cuối chỉ còn được kết luận; và kết luận phải qua bước kiểm chứng
+độc lập (bước 5, mục 2.5.2) mới được chấp nhận. Nhờ vậy vòng lặp dễ kiểm
+soát hơn, nhưng lời giải thích của mô hình bị giới hạn độ dài.
 
 Cách dùng mô hình ngôn ngữ làm "bộ não" chọn hành động trong một vòng lặp
 kết hợp công cụ bên ngoài là một hướng đang được dùng phổ biến để mở rộng
@@ -178,102 +183,282 @@ thể (cấu hình, số liệu loss, VRAM) trình bày ở Chương 3.
 
 ## 2.5. Phương pháp của agent
 
-*(Mục này là bản tóm tắt để đánh dấu — Khôi sẽ viết đầy đủ từ
-`docs/bao-cao/phuong-phap.md`.)*
-
 ### 2.5.1. Định nghĩa hành vi
 
-Một dòng log Sysmon chỉ là một hành động đơn lẻ (ví dụ "cmd.exe chạy
-rundll32.exe"). Nhóm định nghĩa **hành vi** là một chuỗi hành động có thứ
-tự, cùng máy, cùng phiên đăng nhập (hoặc cùng cây tiến trình cha-con), và
-các hành động liên tiếp cách nhau không quá 300 giây.
+Một dòng log Sysmon chỉ ghi lại một hành động đơn lẻ, ví dụ "cmd.exe chạy rundll32.exe". Theo góp ý của giảng viên
+hướng dẫn ở tuần 1, đề tài coi **hành vi** là một chuỗi hành động có thứ tự. Các hành động trong cùng một hành vi phải
+thỏa đồng thời các điều kiện ở bảng dưới.
+
+*Bảng 2.x. Điều kiện để các sự kiện thuộc cùng một hành vi*
+
+| Điều kiện | Cách xác định trong log |
+|---|---|
+| Cùng máy | Trường `Computer` |
+| Cùng phiên đăng nhập | Trường `LogonId`, lấy từ Event 1 của tiến trình; sự kiện khác nhận `LogonId` theo cây tiến trình |
+| Hoặc cùng cây tiến trình | `ProcessGuid` và `ParentProcessGuid` |
+| Liền nhau về thời gian | Hai sự kiện liên tiếp cách nhau không quá 300 giây |
+
+Nhóm dùng thêm `LogonId` chứ không chỉ dựa vào cây tiến trình, vì kẻ tấn công có thể nhờ một dịch vụ khác chạy lệnh
+hộ, làm đứt quan hệ cha – con giữa các tiến trình. Ngưỡng 300 giây được chọn từ tuần 2 và chưa được thử nghiệm có hệ
+thống với các giá trị khác.
 
 ### 2.5.2. Quy trình 6 bước
 
-Agent xử lý mỗi phiên hoạt động qua 6 bước:
+Trước khi xét, log được đọc và chuẩn hóa về một bảng chung `su_kien` trong DuckDB gồm 14 cột (`src/doc_log.py`), trong
+đó có thời gian, Event ID, máy, tiến trình thực hiện, tiến trình cha, dòng lệnh, người dùng, `LogonId`, đối tượng bị
+tác động và quyền truy cập. Nguồn log là file `.evtx` đã xuất, hoặc sự kiện mới đọc thẳng từ kênh nhật ký khi theo dõi
+trực tiếp. Sau đó mỗi phiên đi qua 6 bước:
+
+*Bảng 2.x. Quy trình 6 bước của agent*
 
 | Bước | Nội dung | Ai thực hiện |
 |---|---|---|
-| 1. Gom phiên | Gom sự kiện Sysmon theo máy, phiên đăng nhập, cây tiến trình | Python |
-| 2. So khớp chuỗi | Đổi sự kiện thành ký hiệu hành vi, so với mẫu chuỗi đã học, lấy tối đa 3 kỹ thuật ứng viên (ngưỡng điểm 0,5) | Python |
-| 3. Dấu vết bắt buộc | Tra cứu trong DuckDB xem phiên có đủ dấu vết bắt buộc của từng ứng viên không | Python + DuckDB |
-| 4. Vòng lặp điều tra | SLM chọn công cụ (tra Event ID, tra MITRE, lấy log quanh, kiểm dấu vết, **kết luận**) để điều tra sâu hơn, tối đa 6 lượt | SLM chọn, Python chạy |
-| 5. Kiểm chứng | Kết luận chỉ được chấp nhận khi: mã nằm trong ứng viên, phiên đủ dấu vết, và dòng bằng chứng SLM nêu ra có thật và đúng là dòng dấu vết | Python |
+| 1. Gom phiên | Gom sự kiện theo máy, phiên đăng nhập, cây tiến trình | Python |
+| 2. So khớp chuỗi | Đổi sự kiện thành ký hiệu hành vi, chấm điểm với mẫu chuỗi đã học, lấy tối đa 3 kỹ thuật ứng viên (ngưỡng 0,5) | Python |
+| 3. Dấu vết bắt buộc | Truy vấn DuckDB xem phiên có đủ dấu vết bắt buộc của từng ứng viên không | Python + DuckDB |
+| 4. Vòng lặp điều tra | SLM chọn công cụ (tra Event ID, tra MITRE, lấy log quanh, kiểm dấu vết, kết luận), tối đa 6 lượt | SLM chọn, Python chạy |
+| 5. Kiểm chứng | Kết luận chỉ được nhận khi mã nằm trong ứng viên, phiên đủ dấu vết, và dòng bằng chứng có thật và đúng là dòng dấu vết | Python |
 | 6. Cảnh báo | SLM viết giải thích và đề xuất ứng phó từ các dòng bằng chứng đã qua kiểm chứng (chỉ bật khi demo) | SLM |
 
-Quan trọng: các kỹ thuật nghi ngờ (ứng viên) ở bước 2–3 do chương trình
-Python tính toán, SLM không tự "đặt giả thuyết" — SLM chỉ tham gia từ bước
-4 để điều tra sâu hơn các ứng viên đã có, và kết luận của SLM luôn phải qua
-bước 5 kiểm chứng bằng bằng chứng log thật trước khi được chấp nhận, không
-được tin trực tiếp.
+Các kỹ thuật nghi ngờ (ứng viên) ở bước 2–3 do Python tính ra; SLM không tự đặt giả thuyết. SLM chỉ tham gia từ bước 4
+để điều tra sâu hơn các ứng viên đã có, và mọi kết luận của SLM đều phải qua bước 5. Hình 3.2 và Hình 3.3 ở Chương 3 vẽ
+lại quy trình này dưới dạng sơ đồ hoạt động và sơ đồ tuần tự.
+
+**Bước 1 – Gom phiên.** Agent dựng cây tiến trình cha – con từ Event 1, gắn `LogonId` cho mọi sự kiện, gom theo cặp
+(máy, `LogonId`), và tách phiên khi hai sự kiện liên tiếp cách nhau quá 300 giây (`src/gom_phien.py`).
+
+**Bước 2 – Đổi sang ký hiệu và so khớp chuỗi.** Mỗi sự kiện được đổi thành một ký hiệu hành vi gồm loại hành động và
+đối tượng (`src/ky_hieu.py`). Ký hiệu bỏ đi những chi tiết thay đổi giữa các lần chạy như PID, GUID hay đường dẫn cụ
+thể. Ví dụ: `TAO_TIEN_TRINH:certutil.exe` (tạo tiến trình certutil), `MO_BO_NHO:lsass.exe:DAY_DU` (mở bộ nhớ lsass.exe
+với toàn quyền), `TAO_FILE:*.dmp`, `SUA_REGISTRY:Run`. Các ký hiệu giống nhau đứng liền nhau được gộp lại. Chỉ giữ Event
+1, 3, 11, 12, 13, 14 và Event 10 nhắm vào lsass.exe. Nhóm không dùng trường `RuleName` mà cấu hình Sysmon gắn sẵn cho sự
+kiện: trường này thường đã ghi tên kỹ thuật ATT&CK, nên dùng nó chẳng khác gì nhìn đáp án.
+
+Mẫu chuỗi (`models/mau_chuoi.json`) học từ chuỗi ký hiệu của log tấn công có nhãn (mục 2.6.3), cộng một "lớp bình
+thường" học từ log không có tấn công. Gọi *g* là một đoạn gồm 1, 2 hoặc 3 ký hiệu liền nhau. Với mỗi kỹ thuật *k*:
+
+f_k(g) = (số chuỗi huấn luyện của k có chứa g) / (số chuỗi huấn luyện của k)                         (2.1)
+
+f_bt(g) = (số cửa sổ log bình thường có chứa g + 0,5) / (số cửa sổ log bình thường + 1)              (2.2)
+
+s_k(g) = ρ · f_k(g) / (ρ · Σ_j f_j(g) + f_bt(g))                                                    (2.3)
+
+Trong đó ρ = 0,01 là tỉ lệ gốc, thể hiện giả định rằng một cửa sổ tấn công hiếm hơn nhiều so với một cửa sổ bình
+thường. Công thức (2.3) có dạng định lý Bayes: s_k(g) ước lượng khả năng đoạn g thuộc kỹ thuật k thay vì thuộc hoạt
+động bình thường. Một đoạn xuất hiện nhiều trong log bình thường (f_bt lớn) sẽ bị kéo điểm xuống. Hai hằng số 0,5 và 1
+ở (2.2) là làm trơn, để đoạn chưa từng gặp trong log bình thường không làm phép chia mất ý nghĩa. Chuỗi của một phiên
+được chấm theo cửa sổ trượt 6 ký hiệu; điểm của phiên cho kỹ thuật k là điểm cao nhất trên mọi cửa sổ và mọi đoạn trong
+cửa sổ đó:
+
+S_k = max trên các cửa sổ W, max trên các đoạn g thuộc W của s_k(g)                                  (2.4)
+
+Agent lấy tối đa 3 kỹ thuật có điểm cao nhất làm ứng viên. Nếu điểm cao nhất nhỏ hơn 0,5, phiên được coi là BÌNH
+THƯỜNG và dừng ở bước 2; chỉ những ứng viên đạt 0,5 mới được xét tiếp. Ngoài điểm số, mẫu chuỗi còn lưu bảng "ký hiệu
+nào hay đứng sau ký hiệu nào" cho từng kỹ thuật. Khi kết luận ở chế độ không SLM, agent dùng bảng này để gợi ý bước tiếp
+theo kẻ tấn công hay làm (ví dụ sau `MO_BO_NHO:lsass.exe:DAY_DU` thường là `TAO_FILE:*.dmp`). Gợi ý này chỉ để người phân tích tham khảo,
+không ảnh hưởng tới kết luận. Có thêm một luật phụ cho thư mục Startup, nhưng luật này mặc định tắt và tắt trong mọi số
+đo chính thức, vì nó được thiết kế sau khi đã xem bộ thử.
+
+**Bước 3 – Dấu vết bắt buộc.** Với từng ứng viên đạt ngưỡng, agent chạy truy vấn SQL dấu vết bắt buộc (đã liệt kê ở mục
+2.1) trên các sự kiện của phiên trong DuckDB (`src/dau_vet.py`). Một kỹ thuật được coi là "đủ dấu vết" khi mọi dấu vết
+trong danh sách của nó đều tìm thấy ít nhất một sự kiện; hiện mỗi kỹ thuật có một dấu vết. Nếu không ứng viên nào đủ
+dấu vết, phiên được ghi CHƯA XÁC NHẬN để chờ thêm sự kiện, và SLM không được gọi.
+
+**Bước 4 – Vòng lặp điều tra.** Vòng lặp do nhóm tự viết (`src/dieu_tra.py`), gọi thẳng API của Ollama, không dùng
+framework. Ở lượt đầu, SLM nhận danh sách ứng viên, điểm khớp chuỗi và khoảng 30 dòng log quanh các sự kiện nghi vấn.
+SLM không được báo trước phiên có đủ dấu vết hay không, mà phải tự gọi công cụ để biết. Mỗi lượt, SLM trả về một JSON
+gồm lời giải thích ngắn (`giai_thich`, tối đa 300 ký tự), tên hành động và tham số. Khuôn JSON được ép bằng tham số
+`format` của Ollama (mục 2.3).
+
+*Bảng 2.x. Năm công cụ của vòng lặp điều tra*
+
+| Công cụ | Python làm gì |
+|---|---|
+| `tra_event_id(id)` | Trả ý nghĩa của Event ID từ bảng tra viết sẵn |
+| `tra_mitre(ma)` | Trả tên, mô tả, dấu vết bắt buộc và hoạt động hợp lệ dễ nhầm của kỹ thuật |
+| `lay_log_quanh(thoi_diem, phut)` | Lấy thêm sự kiện cùng máy, cùng `LogonId` trong khoảng ± phút (kèm PowerShell 4104 cùng máy), đánh số dòng tiếp theo |
+| `kiem_dau_vet(ma)` | Chạy dấu vết bắt buộc của kỹ thuật trên phiên, cho biết dấu vết nằm ở dòng nào |
+| `ket_luan(ma, bang_chung)` | Kết thúc với một mã ứng viên (hoặc BINH_THUONG) và 1–3 số dòng bằng chứng, nếu qua kiểm chứng |
+
+Vòng lặp chạy tối đa 6 lượt. Các cơ chế tự chặn lỗi được thêm sau khi chạy thật với phi4-mini:
+
+- SLM gọi lại đúng một hành động đã gọi thì hành động đó bị khóa, gỡ khỏi danh sách được phép trong khuôn JSON.
+- Hai lượt cuối chỉ được gọi `ket_luan`, bắt buộc có mã và số dòng bằng chứng.
+- Nếu SLM kết luận BINH_THUONG trong khi DuckDB xác nhận phiên đủ dấu vết, agent hỏi lại một lần kèm các dòng dấu vết;
+  SLM phải nêu được hoạt động hợp lệ cụ thể hoặc chuyển sang kết luận một mã. Nếu SLM vẫn giữ BINH_THUONG, phiên được
+  ghi CHƯA XÁC NHẬN để người phân tích xem lại, không bị giấu đi.
+
+Hết 6 lượt mà chưa có kết luận qua kiểm chứng thì phiên được ghi CHƯA XÁC NHẬN; Ollama lỗi thì ghi riêng là SLM LỖI. Ở
+chế độ không SLM, bước 4 được thay bằng quy tắc "chọn ứng viên có điểm cao nhất trong số các ứng viên đủ dấu vết", rồi
+vẫn đi qua bước 5.
+
+**Bước 5 – Kiểm chứng.** Một kết luận chỉ được chấp nhận khi thỏa đồng thời ba điều kiện:
+
+1. mã kỹ thuật nằm trong danh sách ứng viên của bước 2;
+2. phiên đủ dấu vết bắt buộc của kỹ thuật đó (bước 3);
+3. các dòng bằng chứng mà SLM dẫn ra có thật trong log và đúng là dòng dấu vết.
+
+Nếu không đạt, agent trả lại lý do cho SLM. Trường hợp SLM chọn đúng mã nhưng dẫn sai dòng, agent chỉ ra luôn các dòng
+dấu vết đúng. Đây là cách agent tự phát hiện lỗi của chính nó mà không cần người can thiệp, đúng yêu cầu thầy đặt ra khi
+duyệt đề cương. Ví dụ ở kịch bản Dumpert (mục 3.4.9), SLM bị từ chối ở lượt 5 và sửa lại đúng ở lượt 6.
+
+**Bước 6 – Cảnh báo.** Bước này chỉ bật khi demo, chạy sau khi đã có kết luận. SLM được gọi thêm một lần để viết giải
+thích và đề xuất ứng phó, chỉ dựa trên các dòng bằng chứng đã qua kiểm chứng. Bước 6 không làm thay đổi kết luận và
+không bật khi đo chính thức.
+
+**Phát hiện sớm và nối chuỗi tấn công.** Ở chế độ phát lại và theo dõi trực tiếp, sự kiện được nạp dần theo thời gian.
+Sau mỗi đợt, 6 bước chạy lại trên các phiên vừa có sự kiện mới, nên agent có thể kết luận ngay khi phiên mới có vài sự
+kiện đầu. Khi một phiên đã có kết luận, agent đặt mốc, và các sự kiện đến sau mốc được xét như một đoạn mới; nhờ vậy
+một phiên dài có thể có nhiều kết luận. Các kết luận trên cùng một máy, cách nhau không quá 60 phút, được nối thành
+chuỗi tấn công theo các giai đoạn ở mục 1.3.3 (`src/chuoi_tan_cong.py`). Cùng một kỹ thuật lặp lại trong vòng 300 giây
+được gộp thành một bước; quy tắc gộp này chỉ ảnh hưởng tới cách hiển thị, không thêm hay bớt kết luận nào.
 
 ### 2.5.3. Cách đo kết quả
 
-Agent được đo theo đơn vị phiên, dùng các chỉ số quen thuộc trong bài toán
-phân loại: TP (phiên tấn công được kết luận đúng mã), FN (phiên tấn công
-còn lại), FP (phiên bình thường bị kết luận, cộng phiên tấn công bị kết
-luận sai mã), từ đó tính Precision = TP/(TP+FP), Recall = TP/(TP+FN), F1 là
-trung bình điều hòa của hai chỉ số trên, và tỷ lệ báo nhầm = số phiên bình
-thường bị kết luận / tổng số phiên bình thường. Ngoài ra còn đo thời gian
-xử lý trung bình mỗi phiên, và độ sớm (số sự kiện từ đầu phiên đến khi đủ
-điều kiện kết luận đúng) — độ sớm không đo ở chế độ vòng lặp điều tra vì
-chạy lại cả vòng lặp sau mỗi sự kiện mới quá chậm trên CPU khi đo số lượng
-lớn.
+Agent được đo theo đơn vị phiên (`src/danh_gia.py`), với các định nghĩa ở bảng dưới.
+
+*Bảng 2.x. Định nghĩa các loại kết quả khi đo*
+
+| Ký hiệu | Định nghĩa |
+|---|---|
+| TP | Phiên tấn công được KẾT LUẬN đúng mã kỹ thuật |
+| FN | Phiên tấn công còn lại: dừng ở bước 2, chưa xác nhận, SLM lỗi, hoặc kết luận sai mã |
+| FP | Phiên log bình thường bị KẾT LUẬN, cộng phiên tấn công bị KẾT LUẬN sai mã |
+
+Precision = TP / (TP + FP)                                                                           (2.5)
+
+Recall = TP / (TP + FN)                                                                              (2.6)
+
+F1 = 2 · Precision · Recall / (Precision + Recall)                                                   (2.7)
+
+Tỷ lệ báo nhầm = số phiên log bình thường bị KẾT LUẬN / tổng số phiên log bình thường                  (2.8)
+
+Phiên trong file tấn công không được gán nhãn thì không tính vào chỉ số, vì file tấn công có thể lẫn hoạt động bình
+thường. Ngoài các chỉ số trên, agent còn được đo thời gian xử lý trung bình mỗi phiên và độ sớm (số sự kiện tính từ đầu
+phiên đến khi đủ điều kiện kết luận đúng). Độ sớm không đo ở chế độ vòng lặp điều tra, vì chạy lại cả vòng lặp sau mỗi
+sự kiện mới quá chậm trên CPU khi đo số lượng lớn. Mẫu thử nhỏ, nên kết quả chính kèm khoảng tin cậy 95% theo phương
+pháp Wilson.
+
+Bốn cách được so trên cùng các phiên: (1) Sigma/Hayabusa, dựa trên luật, không học; (2) không SLM, gồm bước 2, 3 và 5;
+(3) vòng lặp điều tra với phi4-mini gốc; (4) vòng lặp điều tra với phi4-mini sau fine-tune. Ngoài ra, bốn SLM thuộc bốn
+họ khác nhau được so với nhau ở chế độ hỏi SLM một lần, trên cùng bộ thử.
+
+Quy trình đo được giữ tách bạch: mọi thay đổi chỉ được thử trên bộ phát triển. Khi đủ điều kiện, cấu hình được khóa
+bằng một tag trong kho mã nguồn (`khoa-do-cuoi-tuan8`), rồi đo bộ thử và log máy lạ thứ hai đúng một lần. Sau khi xem
+kết quả, nhóm không chỉnh lại cấu hình. Bộ thử từng được đo ở tuần 5–6 với cấu hình cũ, nên không hoàn toàn "chưa
+thấy"; phần dữ liệu thật sự chưa ai xem trước lần đo cuối chỉ có log máy lạ thứ hai.
 
 ### 2.5.4. So sánh với công cụ dựa trên luật (Sigma/Hayabusa)
 
-Để có đối chứng, nhóm chạy Hayabusa — công cụ áp luật Sigma trực tiếp lên
-file log Windows — trên cùng dữ liệu đã dùng cho agent, rồi khớp cảnh báo
-của Hayabusa với từng phiên của agent theo (tên file, Event ID, thời điểm
-UtcTime gốc trong EventData), không dùng RecordID hay cột Timestamp mặc
-định của Hayabusa vì hai trường này không tương thích giữa hai hệ thống.
-Một phiên tính là phát hiện đúng khi Hayabusa có cảnh báo đúng mã kỹ thuật
-(so khớp qua nhãn MitreTags của luật), không chỉ "có cảnh báo bất kỳ". Kết
-quả so sánh cụ thể trình bày ở Chương 3.
+Để có đối chứng, nhóm chạy Hayabusa (Yamato Security, truy cập 2026), một công cụ áp bộ luật Sigma (SigmaHQ, truy cập
+2026) trực tiếp lên file log Windows, trên cùng dữ liệu đã dùng cho agent. Cảnh báo của Hayabusa được ghép với từng
+phiên của agent theo bộ ba (tên file, Event ID, thời điểm `UtcTime` gốc trong EventData). Nhóm không dùng `RecordID`,
+vì hai hệ thống đọc trường này từ hai chỗ khác nhau trong file EVTX, cũng không dùng cột thời gian mặc định của
+Hayabusa, vì cột đó là thời điểm ghi log chứ không phải `UtcTime` thật của sự kiện. Một phiên chỉ được tính là phát
+hiện đúng khi Hayabusa có cảnh báo đúng mã kỹ thuật, so khớp qua nhãn `MitreTags` của luật, chứ không chỉ "có cảnh báo
+bất kỳ". Sigma không được chỉnh theo dữ liệu nào của nhóm; vì vậy bảng chính chỉ tính các file chưa dùng để chỉnh agent,
+để so sánh công bằng giữa hai bên.
+
+### 2.5.5. Fine-tune SLM
+
+Dữ liệu fine-tune được sinh từ log huấn luyện Splunk Attack Data (`src/sinh_du_lieu_finetune.py`), không lấy từ bộ phát
+triển, bộ thử hay log chuỗi T1. Với mỗi file có nhãn, chương trình chạy lại bước 1–3 để có đúng danh sách ứng viên và
+các dòng log như khi agent chạy thật. Đầu vào của mỗi mẫu là câu hỏi ở bước kết luận; đáp án là một JSON gồm mã kỹ thuật
+và số dòng bằng chứng. Kết quả thu được 60 mẫu tấn công phủ cả 8 kỹ thuật: T1059.001 24 mẫu, T1021.001 7, T1053.005 7,
+T1547.001 7, T1105 6, T1003.001 5, T1070.001 3, T1136.001 1.
+
+Bộ dữ liệu không có mẫu BINH_THUONG. Bản đầu từng gán BINH_THUONG cho các phiên đủ dấu vết nhưng không khớp chuỗi tấn
+công đã biết. Khi kiểm tra lại, các phiên này lẫn cả tấn công thật (mimikatz đọc lsass, cài Invoke-AtomicRedTeam) và
+rất nhiều lệnh `-EncodedCommand`, nên nhóm bỏ. Log bình thường của nhóm lại gần như không có phiên nào đủ dấu vết (log
+của Dũng: 1/353 phiên), nên không lấy thêm được mẫu.
+
+Mô hình được fine-tune bằng QLoRA 4-bit (mục 2.4) trên Phi-4-mini-instruct, với LoRA hạng r = 16, alpha = 32, gắn vào
+các lớp `qkv_proj`, `o_proj`, `gate_up_proj`, `down_proj`; 3 epoch, learning rate 2e-4, trên GPU Tesla T4 của Google
+Colab. Sau khi huấn luyện, adapter được gộp vào mô hình gốc, chuyển sang GGUF lượng tử hóa Q4_K_M, rồi nạp vào Ollama
+với tên `phi4mini-tuan8`. Mô hình được fine-tune theo định dạng hỏi một lần, nên khi dùng trong vòng lặp điều tra,
+định dạng câu hỏi khác với lúc huấn luyện. Số liệu huấn luyện (loss, thời gian, VRAM) trình bày ở mục 3.4.3.
+
+### 2.5.6. Hướng đã thử và bỏ: tầng rộng
+
+Bản thiết kế tuần 2 có hai tầng. Tầng rộng nhận diện, không kiểm chứng, 144 kỹ thuật Windows có log Sysmon/PowerShell
+trong Splunk Attack Data (79 kỹ thuật có từ 3 file trở lên). Tầng sâu là 8 kỹ thuật có kiểm chứng dấu vết đầy đủ. Sau
+nhận xét của giảng viên hướng dẫn sau tuần 4, nhóm bỏ tầng rộng để tập trung vào câu hỏi cốt lõi: SLM có giúp phát hiện
+tốt hơn luật và dấu vết hay không. Từ đó, nhóm chỉ làm sâu và kiểm chứng kỹ 8 kỹ thuật.
 
 ## 2.6. Dữ liệu
 
-*(Mục này là bản tóm tắt để đánh dấu — Khôi sẽ viết đầy đủ từ
-`docs/bao-cao/du-lieu.md`.)*
-
 ### 2.6.1. Nguồn dữ liệu
 
-Log tấn công có nhãn lấy từ hai nguồn công khai: attack_data của Splunk —
-kho dữ liệu log mẫu từ các kỹ thuật tấn công đã mô phỏng, có gắn nhãn kỹ
-thuật ATT&CK (Splunk, truy cập 2026), dùng để huấn luyện mẫu chuỗi ký
-hiệu; và EVTX-ATTACK-SAMPLES — kho file .evtx mẫu từ nhiều kỹ thuật tấn
-công khác nhau do cộng đồng đóng góp (Bousseaden, truy cập 2026), dùng làm
-bộ thử cố định, giữ tách biệt hoàn toàn khỏi dữ liệu huấn luyện.
+*Bảng 2.x. Các nguồn dữ liệu và mục đích sử dụng*
 
-Log hoạt động bình thường thu từ máy của 3 thành viên nhóm (cài Sysmon và
-bật PowerShell Script Block Logging theo cùng một cấu hình) trong nhiều
-tuần liên tiếp, và từ một máy thứ hai ngoài nhóm (thu riêng một đợt, không
-dùng để học hay chỉnh agent, chỉ dùng để đo tỷ lệ báo nhầm ở lần đo cuối).
+| Nguồn | Nội dung | Dùng để |
+|---|---|---|
+| Splunk Attack Data (Splunk, truy cập 2026) | Log Sysmon/PowerShell của các kỹ thuật tấn công đã mô phỏng, có nhãn ATT&CK | Huấn luyện mẫu chuỗi; sinh dữ liệu fine-tune |
+| EVTX-ATTACK-SAMPLES (Bousseaden, truy cập 2026) | File `.evtx` mẫu của nhiều kỹ thuật tấn công | Bộ thử cố định, tách riêng khỏi huấn luyện |
+| Atomic Red Team (Red Canary, truy cập 2026) chạy trên máy ảo DACN-LAB, cộng các lệnh gõ tay | Tấn công do nhóm tự tạo | Bộ phát triển |
+| Máy của 3 thành viên | Log dùng máy hằng ngày, Sysmon và Script Block Logging theo cùng một cấu hình | Học lớp bình thường; bộ phát triển; đo báo nhầm |
+| Laptop của một người ngoài nhóm (máy lạ thứ hai) | 1.332 phiên trong 8 ngày | Chỉ để đo báo nhầm ở lần đo cuối |
+| Log chuỗi T1 (máy ảo DACN-LAB) | 62 sự kiện theo một kịch bản tấn công nhiều giai đoạn | Thử nối chuỗi và demo |
+
+Đề cương dự kiến dùng thêm OTRF Security Datasets. Thực tế ở tuần 2 nhóm chỉ đọc phần metadata của kho này để đếm độ
+phủ kỹ thuật, không tải và không dùng log nào của OTRF.
 
 ### 2.6.2. Gán nhãn và sinh ký hiệu
 
-Mỗi sự kiện Sysmon/PowerShell được đổi thành một ký hiệu ngắn mang tên
-hành động và tên tiến trình/tài nguyên liên quan (ví dụ `TAO_TIEN_TRINH:
-certutil.exe`). Nhãn kỹ thuật của một file log được gán theo cây tiến
-trình: tiến trình gốc có sự kiện khớp dấu vết bắt buộc của một kỹ thuật,
-thì toàn bộ chuỗi ký hiệu của cây tiến trình đó được gán nhãn kỹ thuật ấy.
-Việc gán nhãn đọc trực tiếp lệnh và sự kiện thật trong từng file, không
-lấy từ kết quả mà agent trả về.
+Mỗi sự kiện Sysmon hoặc PowerShell được đổi thành một ký hiệu ngắn mang tên hành động và tên tiến trình hoặc tài nguyên
+liên quan (mục 2.5.2, bước 2). Nhãn kỹ thuật của một file log được gán theo cây tiến trình: tiến trình gốc nào có sự
+kiện khớp dấu hiệu của một kỹ thuật thì toàn bộ chuỗi ký hiệu của cây đó được gán nhãn kỹ thuật ấy. Danh sách file và
+nhãn lưu trong `data/nhan-file.csv`. Việc gán nhãn đọc trực tiếp lệnh và sự kiện thật trong từng file, không lấy từ kết
+quả mà agent trả về.
 
-### 2.6.3. Bộ huấn luyện, bộ thử, bộ phát triển
+### 2.6.3. Dữ liệu huấn luyện
 
-- **Bộ huấn luyện:** chuỗi ký hiệu học từ các file attack_data đã gán
-  nhãn, dùng để tạo mẫu chuỗi so khớp ở bước 2.
-- **Bộ thử cố định:** giữ tách biệt hoàn toàn khỏi huấn luyện trong suốt
-  quá trình phát triển. Đã đo vài lần ở tuần 5–6 với các cấu hình khi đó;
-  chỉ riêng lần đo với cấu hình đã khóa ở tuần 8 là đo một lần duy nhất và
-  là số liệu chính thức báo cáo hiệu năng. Phần dữ liệu thật sự chưa ai
-  xem trước khi đo là log của máy lạ thứ hai (thu riêng cho lần đo cuối).
-- **Bộ phát triển:** dữ liệu tấn công riêng, dựng thêm trên máy ảo trong
-  lúc phát triển, dùng để thử các thay đổi mà không làm "lộ" bộ thử.
+Từ 64 file Splunk Attack Data có nhãn, 45 file cho ra chuỗi dùng được, tổng cộng 292 chuỗi. Sau khi bỏ các chuỗi trùng
+nhau trong cùng một file còn 128 chuỗi, phân bố như bảng dưới.
 
-Số liệu cụ thể của từng bộ (số file, số phiên theo từng kỹ thuật) trình bày
-cùng kết quả thực nghiệm ở Chương 3.
+*Bảng 2.x. Dữ liệu huấn luyện mẫu chuỗi*
+
+| Kỹ thuật | Số file | Số chuỗi |
+|---|---|---|
+| T1003.001 | 3 | 15 |
+| T1021.001 | 8 | 11 |
+| T1053.005 | 7 | 15 |
+| T1059.001 | 16 | 54 |
+| T1070.001 | 2 | 3 |
+| T1105 | 5 | 14 |
+| T1136.001 | 1 | 3 |
+| T1547.001 | 3 | 13 |
+
+Hai kỹ thuật T1070.001 và T1136.001 chỉ có 3 chuỗi huấn luyện, nên số đo liên quan tới hai kỹ thuật này chưa đáng tin.
+Lớp bình thường học từ 603 phiên đầu (60%) trong log bình thường của máy Thiên, cắt thành 6.608 cửa sổ. Lớp này chỉ
+đếm những đoạn ký hiệu từng xuất hiện trong chuỗi tấn công; vì vậy file mô hình đưa lên GitHub không mang tên tiến
+trình riêng của máy dùng để thu log.
+
+### 2.6.4. Bộ phát triển
+
+Vì không được đụng vào bộ thử khi còn đang chỉnh code, nhóm tự tạo dữ liệu tấn công trên máy ảo DACN-LAB (Windows 11
+Enterprise LTSC, Sysmon 15.22, cùng cấu hình Sysmon với máy thật). Bộ phát triển chính gồm 21 test hợp lệ của Atomic
+Red Team: T1136.001 ×4, T1547.001 ×5, T1053.005 ×5, T1059.001 ×4, T1105 ×3. Khi chạy, có 6/27 test bị Windows Defender
+chặn. Nhóm phát hiện công cụ chạy test tự sinh thêm tiến trình `hostname.exe` rồi `whoami.exe` ở đầu mọi phiên, làm
+điểm so khớp chuỗi cao giả tạo, nên đã lọc bỏ hai sự kiện này khỏi bản sao log dùng để đo. Ngoài ra, nhóm gõ tay thêm 14
+lệnh ở tuần 6 để so sánh cách gọi trực tiếp công cụ hệ thống với cách gọi qua cmdlet PowerShell, và 24 lệnh ở tuần 7 để
+thử huấn luyện lại mô hình với các phiên ngắn.
+Phần log bình thường của bộ phát triển gồm 3.099 phiên, từ log của Dũng (2.573 phiên) và log tuần 1 của Thiên (526
+phiên). Vì đã dùng để chỉnh agent, bộ phát triển chỉ dùng để so sánh các cách làm với nhau, không dùng để báo cáo hiệu
+năng.
+
+### 2.6.5. Bộ thử cố định và log máy lạ
+
+Bộ thử (`data/bo-thu.csv`) lấy từ EVTX-ATTACK-SAMPLES và giữ tách biệt hoàn toàn khỏi dữ liệu huấn luyện. Hai file từng
+được dùng trong lúc phát triển đã bị tách khỏi bảng chính: Dumpert (dùng chạy thử và sửa code tuần 4–5) và SharpRDP
+(dùng khi thiết kế ký hiệu ngày 28/10, tuần 3). Sau khi tách, bộ thử còn 29 phiên tấn công có nhãn, thuộc 19 file. Phần log bình
+thường của bộ thử gồm 3.290 phiên: Thiên tuần 3 (807), Thiên tuần 4 (1.704) và máy Khôi 7 ngày (779). Log của Dũng
+không được tính vào bảng chính vì đã dùng để chỉnh dấu vết bắt buộc. Một số nhãn trong bộ thử còn đáng nghi và được ghi
+chú riêng trong `data/bo-thu.csv`.
+
+Log máy lạ thứ hai thu từ laptop Windows của một người ngoài nhóm, chạy Sysmon cùng cấu hình từ 25/11 đến 3/12/2026,
+gồm 1.332 phiên. Log này chỉ dùng để đo báo nhầm ở lần đo cuối, không dùng để học hay chỉnh agent. Trong tài liệu của
+nhóm, máy này chỉ được gọi là "máy lạ thứ hai", không ghi tên chủ máy.
 
 ## Tài liệu tham khảo dùng trong chương này
 
@@ -302,12 +487,21 @@ MITRE (truy cập 2026). MITRE ATT&CK. https://attack.mitre.org
 
 Ollama (truy cập 2026). Ollama Documentation. https://docs.ollama.com
 
+Red Canary (truy cập 2026). Atomic Red Team. https://github.com/redcanaryco/atomic-red-team
+
+SigmaHQ (truy cập 2026). Sigma — Generic Signature Format for SIEM Systems.
+https://github.com/SigmaHQ/sigma
+
 Splunk (truy cập 2026). attack_data — A Repository of Curated Datasets
 from Various Attacks. https://github.com/splunk/attack_data
 
 Strom, B. E., Applebaum, A., Miller, D. P., Nickels, K. C., Pennington,
 A. G., & Thomas, C. B. (2018). MITRE ATT&CK: Design and Philosophy.
 https://www.mitre.org/sites/default/files/publications/pr-18-0944-11-mitre-attack-design-and-philosophy.pdf
+
+Yamato Security (truy cập 2026). Hayabusa — Windows event log fast
+forensics timeline generator and threat hunting tool.
+https://github.com/Yamato-Security/hayabusa
 
 Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., & Cao, Y.
 (2022). ReAct: Synergizing Reasoning and Acting in Language Models. arXiv

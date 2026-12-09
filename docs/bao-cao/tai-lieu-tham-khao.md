@@ -28,6 +28,9 @@ MITRE (truy cập 2026). MITRE ATT&CK. https://attack.mitre.org
 
 Ollama (truy cập 2026). Ollama Documentation. https://docs.ollama.com
 
+Red Canary (truy cập 2026). Atomic Red Team.
+https://github.com/redcanaryco/atomic-red-team
+
 SigmaHQ (truy cập 2026). Sigma — Generic Signature Format for SIEM Systems.
 https://github.com/SigmaHQ/sigma
 
