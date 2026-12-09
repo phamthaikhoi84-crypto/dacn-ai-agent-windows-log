@@ -64,8 +64,8 @@ Hayabusa/Sigma nằm ngoài luồng phát hiện: fine-tune tạo ra mô hình `
 | Thành phần | Cấu hình |
 |---|---|
 | Máy chạy agent và đo | Laptop Lenovo ThinkPad T16 Gen 4, Intel Core Ultra 7 255H, 32 GB RAM; SLM chạy hoàn toàn trên CPU |
-| Hệ điều hành | {ĐIỀN: phiên bản Windows} |
-| Phần mềm | Python {ĐIỀN}, DuckDB {ĐIỀN}, thư viện `evtx` đọc file log, Ollama {ĐIỀN}, Streamlit (giao diện) |
+| Hệ điều hành | Windows 11 Pro |
+| Phần mềm | Python 3.14.3, DuckDB 1.5.6, thư viện `evtx` đọc file log, Ollama 0.40.21 (phiên bản kiểm tra ngày 9/12/2026), Streamlit (giao diện) |
 | Mô hình ngôn ngữ | `phi4-mini:latest` (Phi-4-mini, 3,8 tỷ tham số, GGUF Q4_K_M); `phi4mini-tuan8:latest` (bản fine-tune, cùng định dạng); so sánh thêm `qwen3:4b-instruct-2507-q4_K_M`, `llama3.2:3b`, `gemma3:4b` |
 | Thu log | Sysmon với cấu hình chung `config/sysmonconfig-dacn.xml`, PowerShell Script Block Logging (Event ID 4104) |
 | Máy ảo tạo log tấn công | DACN-LAB: Windows 11 Enterprise LTSC, Sysmon 15.22, cùng cấu hình Sysmon |
