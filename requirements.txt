@@ -1,3 +1,4 @@
 evtx>=0.8
 duckdb>=1.0
 pywin32>=306; sys_platform == "win32"
+streamlit
