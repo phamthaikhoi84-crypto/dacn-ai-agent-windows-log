@@ -21,9 +21,9 @@ So với 6 mục tiêu đề ra ở Chương 1 (mục 1.3.2):
 6. **So sánh 4 mô hình nhỏ thuộc 4 họ khác nhau, trước/sau fine-tune** —
    hoàn thành: tuần 6 đã so sánh đủ 4 mô hình (phi4-mini, qwen3, llama3.2,
    gemma3) trên bộ thử, không mô hình nào phát hiện nhiều hơn chế độ không
-   dùng SLM (7/29 ở cả bốn: không SLM 7/29, phi4-mini 6/29, qwen3 7/29,
-   llama3.2 6/29, gemma3 6/29). Phần so sánh trước/sau fine-tune thực hiện
-   trên phi4-mini — mô hình được chọn để fine-tune (Chương 2, mục 2.4).
+   dùng SLM (không SLM 7/29, phi4-mini 6/29, qwen3 7/29, llama3.2 6/29,
+   gemma3 6/29). Phần so sánh trước/sau fine-tune thực hiện trên phi4-mini
+   — mô hình được chọn để fine-tune (Chương 2, mục 2.4).
 
 Như vậy 5/6 mục tiêu đã hoàn thành đầy đủ; mục tiêu 5 (nối chuỗi tấn công)
 hoàn thành ở mức thử nghiệm bước đầu, kết quả định lượng để ở Chương 3.
@@ -48,14 +48,17 @@ cố định, cấu hình đã khóa, đo đúng một lần ở tuần 8 (`docs
 Trả lời ngắn gọn: **không.** Cả SLM gốc lẫn SLM sau fine-tune đều phát hiện
 đúng số phiên bằng hoặc ít hơn (7/29 và 6/29) so với chỉ dùng luật + dấu
 vết (7/29) — fine-tune còn làm mất một phiên tấn công thật đã phát hiện
-đúng trước đó (`babyshark_mimikatz_powershell`, SLM chọn nhầm T1053.005
-dù điểm so khớp cao nhất, trong khi đáp án đúng T1003.001 có ứng viên
-nhưng SLM không chọn). F1 có vẻ tăng dần (0,259 → 0,269 → 0,300) nhưng
-**không phải vì SLM phát hiện thêm hay nhận ra hoạt động bình thường** —
-toàn bộ chênh lệch đến từ báo nhầm giảm, và báo nhầm giảm là do SLM chọn
-một ứng viên **thiếu dấu vết bắt buộc**, bị bước kiểm chứng từ chối, lặp
-lại kết luận đó ở 2 lượt cuối rồi hết 6 lượt, phiên thành "chưa xác nhận"
-thay vì "kết luận". Không có lần nào SLM tự trả lời BÌNH_THƯỜNG.
+đúng trước đó (`babyshark_mimikatz_powershell`): SLM chọn ứng viên có điểm
+so khớp cao nhất là T1053.005, nhưng ứng viên này **thiếu dấu vết bắt
+buộc**; ứng viên đúng, **đủ dấu vết**, là T1003.001, lại không được SLM
+chọn — bước kiểm chứng từ chối kết luận T1053.005 liên tục cho tới hết 6
+lượt, phiên thành CHƯA XÁC NHẬN thay vì kết luận đúng. F1 có vẻ tăng dần
+(0,259 → 0,269 → 0,300) nhưng **không phải vì SLM phát hiện thêm hay nhận
+ra hoạt động bình thường** — toàn bộ chênh lệch đến từ báo nhầm giảm, và
+báo nhầm giảm là do SLM chọn một ứng viên **thiếu dấu vết bắt buộc**, bị
+bước kiểm chứng từ chối, lặp lại kết luận đó ở 2 lượt cuối rồi hết 6 lượt,
+phiên thành "chưa xác nhận" thay vì "kết luận". Không có lần nào SLM tự
+trả lời BÌNH_THƯỜNG.
 
 Điểm mạnh duy nhất được xác nhận: bước kiểm chứng (bước 5) làm đúng việc
 của nó — **kết luận sai mã kỹ thuật = 0 ở cả ba chế độ** trên bộ thử. Trên
@@ -71,9 +74,9 @@ So với Sigma/Hayabusa: Sigma bắt được nhiều kỹ thuật hơn (15/29 s
 agent (0,259–0,300) vẫn cao hơn Sigma (0,155). Phần Sigma vượt trội nằm ở
 hai kỹ thuật T1547.001 và T1105: agent bị chặn ngay ở bước so khớp chuỗi
 (bước 2) vì mẫu chuỗi học được chưa khớp biến thể trong bộ thử, chưa kịp
-tới bước kiểm dấu vết (dù agent có đủ luật dấu vết cho hai kỹ thuật này từ
-K5) — đây là hạn chế của thiết kế "mẫu chuỗi trước, dấu vết sau", không
-phải do thiếu dấu vết.
+tới bước kiểm dấu vết (dù agent đã có luật dấu vết cho cả hai kỹ thuật —
+riêng T1547.001 được sửa lại ở K5) — đây là hạn chế của thiết kế "mẫu
+chuỗi trước, dấu vết sau", không phải do thiếu dấu vết.
 
 ## 4.3. Hạn chế
 
