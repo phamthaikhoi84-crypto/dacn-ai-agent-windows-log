@@ -1,5 +1,7 @@
 # Đánh giá agent
 
+> **Bản lưu trữ (trước đây là `docs/danh-gia.md`): cách đánh giá và số liệu tuần 5–6. Số liệu chính thức là lần đo cuối tuần 8: `docs/bao-cao/chuong-3-ket-qua-thuc-nghiem.md`, mục 3.4.**
+
 Phần của Thiên. Số liệu chi tiết ở `docs/ket-qua-huan-luyen.md`; bộ thử ở `data/bo-thu.csv`. Mô hình đóng băng: `models/mau_chuoi.json` (không huấn luyện lại sau khi bộ thử được tạo).
 
 ## 1. Câu hỏi đánh giá

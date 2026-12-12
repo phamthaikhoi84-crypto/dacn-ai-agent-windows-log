@@ -31,15 +31,21 @@ Giảng viên hướng dẫn: ...
 | T1070.001 | Clear Windows Event Logs |
 
 - **Mô hình so sánh** (nhiều họ khác nhau): Qwen3 4B, Llama 3.2 3B, Gemma 3 4B, Phi-4-mini.
-- **Dữ liệu:** bộ log tấn công công khai đã gán nhãn (EVTX-ATTACK-SAMPLES, OTRF Security Datasets, Splunk Attack Data) kết hợp log bình thường.
+- **Dữ liệu:** log tấn công công khai đã gán nhãn (Splunk Attack Data để huấn luyện, EVTX-ATTACK-SAMPLES làm bộ thử), tấn công tự tạo bằng Atomic Red Team trên máy ảo (bộ phát triển), log bình thường từ máy 3 thành viên và một máy ngoài nhóm.
 
 ## Cấu trúc thư mục
 
 ```
-data/      Bảng mô tả bộ dữ liệu (KHÔNG chứa file log)
-src/       Mã nguồn
-docs/      Đề cương, kết quả thử nghiệm mô hình, tài liệu
-ai-logs/   Nhật ký sử dụng công cụ AI trong quá trình làm đồ án
+data/               Bảng mô tả bộ dữ liệu (KHÔNG chứa file log)
+models/             Mẫu chuỗi đã học (mau_chuoi.json)
+src/                Mã nguồn
+docs/bao-cao/       Báo cáo đồ án: chuong-1 ... chuong-4, tai-lieu-tham-khao.md, uml/ (sơ đồ UML)
+docs/ket-qua/       Kết quả từng lần đo (số liệu gốc của chương 3)
+docs/bao-cao-mau/   Báo cáo tự động mẫu (bao_cao.json, bao_cao.md) và docs/dinh-dang-bao-cao.md
+docs/luu-tru/       Bản nháp cũ, chỉ để tra lịch sử
+docs/demo.md        Kịch bản và lệnh chạy lại video demo
+ke-hoach-nhat-ky/   Kế hoạch và nhật ký từng tuần
+ai-logs/            Nhật ký sử dụng công cụ AI trong quá trình làm đồ án
 ```
 
 File log (.evtx, .log, .json lớn) được lưu trên máy từng thành viên và bị chặn bởi `.gitignore`.
@@ -149,6 +155,7 @@ Dòng `[dacn] chạy: ...` chỉ hiện trên màn hình, không ghi vào file.
 ### 6. Kết quả nằm ở đâu
 
 - `quet`, `phat-lai`: in ra màn hình (hoặc vào file nếu dùng `>`).
+- `quet` kèm `--bao-cao <thư mục>`: ghi thêm `bao_cao.json` và `bao_cao.md` (từng phiên, ứng viên, dấu vết, từng lượt điều tra, bằng chứng, cảnh báo) vào thư mục đó. Định dạng: `docs/dinh-dang-bao-cao.md`.
 - `theo-doi`: `output\theo_doi\<ngày-giờ bắt đầu>\` gồm `canh_bao.csv`, `chi_tiet.txt`, `tong_ket.md`.
 - `danh-gia`: `output\danh_gia\` gồm `bang.md`, `ket_qua_phien.csv`, chi tiết từng file trong `khong-slm\` và `co-slm\`.
 - `chuoi`: `output\chuoi\<ngày-giờ>\` gồm `chuoi.md` (chuỗi tấn công) và `chi_tiet.txt`, `canh_bao.csv` như `theo-doi`.

@@ -7,13 +7,13 @@
 - **Phạm vi 2 tầng:** tầng rộng nhận diện các kỹ thuật Windows có log Sysmon/PowerShell trong Splunk Attack Data; tầng sâu là 8 kỹ thuật, kiểm chứng kỹ và demo chuỗi tấn công hoàn chỉnh.
 - **Đo kết quả:** tỷ lệ phát hiện đúng, báo nhầm trên log bình thường, độ sớm, tỷ lệ dự đoán đúng bước tiếp theo.
 
-Chi tiết: [docs/phuong-phap.md](../docs/phuong-phap.md).
+Chi tiết: [docs/luu-tru/phuong-phap-tuan2.md](../docs/luu-tru/phuong-phap-tuan2.md).
 
 ## Kế hoạch và kết quả
 
 | Người | Việc | Kết quả | File |
 |---|---|---|---|
-| Khôi | Viết phương pháp | Xong bản nháp | [docs/phuong-phap.md](../docs/phuong-phap.md) |
+| Khôi | Viết phương pháp | Xong bản nháp | [docs/luu-tru/phuong-phap-tuan2.md](../docs/luu-tru/phuong-phap-tuan2.md) |
 | Khôi | Demo gom chuỗi hành vi | Script nạp .evtx vào DuckDB, gom theo LogonId + cây tiến trình + thời gian, in chuỗi hành động; chạy trên 3 file EVTX-ATTACK-SAMPLES ra 8 phiên | [src/chuoi_hanh_vi.py](../src/chuoi_hanh_vi.py) |
 | Khôi | Đưa danh sách kỹ thuật lên repo | Xong | [data/ky-thuat-splunk-sysmon-powershell.csv](../data/ky-thuat-splunk-sysmon-powershell.csv) |
 | Thiên | Gửi file .evtx cho demo | 2 file dump bộ nhớ (comsvcs, Dumpert + AndrewSpecial) | Giữ trên máy, không đưa lên GitHub |

@@ -1,5 +1,7 @@
 # Phương pháp phát hiện hành vi tấn công
 
+> **Bản lưu trữ (trước đây là `docs/phuong-phap.md`): bản nháp phương pháp tuần 2, còn thiết kế hai tầng (tầng rộng 144 kỹ thuật đã bỏ từ tuần 4). Bản hiện hành: `docs/bao-cao/chuong-2-co-so-ly-thuyet.md`, mục 2.5.**
+
 Bản nháp tuần 2 (cập nhật 24/10/2026 theo số đếm lại theo nội dung của Thiên). Người soạn: Khôi. Thiên và Dũng đọc, góp ý trước buổi báo cáo 24/10.
 
 ## Tóm tắt 3 ý (mỗi thành viên phải tự nói lại được)
