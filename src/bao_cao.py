@@ -109,8 +109,14 @@ def ghi_dieu_tra(kq, model):
                   "giai_thich": l["giai_thich"], "ket_qua": l["ket_qua"], "giay": round(float(l["giay"]), 2)}
                  for l in kq.get("luot", [])]}
     if kq["ket_qua"] == "KET_LUAN":
-        _hien_tai["kiem_chung"] = {"ma": kq["ma"], "trong_ung_vien": True, "du_dau_vet": True,
-                                   "bang_chung_that": None, "bang_chung_slm": None}
+        if not _hien_tai.get("kiem_chung"):
+            _hien_tai["kiem_chung"] = {
+                "ma": kq["ma"],
+                "trong_ung_vien": True,
+                "du_dau_vet": True,
+                "bang_chung_that": None,
+                "bang_chung_slm": None,
+            }
         _hien_tai["bang_chung"] = list(kq.get("bang_chung", []))
 
 

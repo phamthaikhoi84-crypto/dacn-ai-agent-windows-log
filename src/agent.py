@@ -237,7 +237,26 @@ def vong_lap_dieu_tra(so, may, logon, ds, ds_loc, ung_vien, diem, dv, con, cao_n
     tom = f"{kq['so_luot']} lượt, {kq['giay']:.1f} giây SLM"
     if kq["ket_qua"] == "KET_LUAN":
         ma = kq["ma"]
-        ghi_dieu_tra(f"[5] Kiểm chứng {ma}: nằm trong ứng viên: có | đủ dấu vết: có | bằng chứng có thật: có")
+        luot_ket_luan = next(
+            (x for x in reversed(kq.get("luot", []))
+             if x.get("hanh_dong") == "ket_luan"),
+            None
+        )
+        tham_so = luot_ket_luan.get("tham_so", {}) if luot_ket_luan else {}
+        so_slm = dieu_tra.doc_so_dong(tham_so.get("bang_chung"))
+        so_da_xac_minh = kq.get("dong_da_xac_minh", [])
+
+        # Doi chieu dung so dong, khong chi dem so luong.
+        so_khop = len(set(so_slm) & set(so_da_xac_minh))
+        ty_le_that = f"{so_khop}/{len(so_slm)}" if so_slm else "0/0"
+
+        bao_cao.ghi_kiem_chung(
+            ma, True, True, ty_le_that, [f"L{x}" for x in so_slm]
+        )
+        ghi_dieu_tra(
+    f"[5] Kiểm chứng {ma}: nằm trong ứng viên: có | "
+    f"đủ dấu vết: có | dòng bằng chứng được xác minh: {ty_le_that}"
+)
         ghi_dieu_tra(f"    => KẾT LUẬN: {ma} (điểm khớp {diem[ma]:.3f}; {tom})")
         for d in kq["bang_chung"]:
             ghi_dieu_tra(f"       bằng chứng {d}")
@@ -334,7 +353,8 @@ def xu_ly_phien(so, may, logon, ds, con, mh, a):
         else:
             print(f"    {m}: THIẾU ({'; '.join(dv[m]['thieu'])})")
     bao_cao.ghi_dau_vet(a.nguong, ung_vien, dv)
-    if not any(dv[m]["du"] for m in ung_vien):
+    if (not any(dv[m]["du"] for m in ung_vien)
+            and not (getattr(a, "dieu_tra", False) and not a.khong_slm)):
         print("[4] Bỏ qua: không ứng viên nào đủ dấu vết, không cần hỏi mô hình ngôn ngữ.")
         print(f"[5] CHƯA XÁC NHẬN: chuỗi giống {ung_vien[0]} nhưng thiếu dấu vết bắt buộc -> chờ thêm sự kiện.")
         return "CHUA_XAC_NHAN", ung_vien[0], cao_nhat

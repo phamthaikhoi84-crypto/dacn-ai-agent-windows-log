@@ -217,7 +217,7 @@ class CongCu:
         self.ung_vien, self.dv, self.bang = ung_vien, dv, bang
         self.theo_khoa = {khoa(e): e for e in ds}
         self.guid_phien = sorted({e["guid"] for e in ds if e["guid"]})
-        self.da_hoi_lai_binh_thuong = False
+        self.ma_thieu_dau_vet = set()
 
     # --- tra_event_id
     def tra_event_id(self, ts):
@@ -305,7 +305,16 @@ class CongCu:
         if ma not in dau_vet.DAU_VET:
             return False, f"Mã '{ts.get('ma')}' không có dấu vết bắt buộc. Có: {', '.join(dau_vet.DAU_VET)}."
         kq = dau_vet_theo_su_kien(self.con, ma, self.ds)
-        du = all(k for _, k in kq)
+        du = bool(kq) and all(bool(k) for _, k in kq)
+        if ma in self.ung_vien:
+            if du:
+                self.ma_thieu_dau_vet.discard(ma)
+                self.dv[ma]["du"] = True
+                self.dv[ma]["thieu"] = []
+            else:
+                self.ma_thieu_dau_vet.add(ma)
+                self.dv[ma]["du"] = False
+                self.dv[ma]["thieu"] = [ten for ten, cac_k in kq if not cac_k]
         dong = [f"{ma}: {'ĐỦ' if du else 'THIẾU'} dấu vết bắt buộc trong phiên (DuckDB)."]
         for ten, cac_k in kq:
             if not cac_k:
@@ -329,38 +338,91 @@ class CongCu:
         ma = chuan_ma(ts.get("ma") or ts.get("ma_ky_thuat"))
         so = doc_so_dong(ts.get("bang_chung"))
         if ma == "BINH_THUONG":
-            du = [m for m in self.ung_vien if self.dv[m]["du"]]
-            if du and not self.da_hoi_lai_binh_thuong:
-                # Tự kiểm tra: BINH_THUONG trong khi DuckDB xác nhận đủ dấu vết thì phải giải thích được các dòng đó.
-                # Hỏi lại đúng 1 lần (lần đo K2 đầu: phi4-mini ghi "không có dấu vết bắt buộc" dù công cụ báo ĐỦ).
-                self.da_hoi_lai_binh_thuong = True
+            # SLM khong duoc phu nhan bang chung da duoc DuckDB xac nhan.
+            du = [
+                m for m in self.ung_vien
+                if self.dv.get(m, {}).get("du")
+            ]
+            if du:
                 dong = []
                 for m in du:
-                    cac_k = [k for _, ks in dau_vet_theo_su_kien(self.con, m, self.ds) for k in ks]
-                    self.bang.them([self.theo_khoa[k] for k in cac_k if k in self.theo_khoa])
-                    so_dv = sorted({self.bang.vi_tri[k] for k in cac_k if k in self.bang.vi_tri})
-                    dong.append(f"- {m}: ĐỦ dấu vết bắt buộc ở dòng {', '.join(f'L{s}' for s in so_dv)}")
-                    dong += [f"    {self.bang.van_ban(s)}" for s in so_dv[:3]]
-                return False, ("CHƯA CHẤP NHẬN BINH_THUONG: DuckDB xác nhận đủ dấu vết bắt buộc:\n" + "\n".join(dong)
-                               + "\nNếu vẫn cho là bình thường, giai_thich phải nêu hoạt động hợp lệ cụ thể (phần mềm, "
-                                 "cập nhật, quản trị) tạo ra các dòng trên rồi gọi lại ket_luan BINH_THUONG. Nếu không "
-                                 "giải thích được thì kết luận mã kỹ thuật kèm bang_chung là các dòng trên."), None
-            return True, "Chấp nhận BINH_THUONG.", {"ma": "BINH_THUONG", "bang_chung": []}
+                    cac_k = [
+                        k
+                        for _, ks in dau_vet_theo_su_kien(self.con, m, self.ds)
+                        for k in ks
+                    ]
+                    self.bang.them([
+                        self.theo_khoa[k] for k in cac_k
+                        if k in self.theo_khoa
+                    ])
+                    so_dv = sorted({
+                        self.bang.vi_tri[k] for k in cac_k
+                        if k in self.bang.vi_tri
+                    })
+                    dong.append(
+                        f"- {m}: DU dau vet bat buoc tai "
+                        f"{', '.join(f'L{x}' for x in so_dv)}"
+                    )
+                    dong.extend(
+                        f"    {self.bang.van_ban(x)}"
+                        for x in so_dv[:3]
+                    )
+
+                return False, (
+                    "TU CHOI BINH_THUONG: DuckDB da xac nhan du dau vet "
+                    "bat buoc cua ky thuat ung vien. Khong duoc dung giai "
+                    "thich cua SLM de phu nhan bang chung. Hay ket luan "
+                    "ma ky thuat tuong ung va chon 1-3 dong bang chung:\n"
+                    + "\n".join(dong)
+                ), None
+
+            return True, (
+                "SLM nhan dinh BINH_THUONG; khong co ung vien nao duoc "
+                "DuckDB xac nhan du dau vet bat buoc. Ket qua nay van "
+                "duoc Agent ghi nhan la CHUA XAC NHAN, khong phai da "
+                "xac nhan phien sach."
+            ), {"ma": "BINH_THUONG", "bang_chung": []}
+
         if not ma:
             return False, "ket_luan thiếu tham số ma (một mã ứng viên hoặc BINH_THUONG).", None
         ly_do = []
         if ma not in self.ung_vien:
             ly_do.append(f"{ma} không nằm trong danh sách ứng viên ({', '.join(self.ung_vien)})")
         elif not self.dv[ma]["du"]:
+            self.ma_thieu_dau_vet.add(ma)
             ly_do.append(f"phiên thiếu dấu vết bắt buộc của {ma}: {'; '.join(self.dv[ma]['thieu'])}")
+        if ma in self.ung_vien and ma not in dau_vet.DAU_VET:
+            ly_do.append(
+             f"{ma} chưa có cấu hình dấu vết bắt buộc trong dau_vet.DAU_VET"
+    )
         hop_le = [s for s in so if 1 <= s <= len(self.bang.dong)][:3]
+        dong_da_xac_minh = []
+
         if not hop_le:
             ly_do.append(f"bang_chung phải là 1-3 số dòng có thật (L1-L{len(self.bang.dong)}), nhận được {so}")
         elif ma in dau_vet.DAU_VET and not ly_do:
             cac_e = [e for s in hop_le for e in self.bang.su_kien[s - 1]]
-            if not any(k for _, k in dau_vet_theo_su_kien(self.con, ma, cac_e)):
-                ly_do.append(f"không dòng nào trong {', '.join(f'L{s}' for s in hop_le)} là sự kiện dấu vết bắt "
-                             f"buộc của {ma}; dùng kiem_dau_vet để xem dấu vết nằm ở dòng nào")
+            kq_dau_vet = dau_vet_theo_su_kien(self.con, ma, cac_e)
+
+            khoa_dau_vet = {
+                k
+                for _, cac_k in kq_dau_vet
+                for k in cac_k
+            }
+
+            dong_co_dau_vet = {
+                self.bang.vi_tri[k]
+                for k in khoa_dau_vet
+                if k in self.bang.vi_tri
+            }
+
+            dong_da_xac_minh = sorted(set(hop_le) & dong_co_dau_vet)
+
+            if not dong_da_xac_minh:
+                ly_do.append(
+                    f"Khong dong nao trong {', '.join(f'L{x}' for x in hop_le)} "
+                    f"duoc DuckDB xac nhan la dau vet bat buoc cua {ma}."
+                )
         if ly_do:
             goi_y = ""
             if ma in self.ung_vien and self.dv[ma]["du"]:     # chỉ sai phần bằng chứng: chỉ ra dòng dấu vết
@@ -378,7 +440,11 @@ class CongCu:
                                                                             " Hãy điều tra tiếp hoặc kết luận khác."), None
         return True, (f"Kiểm chứng {ma}: nằm trong ứng viên: có | đủ dấu vết: có | "
                       f"bằng chứng có thật và là dấu vết: có ({', '.join(f'L{s}' for s in hop_le)})"), \
-            {"ma": ma, "bang_chung": [self.bang.van_ban(s) for s in hop_le]}
+            {
+                "ma": ma,
+                "bang_chung": [self.bang.van_ban(s) for s in hop_le],
+                "dong_da_xac_minh": dong_da_xac_minh
+            }
 
 
 def khoa_hanh_dong(hd, ts):
@@ -423,7 +489,7 @@ class LoiSLM(Exception):
     pass
 
 
-def khuon_json(hanh_dong=None, so_dong=None, ung_vien=None):
+def khuon_json(hanh_dong=None, so_dong=None, ung_vien=None, ma_cam_ket_luan=None):
     """Ép SLM trả đúng một hành động, bằng tham số "format" của Ollama (ràng buộc lúc sinh, không chỉ nhắc bằng lời).
     hanh_dong: các hành động còn được phép ở lượt này (hành động bị khóa vì gọi lặp thì không có trong enum).
     Nếu chỉ còn ket_luan (2 lượt cuối): bắt buộc có ma (ứng viên hoặc BINH_THUONG) và bang_chung.
@@ -433,7 +499,9 @@ def khuon_json(hanh_dong=None, so_dong=None, ung_vien=None):
     if so_dong:
         so_nguyen["maximum"] = so_dong
     chi_ket_luan = hanh_dong == ["ket_luan"]
-    ds_ma = (list(ung_vien) if chi_ket_luan and ung_vien else list(dau_vet.DAU_VET)) + ["BINH_THUONG"]
+    ds_ma_goc = list(ung_vien) if chi_ket_luan and ung_vien else list(dau_vet.DAU_VET)
+    ma_cam = set(ma_cam_ket_luan or []) if chi_ket_luan else set()
+    ds_ma = [m for m in ds_ma_goc if m not in ma_cam] + ["BINH_THUONG"]
     return {
         "type": "object",
         "properties": {
@@ -488,14 +556,17 @@ Mỗi lượt chỉ trả về một JSON, không thêm gì khác:
 Các hành động:
 1. tra_event_id - ý nghĩa một Event ID. Ví dụ: {{"giai_thich": "...", "hanh_dong": "tra_event_id", "id": 10}}
 2. tra_mitre - mô tả kỹ thuật, dấu vết bắt buộc, hoạt động bình thường dễ nhầm. Ví dụ: {{"giai_thich": "...", "hanh_dong": "tra_mitre", "ma": "T1003.001"}}
-3. lay_log_quanh - lấy thêm sự kiện cùng máy, cùng LogonId trong ± phút quanh một dòng (hoặc giờ HH:MM:SS). Ví dụ: {{"giai_thich": "...", "hanh_dong": "lay_log_quanh", "thoi_diem": "L5", "phut": 2}}
+3. lay_log_quanh - provide exactly ONE reference: L5, L16, or HH:MM:SS. Never pass a range such as L16-L20. Example: {{"giai_thich": "...", "hanh_dong": "lay_log_quanh", "thoi_diem": "L16", "phut": 2}}
 4. kiem_dau_vet - kiểm tra dấu vết bắt buộc của một kỹ thuật trên phiên bằng DuckDB, cho biết dấu vết ở dòng nào. Ví dụ: {{"giai_thich": "...", "hanh_dong": "kiem_dau_vet", "ma": "T1003.001"}}
 5. ket_luan - kết thúc điều tra. ma là một mã ứng viên hoặc BINH_THUONG. Ví dụ: {{"giai_thich": "...", "hanh_dong": "ket_luan", "ma": "T1003.001", "bang_chung": [3, 5]}}
 
 Quy tắc:
 - Chỉ kết luận một kỹ thuật khi: mã nằm trong danh sách ứng viên, kiem_dau_vet báo ĐỦ, và bang_chung là 1-3 số dòng thể hiện trực tiếp hành vi (dòng dấu vết).
+- Never conclude a technique if kiem_dau_vet reports missing mandatory evidence. Unrelated log lines cannot replace mandatory evidence.
+- For lay_log_quanh, provide exactly one valid reference. If the tool rejects the format, correct it; never repeat an invalid range or send multiple references.
+- If mandatory evidence is missing, inspect another candidate or gather more information. Never infer an attack without evidence. If no candidate has sufficient evidence, BINH_THUONG may be used only as an unresolved outcome; Agent records CHUA XAC NHAN.
 - ket_luan một mã kỹ thuật BẮT BUỘC có bang_chung là danh sách số nguyên, ví dụ [15, 16] cho dòng L15, L16. Thiếu bang_chung thì bị từ chối.
-- Kết luận BINH_THUONG (bang_chung là []) khi log cho thấy hoạt động có lý do hợp lệ: cài đặt, cập nhật, quản trị, phần mềm hệ thống. Nếu kiem_dau_vet báo ĐỦ thì giai_thich phải nêu rõ hoạt động hợp lệ nào tạo ra các dòng dấu vết đó.
+- BINH_THUONG requires bang_chung=[]. Never choose BINH_THUONG if DuckDB confirms all mandatory evidence for any candidate technique. SLM explanations cannot override independent evidence.
 - Không đoán. Chưa chắc thì gọi công cụ lấy thêm thông tin. Không lặp lại hành động đã gọi.
 - Tối đa {so_luot} lượt; 2 lượt cuối chỉ được gọi ket_luan. Gọi lặp một hành động thì hành động đó bị khóa. Hết lượt mà chưa kết luận thì phiên bị ghi CHƯA XÁC NHẬN.
 - Nếu kết luận bị hệ thống từ chối, đọc lý do và điều tra tiếp.
@@ -542,11 +613,32 @@ def dieu_tra(con, may, logon, ds, ds_loc, ung_vien, diem, dv, ham_dong,
     lich_su = []
     tong_giay = 0.0
     for luot in range(1, so_luot + 1):
-        if luot >= so_luot - 1:                      # 2 lượt cuối: chỉ được ket_luan (lượt kia để sửa nếu bị từ chối)
+        if luot >= so_luot - 1:
             cho_phep = ["ket_luan"]
         else:
             cho_phep = [h for h in HANH_DONG if h not in bi_khoa]
-        khuon = khuon_json(cho_phep, len(bang.dong), ung_vien)
+
+        if not cho_phep:
+            ghi("    -- DUNG DIEU TRA: khong con cong cu hop le va chua du dau vet de ket luan.")
+            return {
+                "ket_qua": "HET_LUOT",
+                "ma": None,
+                "bang_chung": [],
+                "giai_thich": "Khong du dau vet bat buoc; khong ep ket luan.",
+                "so_luot": luot - 1,
+                "giay": tong_giay,
+                "luot": lich_su
+            }
+
+        ma_cam_ket_luan = [
+            m for m in ung_vien
+            if not dv.get(m, {}).get("du")
+            or m in cong_cu.ma_thieu_dau_vet
+        ]
+        khuon = khuon_json(
+            cho_phep, len(bang.dong), ung_vien,
+            ma_cam_ket_luan=ma_cam_ket_luan
+        )
         try:
             noi_dung, so_token, ly_do_dung, giay = goi_ollama(messages, model, khuon)
         except LoiSLM as ex:
@@ -596,8 +688,16 @@ def dieu_tra(con, may, logon, ds, ds_loc, ung_vien, diem, dv, ham_dong,
                         "ket_qua": ket_qua, "giay": giay})
         if xong:
             kq = "SLM_BINH_THUONG" if xong["ma"] == "BINH_THUONG" else "KET_LUAN"
-            return {"ket_qua": kq, "ma": xong["ma"], "bang_chung": xong["bang_chung"], "giai_thich": giai_thich,
-                    "so_luot": luot, "giay": tong_giay, "luot": lich_su}
+            return {
+                "ket_qua": kq,
+                "ma": xong["ma"],
+                "bang_chung": xong["bang_chung"],
+                "dong_da_xac_minh": xong.get("dong_da_xac_minh", []),
+                "giai_thich": giai_thich,
+                "so_luot": luot,
+                "giay": tong_giay,
+                "luot": lich_su
+            }
         con_lai = so_luot - luot
         if con_lai == 0:
             break

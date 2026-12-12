@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import json
 import subprocess
@@ -36,7 +36,7 @@ def doc_json(path: Path) -> dict:
     return data
 
 
-def hien_bao_cao(data: dict):
+def hien_bao_cao(data: dict, khoa: str):
     tk = data.get("tong_ket", {})
     cau_hinh = data.get("cau_hinh", {})
 
@@ -62,7 +62,7 @@ def hien_bao_cao(data: dict):
     chi_hien_bat_thuong = st.checkbox(
         "Bao gồm cả phiên bình thường",
         value=False,
-        key="bao_gom_binh_thuong",
+        key=f"{khoa}_bao_gom_binh_thuong",
     )
 
     hien_thi = phien if chi_hien_bat_thuong else [
@@ -100,7 +100,7 @@ def hien_bao_cao(data: dict):
             f"{TEN_KET_QUA.get(p.get('ket_qua'), p.get('ket_qua'))} | "
             f"{p.get('ma') or 'Không có mã kỹ thuật'}"
         ),
-        key="chon_phien",
+        key=f"{khoa}_chon_phien",
     )
 
     hien_chi_tiet(lua_chon)
@@ -217,7 +217,18 @@ def trang_quan_ly_bao_cao():
             "Tải lên một hoặc nhiều file .evtx",
             type=["evtx"],
             accept_multiple_files=True,
+            key="quet_file_evtx",
         )
+
+        if files:
+            st.markdown("**Danh sách file sẽ được phân tích:**")
+            for uploaded in files:
+                st.write(
+                    f"- {Path(uploaded.name).name} "
+                    f"({uploaded.size / 1024 / 1024:.2f} MB)"
+                )
+        else:
+            st.info("Vui lòng tải lên file EVTX trước khi bắt đầu quét.")
 
         che_do = st.radio(
             "Chế độ phân tích",
@@ -241,7 +252,14 @@ def trang_quan_ly_bao_cao():
 
         if st.button("▶ Bắt đầu quét", type="primary", disabled=not files):
             try:
-                with tempfile.TemporaryDirectory(prefix="agent_windows_log_") as tmp:
+                from datetime import datetime
+                from contextlib import nullcontext
+
+                thoi_diem = datetime.now().strftime("%Y%m%d_%H%M%S")
+                tmp_path = ROOT / "output" / "tuan9" / f"lan_quet_{thoi_diem}"
+                tmp_path.mkdir(parents=True, exist_ok=False)
+
+                with nullcontext(tmp_path) as tmp:
                     tmp_path = Path(tmp)
                     log_paths = []
 
@@ -256,6 +274,7 @@ def trang_quan_ly_bao_cao():
 
                     thu_muc_bao_cao = tmp_path / "bao_cao"
                     db_path = tmp_path / "agent.duckdb"
+                    file_dieu_tra = tmp_path / "chi_tiet.txt"
 
                     lenh = [
                         sys.executable,
@@ -268,7 +287,11 @@ def trang_quan_ly_bao_cao():
                     if che_do == "Không SLM":
                         lenh.append("--khong-slm")
                     else:
-                        lenh.extend(["--dieu-tra", "--so-luot", str(int(so_luot))])
+                        lenh.extend([
+                            "--dieu-tra",
+                            "--so-luot", str(int(so_luot)),
+                            "--file-dieu-tra", str(file_dieu_tra),
+                        ])
                         if bat_canh_bao:
                             lenh.append("--canh-bao")
 
@@ -302,17 +325,14 @@ def trang_quan_ly_bao_cao():
                             data = doc_json(json_path)
                             st.session_state["bao_cao_hien_tai"] = data
                             st.success("Đã quét xong và đọc được báo cáo.")
-
-                # Dữ liệu đã được đọc vào session_state trước khi thư mục tạm bị xóa.
-                if "bao_cao_hien_tai" in st.session_state:
-                    hien_bao_cao(st.session_state["bao_cao_hien_tai"])
+                            hien_bao_cao(data, "quet")
 
             except Exception as exc:
                 st.error(f"Không thể chạy quét: {exc}")
 
         elif "bao_cao_hien_tai" in st.session_state:
             st.info("Đang giữ báo cáo của lần quét gần nhất.")
-            hien_bao_cao(st.session_state["bao_cao_hien_tai"])
+            hien_bao_cao(st.session_state["bao_cao_hien_tai"], "quet")
 
     with tab_mau:
         st.subheader("Mở báo cáo mẫu có sẵn")
@@ -333,7 +353,7 @@ def trang_quan_ly_bao_cao():
                     st.error(f"Không đọc được báo cáo: {exc}")
 
             if "bao_cao_mau" in st.session_state:
-                hien_bao_cao(st.session_state["bao_cao_mau"])
+                hien_bao_cao(st.session_state["bao_cao_mau"], "mau")
 
     with tab_bang:
         st.subheader("Bảng kết quả đồ án")
@@ -346,9 +366,15 @@ def trang_quan_ly_bao_cao():
             if not tai_lieu:
                 st.info("Chưa có file Markdown hoặc CSV trong docs/ket-qua.")
             else:
+                mac_dinh = next(
+                    (i for i, p in enumerate(tai_lieu) if p.name == "tuan8-do-cuoi.md"),
+                    0,
+                )
+
                 chon_file = st.selectbox(
                     "Chọn tài liệu kết quả",
                     tai_lieu,
+                    index=mac_dinh,
                     format_func=lambda p: str(p.relative_to(ROOT)),
                 )
                 if chon_file.suffix.lower() == ".md":
