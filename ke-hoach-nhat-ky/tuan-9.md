@@ -115,7 +115,7 @@ thích hình theo ảnh mới) và ghép mục 3.3 vào file chương 3 (`dcafff
 | T4 `ai-logs/`, 2FA | Xong | `7af9570` (gộp `cf17344`); 2FA đã bật |
 | D1 giao diện Streamlit | Xong, gộp một phần | `cd53986`, `2dfa142`, `de6d0bf`; gộp `d04f12f` lấy `src/giao_dien.py`, `requirements.txt`, mục 3.3, ảnh h3, h5, dòng `ai-logs/` |
 | D2 mục Giao diện của chương 3 | Xong, đã ghép vào chương 3 mục 3.3 | nhánh `tuan9-dung-chu-thich` (`0867642`, gộp `cdf9b91`); ghép `dcafffd` |
-| D3 `ai-logs/`, 2FA | 2FA đã bật (Dũng báo 13/12); `ai-logs/` có dòng 8–9/12, chưa có dòng 10–13/12 | `71d361c` |
+| D3 `ai-logs/`, 2FA | Xong; 2FA đã bật (Dũng báo 13/12) | `71d361c`, `ae2fb6b` (gộp `02217c8`) |
 
 ### Báo cáo tự động và giao diện (K1, D1, D2)
 
@@ -156,7 +156,6 @@ thích hình theo ảnh mới) và ghép mục 3.3 vào file chương 3 (`dcafff
 
 ### Việc chuyển sang tuần 10
 
-- Dũng bổ sung dòng `ai-logs/` cho việc 10–13/12 (sửa nhánh giao diện, viết lại mục 3.3.4).
 - Yêu cầu thầy nhắn 12/12: clip, file báo cáo, slide pptx. Video demo tuần 8 (https://youtu.be/6STfGPau76Q) chưa có
   giao diện; hỏi thầy hạn nộp, nơi nộp và có cần quay clip mới với giao diện không.
 - Chuyển báo cáo sang Word theo mẫu khoa, kiểm tra số trang, kiểm tra tỉ lệ trùng lặp trước khi nộp.
