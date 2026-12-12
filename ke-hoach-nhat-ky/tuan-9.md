@@ -98,8 +98,8 @@ thêm dữ liệu trong `bao_cao.json` thì nhắn Khôi.
 
 ## Kết quả
 
-Cập nhật rạng sáng CN 13/12 (hạn bù). Còn hai việc làm trong ngày 13/12: gộp nhánh `tuan9-dung-chu-thich` (Dũng sửa
-mục 3.3.4 và chú thích hình theo ảnh mới, đã xem, đạt) và ghép mục 3.3 của Dũng vào file chương 3.
+Cập nhật rạng sáng CN 13/12 (hạn bù). Đã gộp nhánh `tuan9-dung-chu-thich` (`cdf9b91`, Dũng sửa mục 3.3.4 và chú
+thích hình theo ảnh mới) và ghép mục 3.3 vào file chương 3 (`dcafffd`); bản nháp riêng của Dũng chuyển vào `docs/luu-tru/`.
 
 | Việc | Trạng thái | Commit / file |
 |---|---|---|
@@ -114,7 +114,7 @@ mục 3.3.4 và chú thích hình theo ảnh mới, đã xem, đạt) và ghép 
 | T3 chương 4, tài liệu tham khảo | Xong bản nháp | `df05a4f`, `1f0a723`, `eb03005` (gộp `a0fb9ac`, `8a5578a`) |
 | T4 `ai-logs/`, 2FA | Xong | `7af9570` (gộp `cf17344`); 2FA đã bật |
 | D1 giao diện Streamlit | Xong, gộp một phần | `cd53986`, `2dfa142`, `de6d0bf`; gộp `d04f12f` lấy `src/giao_dien.py`, `requirements.txt`, mục 3.3, ảnh h3, h5, dòng `ai-logs/` |
-| D2 mục Giao diện của chương 3 | Xong bản nháp, chờ gộp bản sửa | `docs/bao-cao/chuong-3-giao-dien-dung.md`; nhánh `tuan9-dung-chu-thich` (`0867642`) |
+| D2 mục Giao diện của chương 3 | Xong, đã ghép vào chương 3 mục 3.3 | nhánh `tuan9-dung-chu-thich` (`0867642`, gộp `cdf9b91`); ghép `dcafffd` |
 | D3 `ai-logs/`, 2FA | Có dòng 8–9/12 (`71d361c`); chưa có dòng 10–13/12, chưa báo 2FA | |
 
 ### Báo cáo tự động và giao diện (K1, D1, D2)
@@ -156,8 +156,6 @@ mục 3.3.4 và chú thích hình theo ảnh mới, đã xem, đạt) và ghép 
 
 ### Việc chuyển sang tuần 10
 
-- Gộp `tuan9-dung-chu-thich`, ghép mục 3.3 vào chương 3, đánh lại số hình (UML là Hình 3.1–3.4, hai hình đang ghi
-  "Hình 3.x").
 - Dũng bổ sung dòng `ai-logs/` cho việc 10–13/12 và báo đã bật 2FA chưa.
 - Yêu cầu thầy nhắn 12/12: clip, file báo cáo, slide pptx. Video demo tuần 8 (https://youtu.be/6STfGPau76Q) chưa có
   giao diện; hỏi thầy hạn nộp, nơi nộp và có cần quay clip mới với giao diện không.
