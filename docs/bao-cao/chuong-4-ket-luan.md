@@ -134,6 +134,13 @@ chuỗi trước, dấu vết sau", không phải do thiếu dấu vết.
   lại mẫu chuỗi.
 - Thu thêm dữ liệu huấn luyện cho hai kỹ thuật T1070.001 và T1136.001.
 - Bổ sung mẫu BÌNH_THƯỜNG vào dữ liệu fine-tune.
+- Đưa điều kiện dấu vết vào ngay khuôn JSON của vòng lặp điều tra: trường
+  mã kỹ thuật của hành động `ket_luan` chỉ cho chọn các ứng viên đã đủ dấu
+  vết bắt buộc, thay vì để SLM chọn rồi mới bị bước 5 từ chối. Cách này nhắm
+  vào lỗi chính của SLM nêu ở mục 4.2 (chọn ứng viên thiếu dấu vết, như
+  phiên `babyshark_mimikatz_powershell` bị mất khi fine-tune) và giảm số
+  lượt bị phí. Vì thay đổi hành vi của bước 4 nên cần đo lại trên bộ phát
+  triển trước khi dùng, chưa đưa vào cấu hình đã khóa của đồ án.
 - Giảm phí lượt của vòng lặp điều tra và cho phép một phiên kết luận nhiều
   kỹ thuật nối tiếp thay vì chỉ một.
 - Fine-tune thêm các mô hình còn lại (qwen3, llama3.2, gemma3) để so sánh
