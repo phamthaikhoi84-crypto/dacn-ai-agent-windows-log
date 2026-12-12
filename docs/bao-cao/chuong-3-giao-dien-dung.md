@@ -18,7 +18,7 @@ Người dùng có thể tải lên tệp `.evtx` và lựa chọn chế độ x
 
 ![Chế độ quét có vòng lặp điều tra](hinh-anh/anh-moi/h1.jpg)
 
-*Hình 3.5. Thiết lập chế độ quét có vòng lặp điều tra.*
+*Hình 3.5. Giao diện lựa chọn tệp log T1, chế độ vòng lặp điều tra với số lượt tối đa là 6 và cảnh báo hiển thị trước khi thực hiện quét.*
 
 ### b. Hiển thị kết quả tổng quan và danh sách phiên
 
@@ -28,7 +28,7 @@ Ngoài báo cáo của lần quét hiện tại, người dùng có thể mở c
 
 ![Kết quả tổng quan](hinh-anh/anh-moi/h2.jpg)
 
-*Hình 3.6. Kết quả phân tích và danh sách phiên hoạt động.*
+*Hình 3.6. Kết quả phân tích log T1 gồm 62 sự kiện, 7 phiên hoạt động và một kết luận kỹ thuật T1136.001 với điểm số 0,989 sau 5 lượt điều tra, trong thời gian 86,8 giây.*
 
 ![Giao diện báo cáo mẫu](hinh-anh/anh-moi/h3.jpg)
 
@@ -41,7 +41,7 @@ Ngoài báo cáo của lần quét hiện tại, người dùng có thể mở c
 
 ![Chi tiết phiên 5](hinh-anh/anh-moi/h4.jpg)
 
-*Hình 3.8. Thông tin chi tiết phiên số 5 và quá trình điều tra của Agent.*
+*Hình 3.8. Quá trình điều tra log Dumpert: lượt 5 bị từ chối do dòng bằng chứng L11 không phải dòng dấu vết thực tế; ở lượt 6, Agent điều chỉnh lựa chọn thành L2, L4 và L6, được hệ thống xác minh và chấp nhận. Kết quả cuối cùng là T1003.001 với điểm số 0,978 sau 6 lượt, trong 85,0 giây.*
 
 ### d. Hiển thị bằng chứng và cảnh báo
 
@@ -55,13 +55,13 @@ Quy trình sử dụng gồm các bước: khởi chạy ứng dụng Streamlit,
 
 ## 3.3.4. Kết quả kiểm thử giao diện
 
-Giao diện được kiểm thử trên môi trường Windows với chức năng tải tệp EVTX, lựa chọn chế độ quét, hiển thị kết quả phân tích và theo dõi quá trình điều tra của Agent. Trong lần kiểm thử, hệ thống sử dụng tệp log Sysmon có 779 sự kiện, được phân nhóm thành 21 phiên hoạt động. Số lượt điều tra tối đa được cấu hình là 6 lượt.
+Giao diện được kiểm thử trên môi trường Windows với hai bộ dữ liệu log T1 và Dumpert nhằm đánh giá khả năng lựa chọn tệp log, thiết lập chế độ vòng lặp điều tra, hiển thị kết quả phân tích và theo dõi quá trình xác minh bằng chứng của Agent.
 
-Kết quả quét ghi nhận 1 phiên ở trạng thái `CHUA_XAC_NHAN`, không phát sinh lỗi SLM. Tại phiên được kiểm tra, Agent phát hiện dấu hiệu liên quan đến kỹ thuật `T1070.001` với điểm số 0,6825. Tuy nhiên, bằng chứng bắt buộc để xác nhận kỹ thuật này, gồm thao tác `wevtutil cl` hoặc `Clear-EventLog`, chưa được tìm thấy. Vì vậy, hệ thống chưa đưa ra kết luận xác nhận mà giữ trạng thái chờ bổ sung bằng chứng.
+Đối với log T1, hệ thống xử lý 62 sự kiện và phân nhóm thành 7 phiên hoạt động. Kết quả ghi nhận một phiên được kết luận liên quan đến kỹ thuật `T1136.001` với điểm số 0,989. Quá trình điều tra của phiên này sử dụng 5 lượt, thời gian xử lý 86,8 giây. Giao diện thể hiện được kết quả tổng quan và thông tin phiên để người dùng theo dõi, kiểm tra.
 
-Trong lần điều tra lại phiên này, Agent sử dụng đủ 6 lượt, thời gian xử lý khoảng 256,6 giây. Tuy nhiên, công cụ truy xuất log quanh mốc tham chiếu còn bị gọi sai cú pháp lặp lại, khiến quá trình điều tra chưa thu thập được bằng chứng cần thiết. Kết quả cho thấy giao diện đã thể hiện được trạng thái và tiến trình điều tra, nhưng khả năng điều tra của Agent vẫn cần được cải thiện.
+Đối với log Dumpert, hệ thống xử lý 15 sự kiện thuộc một phiên hoạt động. Trong quá trình điều tra, tại lượt thứ 5, Agent đưa ra dòng L11 làm bằng chứng nhưng dòng này không phải dòng dấu vết thực tế nên bị từ chối. Ở lượt thứ 6, Agent điều chỉnh lựa chọn thành các dòng L2, L4 và L6. Các dòng bằng chứng được xác minh và chấp nhận, cho phép hệ thống đưa ra kết luận kỹ thuật `T1003.001` với điểm số 0,978. Toàn bộ quá trình sử dụng 6 lượt điều tra, thời gian xử lý 85,0 giây.
 
-**Giới hạn kiểm thử:** Kết quả trên mới phản ánh lần kiểm thử với tệp log Sysmon nêu trên. Việc kiểm thử trực tiếp với log T1 và Dumpert trên máy của thành viên Khôi vẫn cần được thực hiện và bổ sung sau khi có kết quả xác nhận.
+Hai trường hợp kiểm thử cho thấy giao diện có thể hiển thị kết quả phân tích, trạng thái điều tra, số lượt thực hiện và thời gian xử lý. Đặc biệt, trường hợp Dumpert minh họa cơ chế kiểm chứng bằng chứng: hệ thống không chấp nhận dòng bằng chứng không hợp lệ và chỉ chấp nhận các dòng dấu vết được xác minh. Điều này giúp hạn chế việc đưa ra kết luận khi cơ sở bằng chứng chưa đáp ứng yêu cầu.
 
 Để đối chiếu kết quả của hệ thống với các phương pháp và cấu hình thực nghiệm khác trong đồ án, Hình 3.9 trình bày bảng tổng hợp kết quả thực nghiệm.
 
