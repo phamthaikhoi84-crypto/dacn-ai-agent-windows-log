@@ -30,3 +30,4 @@ Quy ước:
 - Không dán mật khẩu, token, thông tin cá nhân vào cuộc chat trước khi chia sẻ link.
 - Cột "Dùng kết quả vào đâu" ghi rõ file nào, và phần nào đã tự sửa lại.
 - Nếu cuộc chat có thông tin cá nhân thì không chia sẻ link, chỉ ghi tóm tắt nội dung đã hỏi.
+| 10–13/12/2026 | Dũng | ChatGPT | Hỗ trợ hoàn thiện nhánh giao diện Streamlit; cập nhật mục 3.3.4 và chú thích Hình 3.5, 3.6, 3.8 theo kết quả kiểm thử log T1 và Dumpert; hướng dẫn kiểm tra Git và tạo Pull Request | src/giao_dien.py: rà soát giao diện; docs/bao-cao/chuong-3-giao-dien-dung.md: cập nhật mục 3.3.4 và chú thích hình, commit 0867642 trên nhánh tuan9-dung-chu-thich | Không chia sẻ |
