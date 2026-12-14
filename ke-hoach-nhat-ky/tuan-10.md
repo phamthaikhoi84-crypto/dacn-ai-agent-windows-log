@@ -14,17 +14,19 @@ Chưa có (đến 14/12). Ngày 12/12 thầy nhắn chung trong nhóm lớp: cá
 3. **Clip demo mới có giao diện** (video tuần 8 https://youtu.be/6STfGPau76Q chưa có giao diện).
 4. Kiểm tra số trang, định dạng, tỉ lệ trùng lặp; nộp; gắn tag `nop-cuoi-ky` cho phiên bản nộp.
 
-### Cần hỏi thầy (Khôi hỏi trong T3 15/12)
+### Hạn và cách nộp
 
-| Câu hỏi | Ảnh hưởng đến |
+Nhóm không chờ thầy trả lời mà làm luôn theo giả định dưới đây (quyết 15/12); thầy góp ý hay đổi yêu cầu thì nhóm sửa theo.
+
+| Mục | Giả định |
 |---|---|
-| Hạn nộp clip, báo cáo, slide | Toàn bộ mốc bên dưới (đang giả định hạn là CN 20/12) |
-| Nộp ở đâu (LMS CMP436, Zalo, Drive) và định dạng (Word hay PDF) | K5 |
-| Có cần nộp bản in bìa cứng không (hướng dẫn của khoa ghi "bìa giấy màu cứng") | Thêm việc in ấn cuối tuần |
-| Có buổi trình bày hoặc bảo vệ không, bao nhiêu phút | Số slide (K3) |
-| Clip dài tối đa bao lâu, có cần quay lại với giao diện không | K4, D2 |
+| Hạn nộp clip, báo cáo, slide | **CN 20/12** (hết tuần 10) |
+| Nơi nộp, định dạng | LMS CMP436 như các tuần báo cáo online; báo cáo nộp cả Word và PDF, slide pptx, clip đăng YouTube (không công khai) kèm link |
+| Bản in | Chưa in; PDF để sẵn đúng khổ A4, in được ngay nếu thầy yêu cầu bìa cứng (theo hướng dẫn của khoa) |
+| Trình bày | Slide đủ cho khoảng 10–15 phút |
+| Clip | Quay mới có giao diện, 3–5 phút |
 
-Thầy trả lời khác giả định thì Khôi sửa mốc trong file này và báo nhóm.
+Thầy nhắn hạn hoặc yêu cầu khác thì Khôi sửa mốc trong file này và báo nhóm.
 
 **Quy tắc:**
 
@@ -77,7 +79,7 @@ Theo hướng dẫn của khoa:
 
 | Việc | Xong khi |
 |---|---|
-| K1. Hỏi thầy các câu ở trên. Dựng bản Word nháp tự động từ 4 chương Markdown (pandoc, file mẫu kiểu chữ theo quy định của khoa); đo số trang thật từng chương, ghi vào bảng "Độ dài báo cáo", gửi nhóm | **T3 15/12** |
+| K1. Dựng bản Word nháp tự động từ 4 chương Markdown (pandoc, file mẫu kiểu chữ theo quy định của khoa); đo số trang thật từng chương, ghi vào bảng "Độ dài báo cáo", gửi nhóm | **T3 15/12** |
 | K2. Rút gọn chương 3 (3.1, 3.2, 3.4, 3.5) về phần của mình; chỉnh 2.5–2.6; viết Phụ lục (hướng dẫn chạy, bảng chi tiết) | **T5 17/12** (hạn chốt nội dung) |
 | K3. Slide pptx khoảng 15 slide: đề tài, bài toán, dữ liệu, phương pháp 6 bước, vòng lặp điều tra, kết quả có/không SLM và trước/sau fine-tune, so sánh Sigma, báo nhầm máy lạ, demo, hạn chế, hướng phát triển | **T6 18/12** |
 | K4. Quay clip trên máy mình theo kịch bản của Dũng: giao diện quét log T1 và Dumpert (chế độ vòng lặp điều tra) | **Tối T4 16/12**, gửi file gốc cho Dũng |
@@ -109,14 +111,14 @@ video hay ảnh chưa che tên máy.
 | Ngày | Khôi | Thiên | Dũng |
 |---|---|---|---|
 | T2 14/12 | Kế hoạch tuần 10 | Đọc kế hoạch | Đọc kế hoạch |
-| T3 15/12 | **K1**: hỏi thầy, Word nháp, số trang thật | T1 chương 1 | **D2 kịch bản clip** |
+| T3 15/12 | **K1**: Word nháp, số trang thật | T1 chương 1 | **D2 kịch bản clip** |
 | T4 16/12 | K2 chương 3; **tối quay clip** | T1 chương 2, 4 | D1 mục 3.3 |
 | **T5 17/12 (chốt nội dung)** | Gộp nhánh, tạo lại Word giao Thiên | T1, T2 xong | D1 xong, biên tập clip |
 | T6 18/12 | K3 slide xong | T3 ghép Word | **mp4 xong** |
 | T7 19/12 | Đọc chéo bản Word, slide | **T3 gửi bản đọc chéo** | **D3 trùng lặp, chính tả** |
 | **CN 20/12** | Sửa cuối, nộp, tag, K5 | Sửa theo góp ý, xuất PDF | Đọc lại slide, clip |
 
-Nếu thầy cho hạn sớm hơn 20/12 thì dồn mốc lên; nếu muộn hơn thì giữ hạn chốt nội dung T5 17/12 và dùng thời gian dư để
+Nếu thầy nhắn hạn sớm hơn 20/12 thì dồn mốc lên; nếu muộn hơn thì giữ hạn chốt nội dung T5 17/12 và dùng thời gian dư để
 đọc chéo kỹ hơn.
 
 ## Lộ trình
