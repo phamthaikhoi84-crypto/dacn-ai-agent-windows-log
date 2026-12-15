@@ -1,216 +1,216 @@
-﻿# ChÆ°Æ¡ng 1. Tá»•ng quan
+﻿# Chương 1. Tổng quan
 
-## 1.1. Giá»›i thiá»‡u Ä‘á» tÃ i
+## 1.1. Giới thiệu đề tài
 
-### 1.1.1. Bá»‘i cáº£nh
+### 1.1.1. Bối cảnh
 
-Trong váº­n hÃ nh thá»±c táº¿, káº» táº¥n cÃ´ng ngÃ y cÃ ng Ã­t dÃ¹ng mÃ£ Ä‘á»™c tá»± viáº¿t mÃ  táº­n
-dá»¥ng chÃ­nh cÃ¡c cÃ´ng cá»¥ sáºµn cÃ³ cá»§a há»‡ Ä‘iá»u hÃ nh Windows â€” `schtasks`,
-PowerShell, hay Ä‘Æ¡n giáº£n lÃ  má»™t tÃ i khoáº£n há»£p lá»‡ Ä‘Ã£ bá»‹ lá»™ máº­t kháº©u â€” Ä‘á»ƒ
-thá»±c hiá»‡n hÃ nh vi xÃ¢m nháº­p, duy trÃ¬ quyá»n truy cáº­p vÃ  di chuyá»ƒn trong máº¡ng.
-CÃ¡ch lÃ m nÃ y Ä‘Æ°á»£c cá»™ng Ä‘á»“ng an ninh máº¡ng gá»i lÃ  "sá»‘ng nhá» vÃ o cÃ´ng cá»¥ sáºµn
-cÃ³" (living-off-the-land); dá»± Ã¡n LOLBAS tá»•ng há»£p má»™t danh sÃ¡ch cÃ´ng khai
-cÃ¡c tiáº¿n trÃ¬nh, script vÃ  thÆ° viá»‡n há»£p lá»‡ cá»§a Windows cÃ³ thá»ƒ bá»‹ lá»£i dá»¥ng
-theo cÃ¡ch nÃ y ([6]). Do thao tÃ¡c nhÃ¬n giá»‘ng hoáº¡t
-Ä‘á»™ng quáº£n trá»‹ bÃ¬nh thÆ°á»ng, cÃ¡c há»‡ thá»‘ng cáº£nh bÃ¡o dá»±a trÃªn luáº­t cá»‘ Ä‘á»‹nh â€”
-vá»‘n so khá»›p theo máº«u Ä‘Ã£ biáº¿t trÆ°á»›c â€” thÆ°á»ng bá» sÃ³t. Trong pháº¡m vi 8 ká»¹
-thuáº­t cá»§a Ä‘á» tÃ i (má»¥c 1.3.3), nhiá»u hÃ nh vi cÅ©ng dÃ¹ng tiáº¿n trÃ¬nh há»‡ thá»‘ng
-há»£p lá»‡ theo Ä‘Ãºng tinh tháº§n living-off-the-land â€” vÃ­ dá»¥ `certutil.exe` hay
-`bitsadmin.exe` Ä‘á»ƒ táº£i cÃ´ng cá»¥ (T1105), `schtasks.exe` Ä‘á»ƒ táº¡o tÃ¡c vá»¥ háº¹n
-giá» (T1053.005) â€” Ä‘á»u lÃ  cÃ¡c tiáº¿n trÃ¬nh cÃ³ tÃªn trong danh sÃ¡ch LOLBAS
+Trong vận hành thực tế, kẻ tấn công ngày càng ít dùng mã độc tự viết mà tận
+dụng chính các công cụ sẵn có của hệ điều hành Windows — `schtasks`,
+PowerShell, hay đơn giản là một tài khoản hợp lệ đã bị lộ mật khẩu — để
+thực hiện hành vi xâm nhập, duy trì quyền truy cập và di chuyển trong mạng.
+Cách làm này được cộng đồng an ninh mạng gọi là "sống nhờ vào công cụ sẵn
+có" (living-off-the-land); dự án LOLBAS tổng hợp một danh sách công khai
+các tiến trình, script và thư viện hợp lệ của Windows có thể bị lợi dụng
+theo cách này ([6]). Do thao tác nhìn giống hoạt
+động quản trị bình thường, các hệ thống cảnh báo dựa trên luật cố định —
+vốn so khớp theo mẫu đã biết trước — thường bỏ sót. Trong phạm vi 8 kỹ
+thuật của đề tài (mục 1.3.3), nhiều hành vi cũng dùng tiến trình hệ thống
+hợp lệ theo đúng tinh thần living-off-the-land — ví dụ `certutil.exe` hay
+`bitsadmin.exe` để tải công cụ (T1105), `schtasks.exe` để tạo tác vụ hẹn
+giờ (T1053.005) — đều là các tiến trình có tên trong danh sách LOLBAS
 ([6]).
 
-Äá»ƒ phÃ¡t hiá»‡n, chuyÃªn viÃªn cá»§a Trung tÃ¢m Ä‘iá»u hÃ nh an ninh (Security
-Operations Center â€” SOC) cáº§n má»™t khung tham chiáº¿u chung Ä‘á»ƒ Ä‘áº·t giáº£ thuyáº¿t
-vá» hÃ nh vi táº¥n cÃ´ng. MITRE ATT&CK lÃ  khung tri thá»©c cÃ´ng khai, mÃ´ táº£ cÃ¡c
-chiáº¿n thuáº­t (tactic, tá»©c giai Ä‘oáº¡n táº¥n cÃ´ng) vÃ  ká»¹ thuáº­t (technique, cÃ¡ch
-thá»±c hiá»‡n cá»¥ thá»ƒ) mÃ  káº» táº¥n cÃ´ng thÆ°á»ng dÃ¹ng, Ä‘Æ°á»£c xÃ¢y dá»±ng tá»« quan sÃ¡t cÃ¡c
-cuá»™c táº¥n cÃ´ng tháº­t ([8]). Theo nhÃ³m phÃ¡t triá»ƒn khung nÃ y,
-ATT&CK ra Ä‘á»i nháº±m táº¡o má»™t ngÃ´n ngá»¯ chung, cá»¥ thá»ƒ á»Ÿ má»©c hÃ nh vi quan sÃ¡t
-Ä‘Æ°á»£c, Ä‘á»ƒ cÃ¡c Ä‘á»™i phÃ²ng thá»§ cÃ³ thá»ƒ trao Ä‘á»•i vÃ  so sÃ¡nh kháº£ nÄƒng phÃ¡t hiá»‡n
-vá»›i nhau ([14]). Vá»›i má»™t há»‡ thá»‘ng cáº£nh bÃ¡o thÃ´ng thÆ°á»ng,
-chuyÃªn viÃªn SOC pháº£i tá»± chá»n ká»¹ thuáº­t trong ATT&CK phÃ¹ há»£p vá»›i dáº¥u hiá»‡u
-Ä‘ang tháº¥y, rá»“i thá»§ cÃ´ng lá»c log Ä‘á»ƒ kiá»ƒm tra giáº£ thuyáº¿t Ä‘Ã³ cÃ³ Ä‘Ãºng khÃ´ng.
-Quy trÃ¬nh nÃ y tá»‘n nhiá»u thá»i gian vÃ  Ä‘Ã²i há»i ngÆ°á»i thá»±c hiá»‡n cÃ³ kinh nghiá»‡m
-phÃ¢n tÃ­ch log.
+Để phát hiện, chuyên viên của Trung tâm điều hành an ninh (Security
+Operations Center — SOC) cần một khung tham chiếu chung để đặt giả thuyết
+về hành vi tấn công. MITRE ATT&CK là khung tri thức công khai, mô tả các
+chiến thuật (tactic, tức giai đoạn tấn công) và kỹ thuật (technique, cách
+thực hiện cụ thể) mà kẻ tấn công thường dùng, được xây dựng từ quan sát các
+cuộc tấn công thật ([8]). Theo nhóm phát triển khung này,
+ATT&CK ra đời nhằm tạo một ngôn ngữ chung, cụ thể ở mức hành vi quan sát
+được, để các đội phòng thủ có thể trao đổi và so sánh khả năng phát hiện
+với nhau ([14]). Với một hệ thống cảnh báo thông thường,
+chuyên viên SOC phải tự chọn kỹ thuật trong ATT&CK phù hợp với dấu hiệu
+đang thấy, rồi thủ công lọc log để kiểm tra giả thuyết đó có đúng không.
+Quy trình này tốn nhiều thời gian và đòi hỏi người thực hiện có kinh nghiệm
+phân tích log.
 
-### 1.1.2. Ã tÆ°á»Ÿng cá»§a Ä‘á» tÃ i
+### 1.1.2. Ý tưởng của đề tài
 
-NhÃ³m Ä‘áº·t váº¥n Ä‘á» xÃ¢y dá»±ng má»™t AI Agent há»— trá»£ con ngÆ°á»i thá»±c hiá»‡n cÃ¡c bÆ°á»›c
-trÃªn. Trong thiáº¿t káº¿ cá»§a nhÃ³m, cÃ¡c ká»¹ thuáº­t ATT&CK nghi ngá» (á»©ng viÃªn) khÃ´ng
-do mÃ´ hÃ¬nh ngÃ´n ngá»¯ tá»± nghÄ© ra, mÃ  do chÆ°Æ¡ng trÃ¬nh Python tÃ­nh toÃ¡n trá»±c
-tiáº¿p: so khá»›p chuá»—i hÃ nh vi cá»§a má»™t phiÃªn lÃ m viá»‡c vá»›i cÃ¡c máº«u Ä‘Ã£ há»c tá»« log
-táº¥n cÃ´ng, rá»“i tra cá»©u dáº¥u váº¿t báº¯t buá»™c trong log báº±ng DuckDB. MÃ´ hÃ¬nh ngÃ´n
-ngá»¯ nhá» (Small Language Model â€” SLM, khoáº£ng 3â€“4 tá»· tham sá»‘) chá»‰ tham gia á»Ÿ
-bÆ°á»›c Ä‘iá»u tra sÃ¢u hÆ¡n: chá»n cÃ´ng cá»¥ tra cá»©u thÃªm thÃ´ng tin xung quanh á»©ng
-viÃªn mÃ  chÆ°Æ¡ng trÃ¬nh Ä‘Ã£ xÃ¡c Ä‘á»‹nh, Ä‘á»ƒ tÄƒng hoáº·c giáº£m Ä‘á»™ tin cáº­y trÆ°á»›c khi Ä‘i
-Ä‘áº¿n káº¿t luáº­n. VÃ¬ SLM cÃ³ thá»ƒ cháº¡y trá»±c tiáº¿p trÃªn mÃ¡y thÃ´ng qua Ollama ([9]) mÃ  khÃ´ng cáº§n GPU rá»i, agent cÃ³ thá»ƒ hoáº¡t Ä‘á»™ng cá»¥c bá»™, log
-khÃ´ng pháº£i gá»­i ra dá»‹ch vá»¥ bÃªn ngoÃ i â€” má»™t yÃªu cáº§u quan trá»ng khi lÃ m viá»‡c
-vá»›i dá»¯ liá»‡u nháº¡y cáº£m nhÆ° log há»‡ thá»‘ng. Tuy nhiÃªn mÃ´ hÃ¬nh ngÃ´n ngá»¯ nhá» dá»… suy
-luáº­n sai hoáº·c "áº£o giÃ¡c" (hallucination) hÆ¡n mÃ´ hÃ¬nh lá»›n, nÃªn nhÃ³m khÃ´ng láº¥y
-tháº³ng káº¿t luáº­n cá»§a mÃ´ hÃ¬nh mÃ  báº¯t buá»™c chÆ°Æ¡ng trÃ¬nh (khÃ´ng pháº£i mÃ´ hÃ¬nh)
-pháº£i kiá»ƒm tra láº¡i báº±ng chá»©ng trong log trÆ°á»›c khi cháº¥p nháº­n báº¥t ká»³ káº¿t luáº­n
-nÃ o.
+Nhóm đặt vấn đề xây dựng một AI Agent hỗ trợ con người thực hiện các bước
+trên. Trong thiết kế của nhóm, các kỹ thuật ATT&CK nghi ngờ (ứng viên) không
+do mô hình ngôn ngữ tự nghĩ ra, mà do chương trình Python tính toán trực
+tiếp: so khớp chuỗi hành vi của một phiên làm việc với các mẫu đã học từ log
+tấn công, rồi tra cứu dấu vết bắt buộc trong log bằng DuckDB. Mô hình ngôn
+ngữ nhỏ (Small Language Model — SLM, khoảng 3–4 tỷ tham số) chỉ tham gia ở
+bước điều tra sâu hơn: chọn công cụ tra cứu thêm thông tin xung quanh ứng
+viên mà chương trình đã xác định, để tăng hoặc giảm độ tin cậy trước khi đi
+đến kết luận. Vì SLM có thể chạy trực tiếp trên máy thông qua Ollama ([9]) mà không cần GPU rời, agent có thể hoạt động cục bộ, log
+không phải gửi ra dịch vụ bên ngoài — một yêu cầu quan trọng khi làm việc
+với dữ liệu nhạy cảm như log hệ thống. Tuy nhiên mô hình ngôn ngữ nhỏ dễ suy
+luận sai hoặc "ảo giác" (hallucination) hơn mô hình lớn, nên nhóm không lấy
+thẳng kết luận của mô hình mà bắt buộc chương trình (không phải mô hình)
+phải kiểm tra lại bằng chứng trong log trước khi chấp nhận bất kỳ kết luận
+nào.
 
-## 1.2. TÃ¬nh hÃ¬nh nghiÃªn cá»©u vÃ  cÃ´ng cá»¥ liÃªn quan
+## 1.2. Tình hình nghiên cứu và công cụ liên quan
 
-### 1.2.1. PhÃ¡t hiá»‡n dá»±a trÃªn luáº­t vÃ  SIEM
+### 1.2.1. Phát hiện dựa trên luật và SIEM
 
-Há»‡ thá»‘ng quáº£n lÃ½ thÃ´ng tin vÃ  sá»± kiá»‡n an ninh (Security Information and
-Event Management â€” SIEM) lÃ  cÃ´ng cá»¥ phá»• biáº¿n nháº¥t hiá»‡n nay Ä‘á»ƒ gom log tá»«
-nhiá»u nguá»“n vÃ  cáº£nh bÃ¡o theo luáº­t. Háº¡n cháº¿ chung cá»§a cÃ¡ch tiáº¿p cáº­n nÃ y lÃ 
-luáº­t tÄ©nh: má»™t luáº­t chá»‰ báº¯t Ä‘Æ°á»£c hÃ nh vi Ä‘Ãºng nhÆ° nÃ³ Ä‘Æ°á»£c viáº¿t ra, nÃªn vá»«a
-dá»… bá» sÃ³t biáº¿n thá»ƒ má»›i, vá»«a dá»… bÃ¡o nháº§m khi hÃ nh vi há»£p lá»‡ trÃ¹ng máº«u. Viá»‡c
-viáº¿t vÃ  báº£o trÃ¬ luáº­t cÅ©ng cáº§n chuyÃªn gia cÃ³ kinh nghiá»‡m, vÃ  má»—i SIEM thÆ°á»ng
-cÃ³ cÃº phÃ¡p truy váº¥n riÃªng, khiáº¿n luáº­t viáº¿t cho há»‡ thá»‘ng nÃ y khÃ³ mang sang
-há»‡ thá»‘ng khÃ¡c.
+Hệ thống quản lý thông tin và sự kiện an ninh (Security Information and
+Event Management — SIEM) là công cụ phổ biến nhất hiện nay để gom log từ
+nhiều nguồn và cảnh báo theo luật. Hạn chế chung của cách tiếp cận này là
+luật tĩnh: một luật chỉ bắt được hành vi đúng như nó được viết ra, nên vừa
+dễ bỏ sót biến thể mới, vừa dễ báo nhầm khi hành vi hợp lệ trùng mẫu. Việc
+viết và bảo trì luật cũng cần chuyên gia có kinh nghiệm, và mỗi SIEM thường
+có cú pháp truy vấn riêng, khiến luật viết cho hệ thống này khó mang sang
+hệ thống khác.
 
-Má»™t hÆ°á»›ng chuáº©n hÃ³a luáº­t Ä‘Æ°á»£c cá»™ng Ä‘á»“ng an ninh máº¡ng dÃ¹ng rá»™ng rÃ£i lÃ  Sigma
-â€” má»™t Ä‘á»‹nh dáº¡ng luáº­t phÃ¡t hiá»‡n tá»•ng quÃ¡t, viáº¿t dÆ°á»›i dáº¡ng YAML, khÃ´ng gáº¯n
-vá»›i riÃªng má»™t SIEM nÃ o mÃ  cÃ³ thá»ƒ chuyá»ƒn Ä‘á»•i sang cÃº phÃ¡p truy váº¥n cá»§a nhiá»u
-há»‡ thá»‘ng khÃ¡c nhau ([11]). Hayabusa lÃ  cÃ´ng cá»¥ mÃ£ nguá»“n má»Ÿ
-cá»§a Yamato Security, cháº¡y cÃ¡c luáº­t Sigma trá»±c tiáº¿p trÃªn file log Windows
-(.evtx) Ä‘á»ƒ dá»±ng dÃ²ng thá»i gian sá»± kiá»‡n vÃ  cáº£nh bÃ¡o, khÃ´ng cáº§n triá»ƒn khai
-SIEM Ä‘áº§y Ä‘á»§ ([15]). NhÃ³m dÃ¹ng Hayabusa cháº¡y bá»™
-luáº­t Sigma lÃ m Ä‘Æ°á»ng ná»n (baseline) Ä‘á»ƒ so sÃ¡nh vá»›i agent cá»§a mÃ¬nh á»Ÿ ChÆ°Æ¡ng
-3, vÃ¬ Ä‘Ã¢y lÃ  cÃ¡ch phÃ¡t hiá»‡n dá»±a trÃªn luáº­t tiÃªu biá»ƒu vÃ  sáºµn cÃ³ nháº¥t cho log
+Một hướng chuẩn hóa luật được cộng đồng an ninh mạng dùng rộng rãi là Sigma
+— một định dạng luật phát hiện tổng quát, viết dưới dạng YAML, không gắn
+với riêng một SIEM nào mà có thể chuyển đổi sang cú pháp truy vấn của nhiều
+hệ thống khác nhau ([11]). Hayabusa là công cụ mã nguồn mở
+của Yamato Security, chạy các luật Sigma trực tiếp trên file log Windows
+(.evtx) để dựng dòng thời gian sự kiện và cảnh báo, không cần triển khai
+SIEM đầy đủ ([15]). Nhóm dùng Hayabusa chạy bộ
+luật Sigma làm đường nền (baseline) để so sánh với agent của mình ở Chương
+3, vì đây là cách phát hiện dựa trên luật tiêu biểu và sẵn có nhất cho log
 Windows.
 
-### 1.2.2. MÃ´ hÃ¬nh ngÃ´n ngá»¯ trong váº­n hÃ nh an ninh
+### 1.2.2. Mô hình ngôn ngữ trong vận hành an ninh
 
-Má»™t kháº£o sÃ¡t gáº§n Ä‘Ã¢y vá» á»©ng dá»¥ng mÃ´ hÃ¬nh ngÃ´n ngá»¯ lá»›n trong SOC ghi nháº­n
-cÃ¡c mÃ´ hÃ¬nh nÃ y Ä‘ang Ä‘Æ°á»£c dÃ¹ng há»— trá»£ phÃ¢n tÃ­ch log, phÃ¡t hiá»‡n báº¥t thÆ°á»ng
-vÃ  phÃ¢n loáº¡i cáº£nh bÃ¡o; trong Ä‘Ã³ hai há» mÃ´ hÃ¬nh Ä‘Æ°á»£c dÃ¹ng nhiá»u nháº¥t lÃ  BERT
-vÃ  GPT â€” BERT nhá» kháº£ nÄƒng phÃ¢n loáº¡i dá»±a trÃªn hiá»ƒu ngá»¯ cáº£nh hai chiá»u, cÃ²n
-GPT (pháº§n lá»›n chá»‰ truy cáº­p Ä‘Æ°á»£c qua API tráº£ phÃ­ cá»§a nhÃ  cung cáº¥p Ä‘Ã¡m mÃ¢y)
-nhá» kháº£ nÄƒng há»c trong ngá»¯ cáº£nh (in-context learning) vÃ  dá»… káº¿t há»£p vá»›i ká»¹
-thuáº­t truy xuáº¥t tÄƒng cÆ°á»ng (RAG) hay agent. Kháº£o sÃ¡t nÃ y cÅ©ng xem hiá»‡n
-tÆ°á»£ng mÃ´ hÃ¬nh tráº£ lá»i sai nhÆ°ng nghe há»£p lÃ½ (hallucination) lÃ  má»™t háº¡n cháº¿
-Ä‘Ã£ biáº¿t, vÃ  RAG lÃ  má»™t hÆ°á»›ng giáº£m thiá»ƒu Ä‘ang Ä‘Æ°á»£c nghiÃªn cá»©u ([4]). Má»™t nghiÃªn cá»©u thá»±c nghiá»‡m khÃ¡c, theo dÃµi 3.090 cÃ¢u há»i cá»§a
-45 chuyÃªn viÃªn táº¡i má»™t cÃ´ng ty giÃ¡m sÃ¡t an ninh thuÃª ngoÃ i gá»­i cho má»™t mÃ´
-hÃ¬nh GPT-4 ná»™i bá»™ trong 10 thÃ¡ng, ghi nháº­n mÃ´ hÃ¬nh Ä‘Æ°á»£c dÃ¹ng nhÆ° cÃ´ng cá»¥ há»—
-trá»£ suy nghÄ© cho cÃ¡c viá»‡c á»Ÿ má»©c tháº¥p (tra cá»©u lá»‡nh, viáº¿t láº¡i vÄƒn báº£n),
-chuyÃªn viÃªn luÃ´n tá»± giá»¯ quyáº¿t Ä‘á»‹nh cuá»‘i cÃ¹ng; nhÃ³m nghiÃªn cá»©u tá»± nháº­n á»Ÿ
-pháº§n háº¡n cháº¿ lÃ  khÃ´ng cÃ³ sá»‘ Ä‘o khÃ¡ch quan vá» hiá»‡u nÄƒng, trong Ä‘Ã³ cÃ³ Ä‘á»™
-chÃ­nh xÃ¡c cÃ¢u tráº£ lá»i cá»§a mÃ´ hÃ¬nh ([12]).
+Một khảo sát gần đây về ứng dụng mô hình ngôn ngữ lớn trong SOC ghi nhận
+các mô hình này đang được dùng hỗ trợ phân tích log, phát hiện bất thường
+và phân loại cảnh báo; trong đó hai họ mô hình được dùng nhiều nhất là BERT
+và GPT — BERT nhờ khả năng phân loại dựa trên hiểu ngữ cảnh hai chiều, còn
+GPT (phần lớn chỉ truy cập được qua API trả phí của nhà cung cấp đám mây)
+nhờ khả năng học trong ngữ cảnh (in-context learning) và dễ kết hợp với kỹ
+thuật truy xuất tăng cường (RAG) hay agent. Khảo sát này cũng xem hiện
+tượng mô hình trả lời sai nhưng nghe hợp lý (hallucination) là một hạn chế
+đã biết, và RAG là một hướng giảm thiểu đang được nghiên cứu ([4]). Một nghiên cứu thực nghiệm khác, theo dõi 3.090 câu hỏi của
+45 chuyên viên tại một công ty giám sát an ninh thuê ngoài gửi cho một mô
+hình GPT-4 nội bộ trong 10 tháng, ghi nhận mô hình được dùng như công cụ hỗ
+trợ suy nghĩ cho các việc ở mức thấp (tra cứu lệnh, viết lại văn bản),
+chuyên viên luôn tự giữ quyết định cuối cùng; nhóm nghiên cứu tự nhận ở
+phần hạn chế là không có số đo khách quan về hiệu năng, trong đó có độ
+chính xác câu trả lời của mô hình ([12]).
 
-Hai nghiÃªn cá»©u trÃªn cho tháº¥y má»™t khoáº£ng trá»‘ng: pháº§n lá»›n cÃ¡ch dÃ¹ng mÃ´ hÃ¬nh
-ngÃ´n ngá»¯ trong SOC hiá»‡n nay lÃ  há»— trá»£ con ngÆ°á»i qua mÃ´ hÃ¬nh lá»›n cháº¡y trÃªn
-Ä‘Ã¡m mÃ¢y, vÃ  viá»‡c kiá»ƒm tra láº¡i cÃ¢u tráº£ lá»i cá»§a mÃ´ hÃ¬nh (náº¿u cÃ³) váº«n do con
-ngÆ°á»i thá»±c hiá»‡n thá»§ cÃ´ng, chÆ°a cÃ³ cÆ¡ cháº¿ báº¯t buá»™c, tá»± Ä‘á»™ng. Äá» tÃ i cá»§a nhÃ³m
-thá»­ má»™t hÆ°á»›ng khÃ¡c: dÃ¹ng mÃ´ hÃ¬nh **nhá»**, cháº¡y cá»¥c bá»™, vÃ  báº¯t buá»™c má»i káº¿t
-luáº­n cá»§a mÃ´ hÃ¬nh pháº£i qua bÆ°á»›c kiá»ƒm chá»©ng tá»± Ä‘á»™ng báº±ng dáº¥u váº¿t log, do code
-thá»±c hiá»‡n Ä‘á»™c láº­p vá»›i mÃ´ hÃ¬nh chá»© khÃ´ng pháº£i con ngÆ°á»i tá»± xem láº¡i.
+Hai nghiên cứu trên cho thấy một khoảng trống: phần lớn cách dùng mô hình
+ngôn ngữ trong SOC hiện nay là hỗ trợ con người qua mô hình lớn chạy trên
+đám mây, và việc kiểm tra lại câu trả lời của mô hình (nếu có) vẫn do con
+người thực hiện thủ công, chưa có cơ chế bắt buộc, tự động. Đề tài của nhóm
+thử một hướng khác: dùng mô hình **nhỏ**, chạy cục bộ, và bắt buộc mọi kết
+luận của mô hình phải qua bước kiểm chứng tự động bằng dấu vết log, do code
+thực hiện độc lập với mô hình chứ không phải con người tự xem lại.
 
-### 1.2.3. Agent gá»i cÃ´ng cá»¥ vÃ  háº¡n cháº¿ dá»¯ liá»‡u cÃ´ng khai
+### 1.2.3. Agent gọi công cụ và hạn chế dữ liệu công khai
 
-Theo kháº£o sÃ¡t cá»§a Habibzadeh vÃ  cá»™ng sá»± [4], trong ngá»¯ cáº£nh SOC, má»™t
-"agent" Ä‘Æ°á»£c hiá»ƒu lÃ  mÃ´ hÃ¬nh ngÃ´n ngá»¯ Ä‘Æ°á»£c trang bá»‹ thÃªm cÃ´ng cá»¥ bÃªn ngoÃ i
-Ä‘á»ƒ thá»±c hiá»‡n cÃ¡c tÃ¡c vá»¥ phá»©c táº¡p, Ä‘Ã³ng vai trÃ² Ä‘iá»u phá»‘i nhiá»u bÆ°á»›c thay vÃ¬
-chá»‰ tráº£ lá»i má»™t cÃ¢u há»i Ä‘Æ¡n láº»; kháº£o sÃ¡t cÅ©ng ghi nháº­n cÃ¡c mÃ´ hÃ¬nh há» GPT
-Ä‘Æ°á»£c dÃ¹ng nhiá»u má»™t pháº§n nhá» kháº£ nÄƒng káº¿t há»£p tá»‘t vá»›i agent, ká»¹ thuáº­t truy
-xuáº¥t tÄƒng cÆ°á»ng (RAG) vÃ  há»‡ nhiá»u agent. CÃ¹ng kháº£o sÃ¡t nÃ y cÅ©ng chá»‰ ra má»™t
-trá»Ÿ ngáº¡i áº£nh hÆ°á»Ÿng trá»±c tiáº¿p tá»›i Ä‘á» tÃ i: do lo ngáº¡i vá» báº£o máº­t vÃ  tÃ­nh nháº¡y
-cáº£m cá»§a dá»¯ liá»‡u an ninh, nhiá»u tá»• chá»©c khÃ´ng cÃ´ng bá»‘ dá»¯ liá»‡u log hay sá»± cá»‘
-tháº­t cá»§a mÃ¬nh, khiáº¿n nguá»“n dá»¯ liá»‡u cÃ´ng khai cho lÄ©nh vá»±c nÃ y cÃ²n khan
-hiáº¿m. ÄÃ¢y lÃ  má»™t pháº§n lÃ½ do Ä‘á» tÃ i pháº£i tá»± thu tháº­p vÃ  gÃ¡n nhÃ£n dá»¯ liá»‡u
-huáº¥n luyá»‡n thay vÃ¬ dÃ¹ng má»™t bá»™ dá»¯ liá»‡u cÃ´ng khai cÃ³ sáºµn (ChÆ°Æ¡ng 2, má»¥c
-2.6), vÃ  cÅ©ng lÃ  má»™t lÃ½ do Ä‘á»ƒ chá»n agent cháº¡y cá»¥c bá»™ báº±ng SLM qua Ollama
-thay vÃ¬ gá»­i log ra má»™t dá»‹ch vá»¥ mÃ´ hÃ¬nh lá»›n bÃªn ngoÃ i (má»¥c 1.1.2).
+Theo khảo sát của Habibzadeh và cộng sự [4], trong ngữ cảnh SOC, một
+"agent" được hiểu là mô hình ngôn ngữ được trang bị thêm công cụ bên ngoài
+để thực hiện các tác vụ phức tạp, đóng vai trò điều phối nhiều bước thay vì
+chỉ trả lời một câu hỏi đơn lẻ; khảo sát cũng ghi nhận các mô hình họ GPT
+được dùng nhiều một phần nhờ khả năng kết hợp tốt với agent, kỹ thuật truy
+xuất tăng cường (RAG) và hệ nhiều agent. Cùng khảo sát này cũng chỉ ra một
+trở ngại ảnh hưởng trực tiếp tới đề tài: do lo ngại về bảo mật và tính nhạy
+cảm của dữ liệu an ninh, nhiều tổ chức không công bố dữ liệu log hay sự cố
+thật của mình, khiến nguồn dữ liệu công khai cho lĩnh vực này còn khan
+hiếm. Đây là một phần lý do đề tài phải tự thu thập và gán nhãn dữ liệu
+huấn luyện thay vì dùng một bộ dữ liệu công khai có sẵn (Chương 2, mục
+2.6), và cũng là một lý do để chọn agent chạy cục bộ bằng SLM qua Ollama
+thay vì gửi log ra một dịch vụ mô hình lớn bên ngoài (mục 1.1.2).
 
-## 1.3. Nhiá»‡m vá»¥ Ä‘á»“ Ã¡n
+## 1.3. Nhiệm vụ đồ án
 
-### 1.3.1. TÃ­nh cáº¥p thiáº¿t
+### 1.3.1. Tính cấp thiết
 
-Má»¥c 1.1 vÃ  1.2 cho tháº¥y hai hÆ°á»›ng Ä‘ang tá»“n táº¡i song song nhÆ°ng chÆ°a káº¿t
-há»£p: phÃ¡t hiá»‡n dá»±a trÃªn luáº­t (nhÆ° Sigma/Hayabusa) minh báº¡ch, cháº¡y nhanh,
-nhÆ°ng cá»©ng nháº¯c vÃ  cáº§n chuyÃªn gia duy trÃ¬; phÃ¡t hiá»‡n dá»±a trÃªn mÃ´ hÃ¬nh ngÃ´n
-ngá»¯ linh hoáº¡t hÆ¡n nhÆ°ng pháº§n lá»›n dÃ¹ng mÃ´ hÃ¬nh lá»›n qua Ä‘Ã¡m mÃ¢y vÃ  thiáº¿u bÆ°á»›c
-kiá»ƒm chá»©ng tá»± Ä‘á»™ng. Vá»›i má»™t nhÃ³m nhá» khÃ´ng cÃ³ ngÃ¢n sÃ¡ch triá»ƒn khai SIEM
-thÆ°Æ¡ng máº¡i hay gá»i API mÃ´ hÃ¬nh lá»›n liÃªn tá»¥c, vÃ  vá»›i yÃªu cáº§u khÃ´ng gá»­i log
-ra ngoÃ i, cáº§n má»™t cÃ¡ch tiáº¿p cáº­n vá»«a táº­n dá»¥ng Ä‘Æ°á»£c kháº£ nÄƒng suy luáº­n theo
-ngá»¯ cáº£nh cá»§a mÃ´ hÃ¬nh ngÃ´n ngá»¯, vá»«a giá»¯ Ä‘Æ°á»£c tÃ­nh minh báº¡ch, cÃ³ thá»ƒ kiá»ƒm
-chá»©ng cá»§a phÃ¡t hiá»‡n dá»±a trÃªn luáº­t. ÄÃ¢y lÃ  lÃ½ do nhÃ³m chá»n xÃ¢y dá»±ng agent
-dÃ¹ng SLM cháº¡y cá»¥c bá»™, káº¿t há»£p bÆ°á»›c kiá»ƒm chá»©ng báº±ng dáº¥u váº¿t báº¯t buá»™c.
+Mục 1.1 và 1.2 cho thấy hai hướng đang tồn tại song song nhưng chưa kết
+hợp: phát hiện dựa trên luật (như Sigma/Hayabusa) minh bạch, chạy nhanh,
+nhưng cứng nhắc và cần chuyên gia duy trì; phát hiện dựa trên mô hình ngôn
+ngữ linh hoạt hơn nhưng phần lớn dùng mô hình lớn qua đám mây và thiếu bước
+kiểm chứng tự động. Với một nhóm nhỏ không có ngân sách triển khai SIEM
+thương mại hay gọi API mô hình lớn liên tục, và với yêu cầu không gửi log
+ra ngoài, cần một cách tiếp cận vừa tận dụng được khả năng suy luận theo
+ngữ cảnh của mô hình ngôn ngữ, vừa giữ được tính minh bạch, có thể kiểm
+chứng của phát hiện dựa trên luật. Đây là lý do nhóm chọn xây dựng agent
+dùng SLM chạy cục bộ, kết hợp bước kiểm chứng bằng dấu vết bắt buộc.
 
-### 1.3.2. Má»¥c tiÃªu
+### 1.3.2. Mục tiêu
 
-Äá»“ Ã¡n hÆ°á»›ng tá»›i 6 má»¥c tiÃªu cá»¥ thá»ƒ:
+Đồ án hướng tới 6 mục tiêu cụ thể:
 
-1. TÃ¬m hiá»ƒu khung MITRE ATT&CK vÃ  cÃ¡c sá»± kiá»‡n log Sysmon, PowerShell liÃªn
-   quan Ä‘áº¿n 8 ká»¹ thuáº­t táº¥n cÃ´ng trong pháº¡m vi Ä‘á» tÃ i.
-2. XÃ¢y dá»±ng bá»™ dá»¯ liá»‡u gá»“m log táº¥n cÃ´ng Ä‘Ã£ gÃ¡n nhÃ£n vÃ  log sá»­ dá»¥ng bÃ¬nh
-   thÆ°á»ng.
-3. Tá»± viáº¿t agent báº±ng Python, khÃ´ng dÃ¹ng framework dá»±ng sáºµn, cÃ¹ng cÃ¡c cÃ´ng
-   cá»¥ tra cá»©u log vÃ  tri thá»©c ATT&CK cáº§n thiáº¿t cho viá»‡c Ä‘iá»u tra.
-4. XÃ¢y dá»±ng bÆ°á»›c kiá»ƒm chá»©ng: káº¿t luáº­n chá»‰ Ä‘Æ°á»£c cháº¥p nháº­n khi log cÃ³ dáº¥u váº¿t
-   Ä‘Ãºng vá»›i ká»¹ thuáº­t Ä‘Ã³.
-5. Ná»‘i cÃ¡c phÃ¡t hiá»‡n rá»i ráº¡c thÃ nh chuá»—i táº¥n cÃ´ng theo tÃ i khoáº£n, mÃ¡y, tiáº¿n
-   trÃ¬nh vÃ  thá»i gian.
-6. So sÃ¡nh 4 mÃ´ hÃ¬nh nhá» thuá»™c 4 há» khÃ¡c nhau, vÃ  so sÃ¡nh káº¿t quáº£ trÆ°á»›c/sau
+1. Tìm hiểu khung MITRE ATT&CK và các sự kiện log Sysmon, PowerShell liên
+   quan đến 8 kỹ thuật tấn công trong phạm vi đề tài.
+2. Xây dựng bộ dữ liệu gồm log tấn công đã gán nhãn và log sử dụng bình
+   thường.
+3. Tự viết agent bằng Python, không dùng framework dựng sẵn, cùng các công
+   cụ tra cứu log và tri thức ATT&CK cần thiết cho việc điều tra.
+4. Xây dựng bước kiểm chứng: kết luận chỉ được chấp nhận khi log có dấu vết
+   đúng với kỹ thuật đó.
+5. Nối các phát hiện rời rạc thành chuỗi tấn công theo tài khoản, máy, tiến
+   trình và thời gian.
+6. So sánh 4 mô hình nhỏ thuộc 4 họ khác nhau, và so sánh kết quả trước/sau
    khi fine-tune.
 
-### 1.3.3. Äá»‘i tÆ°á»£ng vÃ  pháº¡m vi nghiÃªn cá»©u
+### 1.3.3. Đối tượng và phạm vi nghiên cứu
 
-**Äá»‘i tÆ°á»£ng nghiÃªn cá»©u:** log Sysmon (Microsoft-Windows-Sysmon/Operational)
-([7]) vÃ  log PowerShell Script Block Logging (Event ID
-4104) trÃªn Windows 10/11; cÃ¡c mÃ´ hÃ¬nh ngÃ´n ngá»¯ nhá» khoáº£ng 3â€“4 tá»· tham sá»‘
-cháº¡y qua Ollama ([9]).
+**Đối tượng nghiên cứu:** log Sysmon (Microsoft-Windows-Sysmon/Operational)
+([7]) và log PowerShell Script Block Logging (Event ID
+4104) trên Windows 10/11; các mô hình ngôn ngữ nhỏ khoảng 3–4 tỷ tham số
+chạy qua Ollama ([9]).
 
-**Pháº¡m vi nghiÃªn cá»©u:** Ä‘á» tÃ i giá»›i háº¡n á»Ÿ 8 ká»¹ thuáº­t MITRE ATT&CK, chá»n theo
-cÃ¡c giai Ä‘oáº¡n cá»§a má»™t chuá»—i táº¥n cÃ´ng Ä‘iá»ƒn hÃ¬nh trÃªn Windows, tá»« lÃºc xÃ¢m
-nháº­p Ä‘áº¿n lÃºc xÃ³a dáº¥u váº¿t:
+**Phạm vi nghiên cứu:** đề tài giới hạn ở 8 kỹ thuật MITRE ATT&CK, chọn theo
+các giai đoạn của một chuỗi tấn công điển hình trên Windows, từ lúc xâm
+nhập đến lúc xóa dấu vết:
 
-| Giai Ä‘oáº¡n | Ká»¹ thuáº­t ATT&CK | HÃ nh vi |
+| Giai đoạn | Kỹ thuật ATT&CK | Hành vi |
 |---|---|---|
-| XÃ¢m nháº­p | T1105 Ingress Tool Transfer | Táº£i cÃ´ng cá»¥ táº¥n cÃ´ng vá» mÃ¡y |
-| Thá»±c thi | T1059.001 PowerShell | Cháº¡y lá»‡nh PowerShell áº©n, mÃ£ hÃ³a |
-| BÃ¡m trá»¥ | T1053.005 Scheduled Task | Táº¡o tÃ¡c vá»¥ tá»± cháº¡y chÆ°Æ¡ng trÃ¬nh |
-| BÃ¡m trá»¥ | T1547.001 Registry Run Keys | ThÃªm chÆ°Æ¡ng trÃ¬nh vÃ o khÃ³a Run Ä‘á»ƒ tá»± khá»Ÿi Ä‘á»™ng |
-| BÃ¡m trá»¥ | T1136.001 Create Account | Táº¡o tÃ i khoáº£n cá»¥c bá»™ má»›i |
-| ÄÃ¡nh cáº¯p Ä‘Äƒng nháº­p | T1003.001 LSASS Memory | Äá»c bá»™ nhá»› LSASS Ä‘á»ƒ láº¥y thÃ´ng tin Ä‘Äƒng nháº­p |
-| Lan rá»™ng | T1021.001 Remote Desktop | ÄÄƒng nháº­p sang mÃ¡y khÃ¡c qua RDP |
-| XÃ³a dáº¥u váº¿t | T1070.001 Clear Event Logs | XÃ³a log Windows |
+| Xâm nhập | T1105 Ingress Tool Transfer | Tải công cụ tấn công về máy |
+| Thực thi | T1059.001 PowerShell | Chạy lệnh PowerShell ẩn, mã hóa |
+| Bám trụ | T1053.005 Scheduled Task | Tạo tác vụ tự chạy chương trình |
+| Bám trụ | T1547.001 Registry Run Keys | Thêm chương trình vào khóa Run để tự khởi động |
+| Bám trụ | T1136.001 Create Account | Tạo tài khoản cục bộ mới |
+| Đánh cắp đăng nhập | T1003.001 LSASS Memory | Đọc bộ nhớ LSASS để lấy thông tin đăng nhập |
+| Lan rộng | T1021.001 Remote Desktop | Đăng nhập sang máy khác qua RDP |
+| Xóa dấu vết | T1070.001 Clear Event Logs | Xóa log Windows |
 
-TÃ¡m ká»¹ thuáº­t nÃ y Ä‘Æ°á»£c chá»n theo thá»© tá»± thÆ°á»ng gáº·p cá»§a má»™t chuá»—i táº¥n cÃ´ng
-Ä‘iá»ƒn hÃ¬nh trÃªn Windows, khÃ´ng pháº£i chá»n ngáº«u nhiÃªn trong hÆ¡n 200 ká»¹ thuáº­t
-cá»§a khung ATT&CK: tá»« cÃ¡ch Ä‘Æ°a cÃ´ng cá»¥ vÃ o mÃ¡y náº¡n nhÃ¢n (T1105), cháº¡y lá»‡nh
-Ä‘á»ƒ thá»±c thi mÃ£ (T1059.001), hai cÃ¡ch bÃ¡m trá»¥ phá»• biáº¿n (T1053.005,
-T1547.001) vÃ  má»™t cÃ¡ch táº¡o thÃªm lá»‘i vÃ o (T1136.001), Ä‘áº¿n Ä‘Ã¡nh cáº¯p thÃ´ng tin
-Ä‘Äƒng nháº­p (T1003.001), di chuyá»ƒn sang mÃ¡y khÃ¡c (T1021.001), vÃ  cuá»‘i cÃ¹ng lÃ 
-xÃ³a dáº¥u váº¿t (T1070.001). Viá»‡c chá»n theo chuá»—i giai Ä‘oáº¡n nhÆ° váº­y giÃºp Ä‘á» tÃ i
-cÃ³ dá»¯ liá»‡u Ä‘á»ƒ thá»­ nghiá»‡m bÆ°á»›c ná»‘i chuá»—i táº¥n cÃ´ng (má»¥c 1.3.2, má»¥c tiÃªu 5)
-chá»© khÃ´ng chá»‰ phÃ¡t hiá»‡n tá»«ng sá»± kiá»‡n rá»i ráº¡c.
+Tám kỹ thuật này được chọn theo thứ tự thường gặp của một chuỗi tấn công
+điển hình trên Windows, không phải chọn ngẫu nhiên trong hơn 200 kỹ thuật
+của khung ATT&CK: từ cách đưa công cụ vào máy nạn nhân (T1105), chạy lệnh
+để thực thi mã (T1059.001), hai cách bám trụ phổ biến (T1053.005,
+T1547.001) và một cách tạo thêm lối vào (T1136.001), đến đánh cắp thông tin
+đăng nhập (T1003.001), di chuyển sang máy khác (T1021.001), và cuối cùng là
+xóa dấu vết (T1070.001). Việc chọn theo chuỗi giai đoạn như vậy giúp đề tài
+có dữ liệu để thử nghiệm bước nối chuỗi tấn công (mục 1.3.2, mục tiêu 5)
+chứ không chỉ phát hiện từng sự kiện rời rạc.
 
-Äá» tÃ i chá»‰ lÃ m trÃªn log Windows (khÃ´ng lÃ m vá»›i log cloud, Linux hay lÆ°u
-lÆ°á»£ng máº¡ng); agent chá»‰ Ä‘á»c log vÃ  xuáº¥t bÃ¡o cÃ¡o, khÃ´ng tá»± Ä‘á»™ng xá»­ lÃ½ hay
-ngÄƒn cháº·n táº¥n cÃ´ng.
+Đề tài chỉ làm trên log Windows (không làm với log cloud, Linux hay lưu
+lượng mạng); agent chỉ đọc log và xuất báo cáo, không tự động xử lý hay
+ngăn chặn tấn công.
 
-### 1.3.4. Ã nghÄ©a khoa há»c vÃ  thá»±c tiá»…n
+### 1.3.4. Ý nghĩa khoa học và thực tiễn
 
-**Vá» máº·t khoa há»c:** Ä‘á»“ Ã¡n gÃ³p pháº§n lÃ m rÃµ kháº£ nÄƒng vÃ  giá»›i háº¡n cá»§a mÃ´ hÃ¬nh
-ngÃ´n ngá»¯ nhá» khi dÃ¹ng lÃ m cÃ´ng cá»¥ suy luáº­n trong má»™t vÃ²ng láº·p Ä‘iá»u tra cÃ³
-kiá»ƒm chá»©ng báº±ng báº±ng chá»©ng báº¯t buá»™c, thay vÃ¬ Ä‘á»ƒ mÃ´ hÃ¬nh tá»± quyáº¿t Ä‘á»‹nh Ä‘Ãºng
-sai. ÄÃ¢y lÃ  cÃ¢u há»i cá»¥ thá»ƒ mÃ  káº¿t quáº£ thá»±c nghiá»‡m á»Ÿ ChÆ°Æ¡ng 3 sáº½ tráº£ lá»i.
+**Về mặt khoa học:** đồ án góp phần làm rõ khả năng và giới hạn của mô hình
+ngôn ngữ nhỏ khi dùng làm công cụ suy luận trong một vòng lặp điều tra có
+kiểm chứng bằng bằng chứng bắt buộc, thay vì để mô hình tự quyết định đúng
+sai. Đây là câu hỏi cụ thể mà kết quả thực nghiệm ở Chương 3 sẽ trả lời.
 
-**Vá» máº·t thá»±c tiá»…n:** Ä‘á»“ Ã¡n hÆ°á»›ng tá»›i má»™t agent cháº¡y cá»¥c bá»™, khÃ´ng cáº§n gá»­i
-log ra ngoÃ i vÃ  khÃ´ng cáº§n háº¡ táº§ng GPU lá»›n, phÃ¹ há»£p vá»›i cÃ¡c tá»• chá»©c quy mÃ´
-nhá» khÃ´ng Ä‘á»§ nguá»“n lá»±c triá»ƒn khai SIEM Ä‘áº§y Ä‘á»§ hoáº·c khÃ´ng muá»‘n dá»¯ liá»‡u log
-rá»i khá»i máº¡ng ná»™i bá»™. Káº¿t quáº£ Ä‘o cuá»‘i á»Ÿ ChÆ°Æ¡ng 3 cho tháº¥y agent cÃ²n phÃ¡t
-hiá»‡n Ä‘Æ°á»£c Ã­t ká»¹ thuáº­t hÆ¡n Sigma/Hayabusa, nÃªn Ä‘Ã³ng gÃ³p thá»±c tiá»…n hiá»‡n táº¡i
-chá»§ yáº¿u náº±m á»Ÿ viá»‡c giáº£m sá»‘ láº§n bÃ¡o nháº§m vÃ  á»Ÿ cÃ¡ch tá»• chá»©c mÃ£ nguá»“n, dá»¯ liá»‡u,
-quy trÃ¬nh Ä‘Ã¡nh giÃ¡ â€” cÃ³ thá»ƒ dÃ¹ng lÃ m ná»n Ä‘á»ƒ má»Ÿ rá»™ng thÃªm ká»¹ thuáº­t ATT&CK
-hoáº·c thá»­ mÃ´ hÃ¬nh khÃ¡c trong tÆ°Æ¡ng lai.
+**Về mặt thực tiễn:** đồ án hướng tới một agent chạy cục bộ, không cần gửi
+log ra ngoài và không cần hạ tầng GPU lớn, phù hợp với các tổ chức quy mô
+nhỏ không đủ nguồn lực triển khai SIEM đầy đủ hoặc không muốn dữ liệu log
+rời khỏi mạng nội bộ. Kết quả đo cuối ở Chương 3 cho thấy agent còn phát
+hiện được ít kỹ thuật hơn Sigma/Hayabusa, nên đóng góp thực tiễn hiện tại
+chủ yếu nằm ở việc giảm số lần báo nhầm và ở cách tổ chức mã nguồn, dữ liệu,
+quy trình đánh giá — có thể dùng làm nền để mở rộng thêm kỹ thuật ATT&CK
+hoặc thử mô hình khác trong tương lai.
 
-## 1.4. Cáº¥u trÃºc Ä‘á»“ Ã¡n
+## 1.4. Cấu trúc đồ án
 
-BÃ¡o cÃ¡o gá»“m 4 chÆ°Æ¡ng. ChÆ°Æ¡ng 1 (chÆ°Æ¡ng nÃ y) giá»›i thiá»‡u Ä‘á» tÃ i, tÃ¬nh hÃ¬nh
-nghiÃªn cá»©u liÃªn quan, vÃ  nhiá»‡m vá»¥ Ä‘á»“ Ã¡n. ChÆ°Æ¡ng 2 trÃ¬nh bÃ y cÆ¡ sá»Ÿ lÃ½ thuyáº¿t:
-Sysmon vÃ  cÃ¡c Event ID dÃ¹ng trong Ä‘á» tÃ i, khung MITRE ATT&CK, mÃ´ hÃ¬nh ngÃ´n
-ngá»¯ nhá» vÃ  Ollama, ká»¹ thuáº­t fine-tune LoRA/QLoRA, phÆ°Æ¡ng phÃ¡p 6 bÆ°á»›c cá»§a
-agent, vÃ  dá»¯ liá»‡u thá»±c nghiá»‡m. ChÆ°Æ¡ng 3 trÃ¬nh bÃ y thiáº¿t káº¿ há»‡ thá»‘ng (gá»“m há»“
-sÆ¡ thiáº¿t káº¿ UML), giao diá»‡n, cÃ i Ä‘áº·t, vÃ  toÃ n bá»™ káº¿t quáº£ thá»±c nghiá»‡m: so
-sÃ¡nh 4 mÃ´ hÃ¬nh, káº¿t quáº£ trÆ°á»›c/sau fine-tune, káº¿t quáº£ Ä‘o cuá»‘i so vá»›i
-Sigma/Hayabusa trÃªn bá»™ thá»­ khÃ³a cáº¥u hÃ¬nh, Ä‘o trÃªn mÃ¡y láº¡, vÃ  theo dÃµi trá»±c
-tiáº¿p. ChÆ°Æ¡ng 4 tá»•ng káº¿t káº¿t quáº£ Ä‘áº¡t Ä‘Æ°á»£c, tráº£ lá»i cÃ¢u há»i nghiÃªn cá»©u cá»‘t lÃµi
-cá»§a Ä‘á» tÃ i, nÃªu háº¡n cháº¿ vÃ  hÆ°á»›ng phÃ¡t triá»ƒn.
+Báo cáo gồm 4 chương. Chương 1 (chương này) giới thiệu đề tài, tình hình
+nghiên cứu liên quan, và nhiệm vụ đồ án. Chương 2 trình bày cơ sở lý thuyết:
+Sysmon và các Event ID dùng trong đề tài, khung MITRE ATT&CK, mô hình ngôn
+ngữ nhỏ và Ollama, kỹ thuật fine-tune LoRA/QLoRA, phương pháp 6 bước của
+agent, và dữ liệu thực nghiệm. Chương 3 trình bày thiết kế hệ thống (gồm hồ
+sơ thiết kế UML), giao diện, cài đặt, và toàn bộ kết quả thực nghiệm: so
+sánh 4 mô hình, kết quả trước/sau fine-tune, kết quả đo cuối so với
+Sigma/Hayabusa trên bộ thử khóa cấu hình, đo trên máy lạ, và theo dõi trực
+tiếp. Chương 4 tổng kết kết quả đạt được, trả lời câu hỏi nghiên cứu cốt lõi
+của đề tài, nêu hạn chế và hướng phát triển.
