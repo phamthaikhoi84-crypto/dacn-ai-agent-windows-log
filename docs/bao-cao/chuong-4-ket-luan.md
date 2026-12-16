@@ -12,13 +12,13 @@ Số liệu đo cuối tuần 8, cấu hình đã khóa (29 phiên tấn công, 
 
 Trả lời: **không.** SLM phát hiện đúng số phiên bằng hoặc ít hơn luật + dấu vết; F1 tăng chỉ vì SLM thường chọn ứng viên **thiếu dấu vết**, bị bước kiểm chứng từ chối, phiên thành "chưa xác nhận" — báo nhầm giảm chứ không phát hiện thêm. Cơ chế này còn làm fine-tune mất một phiên tấn công thật (`babyshark_mimikatz_powershell`: chọn nhầm T1053.005 khớp chuỗi cao nhưng thiếu dấu vết, thay vì T1003.001 đúng và đủ dấu vết). Trên log máy lạ thứ hai, báo nhầm cũng giảm dần (5 → 3 → 2) cùng cơ chế trên.
 
-So với Sigma/Hayabusa: Sigma bắt nhiều kỹ thuật hơn (15/29) nhưng báo nhầm nhiều hơn hẳn nên F1 agent vẫn cao hơn; Sigma chỉ vượt trội ở T1547.001/T1105, nơi agent bị chặn ở bước so khớp chuỗi trước khi tới được bước kiểm dấu vết.
+So với Sigma/Hayabusa: Sigma bắt nhiều kỹ thuật hơn (15/29) nhưng báo nhầm nhiều hơn hẳn nên F1 agent vẫn cao hơn; Sigma vượt trội nhất ở T1547.001/T1105, nơi agent bị chặn ở bước so khớp chuỗi trước khi tới được bước kiểm dấu vết.
 
 ## 4.3. Hạn chế
 
 - **Điểm nghẽn là bước so khớp chuỗi, không phải SLM:** 17/22 phiên bỏ sót dừng ở bước 2 (ngưỡng 0,5) — mất trắng T1021.001, T1136.001, T1547.001 và 3/4 phiên T1105, do mẫu chuỗi học từ rất ít dữ liệu.
 - **Dấu vết T1059.001 (PowerShell) quá rộng:** chỉ cần `-NoProfile`/`-nop` là khớp — gây toàn bộ 5 phiên báo nhầm trên máy lạ thứ hai.
-- **Mẫu thử nhỏ:** 29 phiên từ 19 file, khoảng tin cậy 95% còn rộng, chênh lệch 1–2 phiên giữa các chế độ chưa có nhiều ý nghĩa thống kê.
+- **Mẫu thử nhỏ:** 29 phiên từ 19 file, khoảng tin cậy 95% còn rộng, chênh lệch 1–2 phiên giữa các chế độ chưa có nhiều ý nghĩa thống kê; bộ thử cũng đã được đo ở tuần 5–6 với cấu hình cũ nên không hoàn toàn "chưa thấy", chỉ log máy lạ thứ hai là chưa ai xem trước khi đo.
 - **Chi phí lớn:** mỗi phiên hỏi SLM tốn 2–2,7 phút CPU so với 0,35 giây khi không dùng SLM.
 
 ## 4.4. Hướng phát triển
