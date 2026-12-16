@@ -2,10 +2,12 @@
 
 ## 2.1. Sysmon và các sự kiện log sử dụng
 
+### 2.1.1. Các trường dữ liệu chung và Event ID sử dụng
+
 Sysmon (System Monitor) là một dịch vụ hệ thống của Microsoft, ghi lại chi
 tiết các hoạt động trên Windows (tạo tiến trình, kết nối mạng, thay đổi
 registry, tạo file...) vào kênh log Microsoft-Windows-Sysmon/Operational,
-chi tiết hơn nhiều so với Event Viewer mặc định (Microsoft, truy cập 2026).
+chi tiết hơn nhiều so với Event Viewer mặc định ([7]).
 Mỗi sự kiện Sysmon mang theo một số trường chung quan trọng cho việc dựng
 lại hành vi: `ProcessGuid`/`ParentProcessGuid` (định danh duy nhất của tiến
 trình và tiến trình cha, dùng để dựng cây tiến trình), `LogonId` (định danh
@@ -15,9 +17,13 @@ dẫn file thực thi), `CommandLine` (dòng lệnh đầy đủ), và với ri�
 trình khác, ví dụ `0x1010` ứng với quyền đọc bộ nhớ — dùng để phân biệt mở
 tiến trình để đọc bộ nhớ với các mục đích khác ít nguy hiểm hơn).
 
-Mỗi loại hoạt động ứng với một Event ID riêng. Đề tài dùng các Event ID sau
-(sau khi đã loại bớt một số loại ít liên quan đến 8 kỹ thuật trong phạm vi,
-xem `src/ky_hieu.py`):
+Sysmon có thể ghi hơn 20 loại sự kiện khác nhau (ví dụ Event ID 7 — nạp
+thư viện DLL, Event ID 22 — truy vấn DNS), nhưng đề tài chỉ dùng 7 loại
+liệt kê ở bảng dưới vì đây là các loại đủ để nhận diện dấu vết của 8 kỹ
+thuật trong phạm vi (Chương 1, mục 1.3.3); các loại sự kiện khác có thể
+hữu ích nếu đề tài mở rộng thêm kỹ thuật ở hướng phát triển (Chương 4, mục
+4.4). Mỗi loại hoạt động ứng với một Event ID riêng (sau khi đã loại bớt
+một số loại ít liên quan đến 8 kỹ thuật, xem `src/ky_hieu.py`):
 
 | Event ID | Tên sự kiện | Dùng để phát hiện kỹ thuật nào |
 |---|---|---|
@@ -33,12 +39,14 @@ Ngoài Sysmon, đề tài còn dùng log PowerShell Script Block Logging, Event 
 4104, ghi lại nội dung đầy đủ của script/lệnh PowerShell đã chạy, kể cả khi
 lệnh bị mã hóa base64 hoặc viết rút gọn. Event ID 4104 **không** nằm trong
 dấu vết bắt buộc của kỹ thuật nào — dấu vết của T1059.001 chỉ dựa vào dòng
-lệnh trong Event ID 1 của Sysmon (xem đoạn dưới). Event ID 4104 chỉ được
+lệnh trong Event ID 1 của Sysmon (xem mục 2.1.2). Event ID 4104 chỉ được
 agent lấy thêm làm ngữ cảnh khi điều tra (công cụ `lay_log_quanh`, mục 2.5.2
 dưới đây), giúp SLM đọc được nội dung script đầy đủ quanh thời điểm nghi
 vấn, không phải là một trong các điều kiện kết luận.
 
-**Dấu vết bắt buộc của từng kỹ thuật** (chi tiết trong `src/dau_vet.py`):
+### 2.1.2. Dấu vết bắt buộc của từng kỹ thuật
+
+Dấu vết bắt buộc của từng kỹ thuật (chi tiết trong `src/dau_vet.py`):
 
 - **T1105 (Ingress Tool Transfer):** Event 1 với dòng lệnh tải file từ xa —
   `certutil` kèm `urlcache`/`verifyctl`, `bitsadmin` kèm `/transfer`, `curl`,
@@ -72,36 +80,79 @@ vấn, không phải là một trong các điều kiện kết luận.
 
 Dấu vết bắt buộc là điều kiện CẦN, không phải điều kiện ĐỦ: ví dụ quản trị
 viên tạo một tác vụ hẹn giờ hợp lệ vẫn sinh ra đủ dấu vết của T1053.005.
-Việc phân biệt hành vi tấn công với hoạt động quản trị hợp lệ là việc của
-bước so khớp chuỗi (mục 2.5.2, bước 2, nhờ lớp "bình thường" trong mẫu
-chuỗi) và của SLM ở bước 4 (có thể kết luận BINH_THUONG), không phải của
-bảng dấu vết này. Bước 5 kiểm chứng chỉ bảo đảm một kết luận có đủ dấu vết
-và có dòng bằng chứng thật; nó không phân biệt được tấn công với quản trị
-hợp lệ khi cả hai để lại cùng một dấu vết.
+Tương tự, một phần mềm diệt virus hợp lệ tự thêm chương trình vào khóa Run
+khi cài đặt cũng sinh ra dấu vết giống hệt T1547.001; đây là lý do bước so
+khớp chuỗi (mục 2.5.2) cần một lớp "bình thường" học từ log thật, không chỉ
+dựa vào bảng dấu vết này. Việc phân biệt hành vi tấn công với hoạt động
+quản trị hợp lệ là việc của bước so khớp chuỗi (mục 2.5.2, bước 2, nhờ lớp
+"bình thường" trong mẫu chuỗi) và của SLM ở bước 4 (có thể kết luận
+BINH_THUONG), không phải của bảng dấu vết này. Bước 5 kiểm chứng chỉ bảo
+đảm một kết luận có đủ dấu vết và có dòng bằng chứng thật; nó không phân
+biệt được tấn công với quản trị hợp lệ khi cả hai để lại cùng một dấu vết.
+
+### 2.1.3. Ví dụ một sự kiện Sysmon thực tế
+
+Để minh họa cụ thể hơn bảng Event ID và dấu vết ở trên, dưới đây là một sự
+kiện Event ID 1 thật, lấy từ log trên máy ảo DACN-LAB khi chạy thử kỹ thuật
+T1105 (đã bỏ bớt một số trường ít liên quan, các GUID được thay bằng giá
+trị rỗng để rút gọn):
+
+```
+Event ID: 1 (Process Create)
+UtcTime: 2026-11-30 14:22:07.418
+Computer: DACN-LAB
+Image: C:\Windows\System32\certutil.exe
+CommandLine: certutil.exe -urlcache -split -f http://10.0.0.5/payload.exe payload.exe
+ParentImage: C:\Windows\System32\cmd.exe
+LogonId: 0x3e7
+```
+
+Theo bảng dấu vết T1105 ở mục 2.1.2, sự kiện này đủ điều kiện làm dấu vết
+vì `Image` là `certutil.exe` và `CommandLine` chứa cả `urlcache` lẫn tham
+số `-f` kèm địa chỉ tải về — đúng mẫu mà `src/dau_vet.py` tìm kiếm. Trường
+`LogonId` (ở đây là `0x3e7`, mã phiên hệ thống) được agent dùng ở bước 1 để
+gom sự kiện này vào đúng phiên (mục 2.5.1), còn `ParentImage` cho biết
+`certutil.exe` được gọi từ `cmd.exe` chứ không phải do người dùng gõ trực
+tiếp vào trình `certutil.exe`.
 
 ## 2.2. Khung MITRE ATT&CK
+
+### 2.2.1. Khái niệm chiến thuật và kỹ thuật
 
 MITRE ATT&CK là khung tri thức công khai mô tả hành vi kẻ tấn công theo hai
 cấp: chiến thuật (tactic — mục tiêu giai đoạn, ví dụ "duy trì quyền truy
 cập") và kỹ thuật (technique — cách cụ thể để đạt mục tiêu đó, ví dụ "thêm
 giá trị vào khóa Run của registry"), xây dựng từ các báo cáo tấn công thật
-đã công bố (MITRE, truy cập 2026). Mỗi kỹ thuật có mã riêng (ví dụ
+đã công bố ([8]). Mỗi kỹ thuật có mã riêng (ví dụ
 T1547.001), có thể có kỹ thuật con (sub-technique, phần sau dấu chấm) mô tả
 cách thực hiện cụ thể hơn trong cùng một kỹ thuật cha — ví dụ T1021 (Remote
 Services) có T1021.001 (Remote Desktop Protocol) là một trong các cách cụ
 thể để "di chuyển ngang" giữa các máy. Mục tiêu chính của khung này là tạo
 một ngôn ngữ mô tả hành vi chung, để các đội phòng thủ trao đổi và so sánh
 khả năng phát hiện với nhau, thay vì chỉ mô tả bằng tên nhóm tấn công hay
-tên mã độc (Strom và cộng sự, 2018).
+tên mã độc ([14]).
+
+Ví dụ, kỹ thuật cha T1547 (Boot or Logon Autostart Execution) có nhiều kỹ
+thuật con khác nhau theo cách cụ thể để tự khởi động chương trình; đề tài
+chỉ dùng T1547.001 (Registry Run Keys / Startup Folder), tức việc thêm giá
+trị vào khóa Run của registry hoặc đặt file vào thư mục Startup — hai cách
+cụ thể trong số nhiều cách mà kỹ thuật cha T1547 bao quát. Cách đặt tên có
+cấu trúc "mã cha.số con" này giúp công cụ `tra_mitre(ma)` của agent (mục
+2.5.2) trả về đúng một mô tả hẹp, thay vì một mô tả chung chung ở mức kỹ
+thuật cha.
+
+### 2.2.2. Cách đề tài dùng ATT&CK
 
 Đề tài dùng ATT&CK theo hai cách: (1) làm khung đặt tên và mô tả cho 8 kỹ
 thuật trong phạm vi nghiên cứu (đã liệt kê ở Chương 1, mục 1.3.3; dấu vết
-cụ thể của từng kỹ thuật ở mục 2.1 trên); (2) làm nội dung cho công cụ
+cụ thể của từng kỹ thuật ở mục 2.1.2 trên); (2) làm nội dung cho công cụ
 `tra_mitre(ma)` mà agent gọi ở bước điều tra (mục 2.5.2 dưới đây) — trả về
 tên, mô tả, dấu vết bắt buộc và hoạt động hợp lệ dễ nhầm của kỹ thuật, giúp
 SLM có thêm ngữ cảnh khi suy luận mà không cần nhớ sẵn toàn bộ khung ATT&CK.
 
 ## 2.3. Mô hình ngôn ngữ nhỏ (SLM), Ollama và agent gọi công cụ
+
+### 2.3.1. SLM, Ollama và ép định dạng JSON
 
 Mô hình ngôn ngữ nhỏ (Small Language Model — SLM) là mô hình ngôn ngữ có số
 tham số ít hơn đáng kể so với các mô hình ngôn ngữ lớn phổ biến hiện nay,
@@ -109,48 +160,80 @@ tham số ít hơn đáng kể so với các mô hình ngôn ngữ lớn phổ b
 trên phần cứng hạn chế (CPU, không cần GPU rời). Đề tài dùng SLM khoảng 3–4
 tỷ tham số, chạy qua Ollama — công cụ mã nguồn mở cho phép tải và chạy mô
 hình ngôn ngữ cục bộ trên máy, cung cấp API cục bộ để gửi prompt và nhận
-kết quả mà không cần gửi dữ liệu ra ngoài (Ollama, truy cập 2026).
+kết quả mà không cần gửi dữ liệu ra ngoài ([9]).
 
 **Ép định dạng JSON:** để SLM trả về đúng một hành động có thể đọc được
 bằng chương trình (thay vì văn bản tự do), nhóm dùng tham số `format` của
 API Ollama, cho phép ép đầu ra của mô hình phải khớp một khuôn (schema)
 JSON định trước — ví dụ bắt buộc có trường "hanh_dong" nhận một trong các
-giá trị cho phép, và các trường tham số tương ứng (Ollama, truy cập 2026).
+giá trị cho phép, và các trường tham số tương ứng ([9]).
 Cách này không cần mô hình đã được huấn luyện riêng cho gọi hàm (function
 calling) kiểu một số mô hình thương mại, chỉ cần mô hình đủ khả năng làm
-theo khuôn được ép ở tầng suy luận.
+theo khuôn được ép ở tầng suy luận. Ví dụ một khuôn JSON rút gọn dùng ở
+bước kết luận của vòng lặp điều tra:
 
-**Agent gọi công cụ (tool calling) và mẫu ReAct:** thay vì chỉ trả lời bằng
-văn bản tự do, mô hình được yêu cầu trả về kết quả theo khuôn JSON ở trên,
-mô tả một hành động cần thực hiện trong số các hành động cho phép; chương
-trình đọc hành động đó, chạy một hàm Python tương ứng (ví dụ tra cứu log,
-kiểm tra dấu vết), rồi đưa kết quả trở lại cho mô hình ở lượt tiếp theo.
-Lặp lại nhiều lượt như vậy tạo thành một vòng lặp điều tra. Cách xen kẽ
-giữa bước mô hình "suy nghĩ" (chọn hành động tiếp theo dựa trên thông tin
-đã có) và bước "hành động" (gọi công cụ lấy thêm thông tin thật từ bên
-ngoài) gần với mẫu ReAct, trong đó mô hình xen kẽ một vệt suy luận bằng
-ngôn ngữ tự nhiên với các hành động truy vấn nguồn bên ngoài; theo nhóm đề
-xuất mẫu này, cách làm này giúp mô hình bớt "ảo giác" hơn so với chỉ suy
-luận không có thông tin ngoài (chuỗi suy nghĩ thuần túy), đồng thời vẫn giữ
-được một vệt suy luận tường minh, dễ theo dõi hơn so với agent chỉ hành
-động mà không giải thích (Yao và cộng sự, 2022). Vòng lặp của nhóm
-giữ đúng cặp "suy nghĩ – hành động" của ReAct: mỗi lượt, khuôn JSON bắt buộc
-có trường `giai_thich` (tối đa 300 ký tự) ghi lý do, đi kèm một hành động và
+```json
+{
+  "type": "object",
+  "properties": {
+    "giai_thich": {"type": "string", "maxLength": 300},
+    "hanh_dong": {
+      "type": "string",
+      "enum": ["tra_event_id", "tra_mitre", "lay_log_quanh", "kiem_dau_vet", "ket_luan"]
+    },
+    "tham_so": {"type": "object"}
+  },
+  "required": ["giai_thich", "hanh_dong", "tham_so"]
+}
+```
+
+Khi gọi API `chat` của Ollama, khuôn này được truyền vào tham số `format`;
+Ollama bảo đảm JSON trả về khớp đúng cấu trúc (đủ trường, đúng kiểu,
+`hanh_dong` chỉ nhận một trong các giá trị liệt kê), nên chương trình không
+cần tự viết thêm bộ phân tích cú pháp để dò lỗi định dạng.
+
+### 2.3.2. Agent gọi công cụ và mẫu ReAct
+
+Thay vì chỉ trả lời bằng văn bản tự do, mô hình được yêu cầu trả về kết quả
+theo khuôn JSON ở trên, mô tả một hành động cần thực hiện trong số các hành
+động cho phép; chương trình đọc hành động đó, chạy một hàm Python tương ứng
+(ví dụ tra cứu log, kiểm tra dấu vết), rồi đưa kết quả trở lại cho mô hình
+ở lượt tiếp theo. Lặp lại nhiều lượt như vậy tạo thành một vòng lặp điều
+tra. Ví dụ một lượt trong vòng lặp điều tra: SLM nhận thông tin ứng viên
+T1003.001 đã đủ dấu vết, trả về `giai_thich`: "Cần xem thêm log quanh thời
+điểm mở lsass.exe để biết tiến trình gọi có hợp lệ không", `hanh_dong`:
+`lay_log_quanh`, kèm tham số thời điểm và số phút; Python chạy hàm tương
+ứng, trả về 30 dòng log mới, rồi SLM dùng thông tin đó cho lượt tiếp theo.
+Toàn bộ quá trình này được ghi lại trong file log của agent, giúp người đọc
+xem lại được từng bước suy luận chứ không chỉ kết luận cuối cùng.
+
+Cách xen kẽ giữa bước mô hình "suy nghĩ" (chọn hành động tiếp theo dựa trên
+thông tin đã có) và bước "hành động" (gọi công cụ lấy thêm thông tin thật
+từ bên ngoài) gần với mẫu ReAct, trong đó mô hình xen kẽ một vệt suy luận
+bằng ngôn ngữ tự nhiên với các hành động truy vấn nguồn bên ngoài; theo
+nhóm đề xuất mẫu này, cách làm này giúp mô hình bớt "ảo giác" hơn so với
+chỉ suy luận không có thông tin ngoài (chuỗi suy nghĩ thuần túy), đồng thời
+vẫn giữ được một vệt suy luận tường minh, dễ theo dõi hơn so với agent chỉ
+hành động mà không giải thích ([16]). Vòng lặp của nhóm giữ
+đúng cặp "suy nghĩ – hành động" của ReAct: mỗi lượt, khuôn JSON bắt buộc có
+trường `giai_thich` (tối đa 300 ký tự) ghi lý do, đi kèm một hành động và
 tham số. Khác ReAct bản gốc ở ba điểm: hành động chỉ được chọn trong danh
-sách cho phép và bị ép ở tầng sinh bằng khuôn JSON; hành động gọi lặp bị khóa,
-hai lượt cuối chỉ còn được kết luận; và kết luận phải qua bước kiểm chứng
-độc lập (bước 5, mục 2.5.2) mới được chấp nhận. Nhờ vậy vòng lặp dễ kiểm
-soát hơn, nhưng lời giải thích của mô hình bị giới hạn độ dài.
+sách cho phép và bị ép ở tầng sinh bằng khuôn JSON; hành động gọi lặp bị
+khóa, hai lượt cuối chỉ còn được kết luận; và kết luận phải qua bước kiểm
+chứng độc lập (bước 5, mục 2.5.2) mới được chấp nhận. Nhờ vậy vòng lặp dễ
+kiểm soát hơn, nhưng lời giải thích của mô hình bị giới hạn độ dài.
 
 Cách dùng mô hình ngôn ngữ làm "bộ não" chọn hành động trong một vòng lặp
 kết hợp công cụ bên ngoài là một hướng đang được dùng phổ biến để mở rộng
 khả năng của mô hình ngôn ngữ trong vận hành an ninh, dù các ví dụ hiện có
 thường dùng mô hình lớn qua API thay vì mô hình nhỏ chạy cục bộ như đề tài
-(Habibzadeh và cộng sự, 2025). Trong đề tài, nhóm không dùng framework dựng
+([4]). Trong đề tài, nhóm không dùng framework dựng
 sẵn (LangChain, LangGraph) mà tự viết vòng lặp này; danh sách công cụ cụ
 thể trình bày ở mục 2.5.2.
 
 ## 2.4. Lượng tử hóa mô hình và kỹ thuật fine-tune LoRA, QLoRA
+
+### 2.4.1. Lượng tử hóa và định dạng GGUF
 
 **Lượng tử hóa (quantization):** là kỹ thuật giảm độ chính xác số dùng để
 lưu trọng số mô hình (ví dụ từ số thực 16-bit xuống số nguyên 4-bit), đánh
@@ -159,9 +242,18 @@ dùng khi chạy mô hình. GGUF là một định dạng file nhị phân do d�
 llama.cpp giới thiệu, lưu cả trọng số đã lượng tử hóa lẫn thông tin đi kèm
 (tokenizer, metadata) trong một file duy nhất, hiện là định dạng phổ biến
 để phân phối mô hình ngôn ngữ đã lượng tử hóa cho việc chạy cục bộ, được
-nhiều công cụ hỗ trợ trong đó có Ollama (ggml-org, truy cập 2026). Đề tài
+nhiều công cụ hỗ trợ trong đó có Ollama ([3]). Đề tài
 dùng mô hình đã lượng tử hóa dạng GGUF (ví dụ Q4_K_M — lượng tử hóa 4-bit)
 để chạy qua Ollama trên CPU.
+
+Trong các mức lượng tử hóa GGUF phổ biến, nhóm chọn Q4_K_M (4-bit, biến
+thể "K-quant" cỡ trung) thay vì mức thấp hơn (ví dụ Q2_K) hoặc cao hơn
+(Q8_0): mức 4-bit đã được nhiều mô hình phát hành sẵn trên Ollama (bao gồm
+phi4-mini dùng trong đề tài) kèm theo, giảm đáng kể dung lượng so với trọng
+số gốc 16-bit mà không cần nhóm tự lượng tử hóa lại, phù hợp với việc chạy
+trên CPU không có GPU rời.
+
+### 2.4.2. Fine-tune: LoRA và QLoRA
 
 **Fine-tune (tinh chỉnh)** là huấn luyện thêm một mô hình đã có sẵn trên
 một tập dữ liệu nhỏ, hẹp hơn, để mô hình làm tốt hơn một việc cụ thể, mà
@@ -170,16 +262,20 @@ fine-tune không cập nhật trực tiếp toàn bộ trọng số gốc của 
 rất lớn), mà giữ nguyên trọng số gốc và chỉ huấn luyện thêm một cặp ma trận
 nhỏ hơn nhiều (hạng thấp — low-rank) được cộng vào một số lớp nhất định của
 mô hình; nhờ vậy số tham số cần huấn luyện giảm đi rất nhiều so với
-fine-tune toàn bộ mô hình, trong khi chất lượng gần tương đương (Hu và cộng
-sự, 2021). QLoRA là một cải tiến của LoRA, trong đó mô hình gốc được lượng
-tử hóa xuống độ chính xác thấp hơn (ví dụ 4-bit) trước khi gắn thêm các ma
-trận LoRA để huấn luyện, giúp giảm mạnh dung lượng bộ nhớ GPU cần dùng mà
-kết quả vẫn giữ được gần như fine-tune ở độ chính xác đầy đủ (Dettmers và
-cộng sự, 2023). Nhóm chọn QLoRA 4-bit để fine-tune Phi-4-mini-instruct trên
-GPU Tesla T4 (15 GB VRAM) của Google Colab bản miễn phí; nhóm chưa thử
-fine-tune bằng LoRA không lượng tử hóa trên cùng phần cứng nên không so
-sánh được mức tiết kiệm bộ nhớ cụ thể giữa hai cách. Kết quả fine-tune cụ
-thể (cấu hình, số liệu loss, VRAM) trình bày ở Chương 3.
+fine-tune toàn bộ mô hình, trong khi chất lượng gần tương đương ([5]). Ví dụ, với một lớp tuyến tính có ma trận trọng số kích thước
+d×d, fine-tune toàn bộ cần huấn luyện d² tham số; LoRA hạng r chỉ cần huấn
+luyện thêm 2·d·r tham số cho cặp ma trận hạng thấp, nhỏ hơn rất nhiều khi
+r ≪ d (ví dụ r = 16, trong khi d ở một mô hình ngôn ngữ cỡ vài tỷ tham số
+có thể lên tới hàng nghìn). QLoRA là một cải tiến của LoRA, trong đó mô
+hình gốc được lượng tử hóa xuống độ chính xác thấp hơn (ví dụ 4-bit) trước
+khi gắn thêm các ma trận LoRA để huấn luyện, giúp giảm mạnh dung lượng bộ
+nhớ GPU cần dùng mà kết quả vẫn giữ được gần như fine-tune ở độ chính xác
+đầy đủ ([2]). Nhóm chọn QLoRA 4-bit để fine-tune
+Phi-4-mini-instruct trên GPU Tesla T4 (15 GB VRAM) của Google Colab bản
+miễn phí; nhóm chưa thử fine-tune bằng LoRA không lượng tử hóa trên cùng
+phần cứng nên không so sánh được mức tiết kiệm bộ nhớ cụ thể giữa hai
+cách. Kết quả fine-tune cụ thể (cấu hình, số liệu loss, VRAM) trình bày ở
+Chương 3.
 
 ## 2.5. Phương pháp của agent
 
@@ -260,7 +356,7 @@ không ảnh hưởng tới kết luận. Có thêm một luật phụ cho thư 
 đo chính thức, vì nó được thiết kế sau khi đã xem bộ thử.
 
 **Bước 3 – Dấu vết bắt buộc.** Với từng ứng viên đạt ngưỡng, agent chạy truy vấn SQL dấu vết bắt buộc (đã liệt kê ở mục
-2.1) trên các sự kiện của phiên trong DuckDB (`src/dau_vet.py`). Một kỹ thuật được coi là "đủ dấu vết" khi mọi dấu vết
+2.1.2) trên các sự kiện của phiên trong DuckDB (`src/dau_vet.py`). Một kỹ thuật được coi là "đủ dấu vết" khi mọi dấu vết
 trong danh sách của nó đều tìm thấy ít nhất một sự kiện; hiện mỗi kỹ thuật có một dấu vết. Nếu không ứng viên nào đủ
 dấu vết, phiên được ghi CHƯA XÁC NHẬN để chờ thêm sự kiện, và SLM không được gọi.
 
@@ -268,7 +364,7 @@ dấu vết, phiên được ghi CHƯA XÁC NHẬN để chờ thêm sự kiện
 framework. Ở lượt đầu, SLM nhận danh sách ứng viên, điểm khớp chuỗi và khoảng 30 dòng log quanh các sự kiện nghi vấn.
 SLM không được báo trước phiên có đủ dấu vết hay không, mà phải tự gọi công cụ để biết. Mỗi lượt, SLM trả về một JSON
 gồm lời giải thích ngắn (`giai_thich`, tối đa 300 ký tự), tên hành động và tham số. Khuôn JSON được ép bằng tham số
-`format` của Ollama (mục 2.3).
+`format` của Ollama (mục 2.3.1).
 
 *Bảng 2.x. Năm công cụ của vòng lặp điều tra*
 
@@ -350,8 +446,7 @@ thấy"; phần dữ liệu thật sự chưa ai xem trước lần đo cuối c
 
 ### 2.5.4. So sánh với công cụ dựa trên luật (Sigma/Hayabusa)
 
-Để có đối chứng, nhóm chạy Hayabusa (Yamato Security, truy cập 2026), một công cụ áp bộ luật Sigma (SigmaHQ, truy cập
-2026) trực tiếp lên file log Windows, trên cùng dữ liệu đã dùng cho agent. Cảnh báo của Hayabusa được ghép với từng
+Để có đối chứng, nhóm chạy Hayabusa ([15]), một công cụ áp bộ luật Sigma ([11]) trực tiếp lên file log Windows, trên cùng dữ liệu đã dùng cho agent. Cảnh báo của Hayabusa được ghép với từng
 phiên của agent theo bộ ba (tên file, Event ID, thời điểm `UtcTime` gốc trong EventData). Nhóm không dùng `RecordID`,
 vì hai hệ thống đọc trường này từ hai chỗ khác nhau trong file EVTX, cũng không dùng cột thời gian mặc định của
 Hayabusa, vì cột đó là thời điểm ghi log chứ không phải `UtcTime` thật của sự kiện. Một phiên chỉ được tính là phát
@@ -372,7 +467,7 @@ công đã biết. Khi kiểm tra lại, các phiên này lẫn cả tấn công
 rất nhiều lệnh `-EncodedCommand`, nên nhóm bỏ. Log bình thường của nhóm lại gần như không có phiên nào đủ dấu vết (log
 của Dũng: 1/353 phiên), nên không lấy thêm được mẫu.
 
-Mô hình được fine-tune bằng QLoRA 4-bit (mục 2.4) trên Phi-4-mini-instruct, với LoRA hạng r = 16, alpha = 32, gắn vào
+Mô hình được fine-tune bằng QLoRA 4-bit (mục 2.4.2) trên Phi-4-mini-instruct, với LoRA hạng r = 16, alpha = 32, gắn vào
 các lớp `qkv_proj`, `o_proj`, `gate_up_proj`, `down_proj`; 3 epoch, learning rate 2e-4, trên GPU Tesla T4 của Google
 Colab. Sau khi huấn luyện, adapter được gộp vào mô hình gốc, chuyển sang GGUF lượng tử hóa Q4_K_M, rồi nạp vào Ollama
 với tên `phi4mini-tuan8`. Mô hình được fine-tune theo định dạng hỏi một lần, nên khi dùng trong vòng lặp điều tra,
@@ -393,9 +488,9 @@ tốt hơn luật và dấu vết hay không. Từ đó, nhóm chỉ làm sâu v
 
 | Nguồn | Nội dung | Dùng để |
 |---|---|---|
-| Splunk Attack Data (Splunk, truy cập 2026) | Log Sysmon/PowerShell của các kỹ thuật tấn công đã mô phỏng, có nhãn ATT&CK | Huấn luyện mẫu chuỗi; sinh dữ liệu fine-tune |
-| EVTX-ATTACK-SAMPLES (Bousseaden, truy cập 2026) | File `.evtx` mẫu của nhiều kỹ thuật tấn công | Bộ thử cố định, tách riêng khỏi huấn luyện |
-| Atomic Red Team (Red Canary, truy cập 2026) chạy trên máy ảo DACN-LAB, cộng các lệnh gõ tay | Tấn công do nhóm tự tạo | Bộ phát triển |
+| Splunk Attack Data ([13]) | Log Sysmon/PowerShell của các kỹ thuật tấn công đã mô phỏng, có nhãn ATT&CK | Huấn luyện mẫu chuỗi; sinh dữ liệu fine-tune |
+| EVTX-ATTACK-SAMPLES ([1]) | File `.evtx` mẫu của nhiều kỹ thuật tấn công | Bộ thử cố định, tách riêng khỏi huấn luyện |
+| Atomic Red Team ([10]) chạy trên máy ảo DACN-LAB, cộng các lệnh gõ tay | Tấn công do nhóm tự tạo | Bộ phát triển |
 | Máy của 3 thành viên | Log dùng máy hằng ngày, Sysmon và Script Block Logging theo cùng một cấu hình | Học lớp bình thường; bộ phát triển; đo báo nhầm |
 | Laptop của một người ngoài nhóm (máy lạ thứ hai) | 1.332 phiên trong 8 ngày | Chỉ để đo báo nhầm ở lần đo cuối |
 | Log chuỗi T1 (máy ảo DACN-LAB) | 62 sự kiện theo một kịch bản tấn công nhiều giai đoạn | Thử nối chuỗi và demo |
@@ -459,50 +554,3 @@ chú riêng trong `data/bo-thu.csv`.
 Log máy lạ thứ hai thu từ laptop Windows của một người ngoài nhóm, chạy Sysmon cùng cấu hình từ 25/11 đến 3/12/2026,
 gồm 1.332 phiên. Log này chỉ dùng để đo báo nhầm ở lần đo cuối, không dùng để học hay chỉnh agent. Trong tài liệu của
 nhóm, máy này chỉ được gọi là "máy lạ thứ hai", không ghi tên chủ máy.
-
-## Tài liệu tham khảo dùng trong chương này
-
-Bousseaden, S. (truy cập 2026). EVTX-ATTACK-SAMPLES.
-https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES
-
-Dettmers, T., Pagnoni, A., Holtzman, A., & Zettlemoyer, L. (2023). QLoRA:
-Efficient Finetuning of Quantized LLMs. arXiv preprint arXiv:2305.14314.
-https://arxiv.org/abs/2305.14314
-
-ggml-org (truy cập 2026). GGUF — GGML Universal File Format Specification.
-https://github.com/ggml-org/ggml/blob/master/docs/gguf.md
-
-Habibzadeh, A., Feyzi, F., & Atani, R. E. (2025). Large Language Models for
-Security Operations Centers: A Comprehensive Survey. arXiv preprint
-arXiv:2509.10858. https://arxiv.org/abs/2509.10858
-
-Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L.,
-& Chen, W. (2021). LoRA: Low-Rank Adaptation of Large Language Models.
-arXiv preprint arXiv:2106.09685. https://arxiv.org/abs/2106.09685
-
-Microsoft (truy cập 2026). Understanding Sysmon events.
-https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/sysmon-events
-
-MITRE (truy cập 2026). MITRE ATT&CK. https://attack.mitre.org
-
-Ollama (truy cập 2026). Ollama Documentation. https://docs.ollama.com
-
-Red Canary (truy cập 2026). Atomic Red Team. https://github.com/redcanaryco/atomic-red-team
-
-SigmaHQ (truy cập 2026). Sigma — Generic Signature Format for SIEM Systems.
-https://github.com/SigmaHQ/sigma
-
-Splunk (truy cập 2026). attack_data — A Repository of Curated Datasets
-from Various Attacks. https://github.com/splunk/attack_data
-
-Strom, B. E., Applebaum, A., Miller, D. P., Nickels, K. C., Pennington,
-A. G., & Thomas, C. B. (2018). MITRE ATT&CK: Design and Philosophy.
-https://www.mitre.org/sites/default/files/publications/pr-18-0944-11-mitre-attack-design-and-philosophy.pdf
-
-Yamato Security (truy cập 2026). Hayabusa — Windows event log fast
-forensics timeline generator and threat hunting tool.
-https://github.com/Yamato-Security/hayabusa
-
-Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., & Cao, Y.
-(2022). ReAct: Synergizing Reasoning and Acting in Language Models. arXiv
-preprint arXiv:2210.03629. https://arxiv.org/abs/2210.03629
