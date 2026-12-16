@@ -66,6 +66,13 @@ giới hạn 50. Cắt chương 3 còn 10 trang và chương 4 còn 2 trang thì
 Cùng lúc K1 đánh số các bảng chưa có tên hoặc còn ghi "Bảng 2.x": Bảng 1.1 (8 kỹ thuật theo giai đoạn), Bảng 2.1–2.7
 (thêm tên cho bảng Event ID), Bảng 4.1 (kết quả đo cuối); các chỗ ghi "bảng dưới" đổi thành số bảng.
 
+**K2 (16/12):** rút gọn phần của Khôi trong chương 3 (3.1, 3.2, 3.4, 3.5): các hình UML đặt kích thước cố định; mục
+3.4.5 gộp với phân tích lỗi; mục 3.4.7 gộp nối chuỗi với demo; Bảng 3.5, 3.6 và Hình 3.10, 3.11 chuyển sang file mới
+`docs/bao-cao/phu-luc.md` (Phụ lục A, đánh số Bảng A.1, A.2, Hình A.1, A.2). Script dựng Word thêm Phụ lục, bảng trải hết
+vùng chữ, chữ trong bảng 12 pt. Đo lại (`ban-nhap-k2.docx`): chương 3 còn **14 trang** (3.1–3.2: 4; 3.3 của Dũng: 5;
+3.4–3.5: 5), chương 4 vẫn 4, Phụ lục A 4 trang (không tính vào giới hạn). Sau khi Dũng rút 3.3 còn khoảng 2 trang và
+Thiên rút chương 4 còn 2 trang, phần chính còn khoảng 39 trang, cộng phần đầu khoảng 45 trang.
+
 ## Kiểm tra định dạng trước khi nộp
 
 Theo hướng dẫn của khoa:

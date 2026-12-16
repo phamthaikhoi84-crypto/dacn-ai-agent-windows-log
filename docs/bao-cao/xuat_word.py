@@ -13,7 +13,7 @@ from docx.oxml import OxmlElement
 
 FONT = "Times New Roman"
 CHUONG = ["chuong-1-tong-quan.md", "chuong-2-co-so-ly-thuyet.md", "chuong-3-ket-qua-thuc-nghiem.md",
-          "chuong-4-ket-luan.md", "tai-lieu-tham-khao.md"]
+          "chuong-4-ket-luan.md", "tai-lieu-tham-khao.md", "phu-luc.md"]
 NGAT_TRANG = '\n```{=openxml}\n<w:p><w:r><w:br w:type="page"/></w:r></w:p>\n```\n'
 
 def kieu(d, ten):
@@ -88,7 +88,7 @@ def hau_xu_ly(duong_dan):
     d = Document(duong_dan)
     for p in d.paragraphs:
         t = p.text.strip()
-        if re.match(r"^(Hình|Bảng) \d+\.", t) and all(r.italic for r in p.runs if r.text.strip()):
+        if re.match(r"^(Hình|Bảng) [\dA-Z]+\.\d+\.", t) and all(r.italic for r in p.runs if r.text.strip()):
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.keep_with_next = t.startswith("Bảng")
         if not t and p._p.xpath(".//w:drawing"):
@@ -99,12 +99,38 @@ def hau_xu_ly(duong_dan):
         k = min(1.0, toi_da_rong / sh.width, toi_da_cao / sh.height)
         if k < 1.0:
             sh.width, sh.height = int(sh.width * k), int(sh.height * k)
+    RONG = Cm(16)                                       # bảng trải hết vùng chữ, cột rộng theo lượng chữ
     for tb in d.tables:
+        so_cot = len(tb.columns)
+        do_dai, tu_dai = [0] * so_cot, [0] * so_cot       # chữ dài nhất trong ô, từ dài nhất (không được ngắt)
         for row in tb.rows:
-            for c in row.cells:
+            for k, c in enumerate(row.cells[:so_cot]):
+                do_dai[k] = max(do_dai[k], min(len(c.text), 80))
+                tu_dai[k] = max([tu_dai[k]] + [len(w) for w in c.text.split()])
+        co_ban = [t * 0.25 + 0.45 for t in tu_dai]           # cm, chữ 12 pt, cộng lề ô
+        if sum(co_ban) >= 16:
+            rong_cm = [x * 16 / sum(co_ban) for x in co_ban]
+        else:
+            them = [max(dd - t, 0) for dd, t in zip(do_dai, tu_dai)]
+            du = 16 - sum(co_ban)
+            rong_cm = [cb + (du * t / sum(them) if sum(them) else du / so_cot) for cb, t in zip(co_ban, them)]
+        rong = [Cm(x) for x in rong_cm]
+        grid = tb._tbl.tblGrid
+        for k, gc in enumerate(grid.findall(qn("w:gridCol"))):
+            gc.set(qn("w:w"), str(int(rong[k] / 635)))      # EMU -> twip
+        for row in tb.rows:
+            for k, c in enumerate(row.cells[:so_cot]):
+                c.width = rong[k]
                 for p in c.paragraphs:
                     p.paragraph_format.line_spacing = 1.0; p.paragraph_format.space_after = Pt(2)
                     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+                    for r in p.runs: r.font.size = Pt(12)
+        sau = tb._tbl.getnext()                         # cách đoạn văn ngay sau bảng một chút
+        if sau is not None and sau.tag == qn("w:p"):
+            ppr = sau.get_or_add_pPr(); sp = OxmlElement("w:spacing"); sp.set(qn("w:before"), "160"); ppr.append(sp)
+        pr0 = tb._tbl.tblPr
+        for e in pr0.findall(qn("w:tblW")): pr0.remove(e)
+        tw = OxmlElement("w:tblW"); tw.set(qn("w:w"), "5000"); tw.set(qn("w:type"), "pct"); pr0.append(tw)
         tbl = tb._tbl; pr = tbl.tblPr
         b = OxmlElement("w:tblBorders")
         for k in ("top", "left", "bottom", "right", "insideH", "insideV"):

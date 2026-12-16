@@ -407,8 +407,8 @@ vẫn đi qua bước 5.
 3. các dòng bằng chứng mà SLM dẫn ra có thật trong log và đúng là dòng dấu vết.
 
 Nếu không đạt, agent trả lại lý do cho SLM. Trường hợp SLM chọn đúng mã nhưng dẫn sai dòng, agent chỉ ra luôn các dòng
-dấu vết đúng. Đây là cách agent tự phát hiện lỗi của chính nó mà không cần người can thiệp, đúng yêu cầu thầy đặt ra khi
-duyệt đề cương. Ví dụ ở kịch bản Dumpert (mục 3.4.9), SLM bị từ chối ở lượt 5 và sửa lại đúng ở lượt 6.
+dấu vết đúng. Đây là cách agent tự phát hiện lỗi của chính nó mà không cần người can thiệp, đúng yêu cầu giảng viên hướng dẫn đặt ra
+khi duyệt đề cương. Ví dụ ở kịch bản Dumpert (mục 3.4.7), SLM bị từ chối ở lượt 5 và sửa lại đúng ở lượt 6.
 
 **Bước 6 – Cảnh báo.** Bước này chỉ bật khi demo, chạy sau khi đã có kết luận. SLM được gọi thêm một lần để viết giải
 thích và đề xuất ứng phó, chỉ dựa trên các dòng bằng chứng đã qua kiểm chứng. Bước 6 không làm thay đổi kết luận và
