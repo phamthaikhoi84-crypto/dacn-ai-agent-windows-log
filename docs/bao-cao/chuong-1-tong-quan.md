@@ -160,7 +160,9 @@ chạy qua Ollama [9].
 
 **Phạm vi nghiên cứu:** đề tài giới hạn ở 8 kỹ thuật MITRE ATT&CK, chọn theo
 các giai đoạn của một chuỗi tấn công điển hình trên Windows, từ lúc xâm
-nhập đến lúc xóa dấu vết:
+nhập đến lúc xóa dấu vết (Bảng 1.1):
+
+*Bảng 1.1. Tám kỹ thuật ATT&CK trong phạm vi đề tài, theo giai đoạn của chuỗi tấn công*
 
 | Giai đoạn | Kỹ thuật ATT&CK | Hành vi |
 |---|---|---|

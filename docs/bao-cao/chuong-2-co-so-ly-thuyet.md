@@ -19,11 +19,13 @@ tiến trình để đọc bộ nhớ với các mục đích khác ít nguy hi�
 
 Sysmon có thể ghi hơn 20 loại sự kiện khác nhau (ví dụ Event ID 7 — nạp
 thư viện DLL, Event ID 22 — truy vấn DNS), nhưng đề tài chỉ dùng 7 loại
-liệt kê ở bảng dưới vì đây là các loại đủ để nhận diện dấu vết của 8 kỹ
+liệt kê ở Bảng 2.1 vì đây là các loại đủ để nhận diện dấu vết của 8 kỹ
 thuật trong phạm vi (Chương 1, mục 1.3.3); các loại sự kiện khác có thể
 hữu ích nếu đề tài mở rộng thêm kỹ thuật ở hướng phát triển (Chương 4, mục
 4.4). Mỗi loại hoạt động ứng với một Event ID riêng (sau khi đã loại bớt
 một số loại ít liên quan đến 8 kỹ thuật, xem `src/ky_hieu.py`):
+
+*Bảng 2.1. Các Event ID dùng trong đề tài và kỹ thuật liên quan*
 
 | Event ID | Tên sự kiện | Dùng để phát hiện kỹ thuật nào |
 |---|---|---|
@@ -293,9 +295,9 @@ Chương 3.
 
 Một dòng log Sysmon chỉ ghi lại một hành động đơn lẻ, ví dụ "cmd.exe chạy rundll32.exe". Theo góp ý của giảng viên
 hướng dẫn ở tuần 1, đề tài coi **hành vi** là một chuỗi hành động có thứ tự. Các hành động trong cùng một hành vi phải
-thỏa đồng thời các điều kiện ở bảng dưới.
+thỏa đồng thời các điều kiện ở Bảng 2.2.
 
-*Bảng 2.x. Điều kiện để các sự kiện thuộc cùng một hành vi*
+*Bảng 2.2. Điều kiện để các sự kiện thuộc cùng một hành vi*
 
 | Điều kiện | Cách xác định trong log |
 |---|---|
@@ -315,7 +317,7 @@ Trước khi xét, log được đọc và chuẩn hóa về một bảng chung 
 tác động và quyền truy cập. Nguồn log là file `.evtx` đã xuất, hoặc sự kiện mới đọc thẳng từ kênh nhật ký khi theo dõi
 trực tiếp. Sau đó mỗi phiên đi qua 6 bước:
 
-*Bảng 2.x. Quy trình 6 bước của agent*
+*Bảng 2.3. Quy trình 6 bước của agent*
 
 | Bước | Nội dung | Ai thực hiện |
 |---|---|---|
@@ -376,7 +378,7 @@ SLM không được báo trước phiên có đủ dấu vết hay không, mà p
 gồm lời giải thích ngắn (`giai_thich`, tối đa 300 ký tự), tên hành động và tham số. Khuôn JSON được ép bằng tham số
 `format` của Ollama (mục 2.3.1).
 
-*Bảng 2.x. Năm công cụ của vòng lặp điều tra*
+*Bảng 2.4. Năm công cụ của vòng lặp điều tra*
 
 | Công cụ | Python làm gì |
 |---|---|
@@ -421,9 +423,9 @@ chuỗi tấn công theo các giai đoạn ở mục 1.3.3 (`src/chuoi_tan_cong.
 
 ### 2.5.3. Cách đo kết quả
 
-Agent được đo theo đơn vị phiên (`src/danh_gia.py`), với các định nghĩa ở bảng dưới.
+Agent được đo theo đơn vị phiên (`src/danh_gia.py`), với các định nghĩa ở Bảng 2.5.
 
-*Bảng 2.x. Định nghĩa các loại kết quả khi đo*
+*Bảng 2.5. Định nghĩa các loại kết quả khi đo*
 
 | Ký hiệu | Định nghĩa |
 |---|---|
@@ -494,7 +496,7 @@ tốt hơn luật và dấu vết hay không. Từ đó, nhóm chỉ làm sâu v
 
 ### 2.6.1. Nguồn dữ liệu
 
-*Bảng 2.x. Các nguồn dữ liệu và mục đích sử dụng*
+*Bảng 2.6. Các nguồn dữ liệu và mục đích sử dụng*
 
 | Nguồn | Nội dung | Dùng để |
 |---|---|---|
@@ -519,9 +521,9 @@ quả mà agent trả về.
 ### 2.6.3. Dữ liệu huấn luyện
 
 Từ 64 file Splunk Attack Data có nhãn, 45 file cho ra chuỗi dùng được, tổng cộng 292 chuỗi. Sau khi bỏ các chuỗi trùng
-nhau trong cùng một file còn 128 chuỗi, phân bố như bảng dưới.
+nhau trong cùng một file còn 128 chuỗi, phân bố như Bảng 2.7.
 
-*Bảng 2.x. Dữ liệu huấn luyện mẫu chuỗi*
+*Bảng 2.7. Dữ liệu huấn luyện mẫu chuỗi*
 
 | Kỹ thuật | Số file | Số chuỗi |
 |---|---|---|

@@ -47,15 +47,24 @@ sẽ ghi thêm vào cột "Đo trong Word".
 
 | Phần | Theo hướng dẫn | Ước tính tuần 9 | Đo trong Word | Việc cần làm | Người làm |
 |---|---|---|---|---|---|
-| Phụ bìa, lời cam đoan, mục lục, danh mục chữ viết tắt, bảng, hình | | Chưa có | | Làm mới theo mẫu khoa | Thiên |
-| 1. Tổng quan | 6–8 trang | 5–6 | | Thêm khoảng 1 trang, ưu tiên mục 1.2 (nghiên cứu liên quan, có trích dẫn) | Thiên |
-| 2. Cơ sở lý thuyết | 15–25 trang | 14–15 | | Thêm 2–3 trang ở 2.1–2.4 (chia tiểu mục, có bảng Event ID, ví dụ một sự kiện Sysmon); 2.5–2.6 giữ, chỉnh câu chữ | Thiên (2.1–2.4), Khôi (2.5–2.6) |
-| 3. Kết quả thực nghiệm | 3–10 trang | khoảng 10, chưa kể 11 hình, 6 bảng | | Rút về tối đa 10 trang kể cả hình: giữ UML, môi trường, bảng kết quả chính; chuyển phần chi tiết sang Phụ lục; rút chú thích hình dài (Hình 3.8) | Khôi (3.1, 3.2, 3.4, 3.5), Dũng (3.3) |
-| 4. Kết luận và kiến nghị | 1–2 trang | khoảng 4 | | Rút về 2 trang | Thiên |
-| Tài liệu tham khảo | | 16 nguồn, chưa đánh số | | Đánh số `[1]`, `[2]`... theo thứ tự từ điển đúng mẫu khoa; sửa trích dẫn trong 4 chương cho khớp số | Thiên |
+| Phụ bìa, lời cam đoan, mục lục, danh mục chữ viết tắt, bảng, hình | | Chưa có | khoảng 6 (ước tính) | Làm mới theo mẫu khoa | Thiên |
+| 1. Tổng quan | 6–8 trang | 5–6 | **7** | Thêm khoảng 1 trang, ưu tiên mục 1.2 (nghiên cứu liên quan, có trích dẫn) | Thiên |
+| 2. Cơ sở lý thuyết | 15–25 trang | 14–15 | **19** | Thêm 2–3 trang ở 2.1–2.4 (chia tiểu mục, có bảng Event ID, ví dụ một sự kiện Sysmon); 2.5–2.6 giữ, chỉnh câu chữ | Thiên (2.1–2.4), Khôi (2.5–2.6) |
+| 3. Kết quả thực nghiệm | 3–10 trang | khoảng 10, chưa kể 11 hình, 6 bảng | **18** (phải cắt 8) | Rút về tối đa 10 trang kể cả hình: giữ UML, môi trường, bảng kết quả chính; chuyển phần chi tiết sang Phụ lục; rút chú thích hình dài (Hình 3.8) | Khôi (3.1, 3.2, 3.4, 3.5), Dũng (3.3) |
+| 4. Kết luận và kiến nghị | 1–2 trang | khoảng 4 | **4** (phải cắt 2) | Rút về 2 trang | Thiên |
+| Tài liệu tham khảo | | 16 nguồn, chưa đánh số | **2** | Đánh số `[1]`, `[2]`... theo thứ tự từ điển đúng mẫu khoa; sửa trích dẫn trong 4 chương cho khớp số | Thiên |
 | Phụ lục | Không tính vào 40–50 trang | Chưa có | | Hướng dẫn cài đặt và chạy, bảng chi tiết chuyển từ chương 3, ảnh giao diện phụ, link GitHub và clip | Khôi, Dũng |
 
 Tổng phần chính nhắm khoảng **40–45 trang**, không quá 50 trang.
+
+**Đo ngày 16/12 (K1)**, bản `main` sau khi gộp T1, T2 của Thiên: dựng Word bằng `docs/bao-cao/xuat_word.py` (pandoc, định
+dạng theo hướng dẫn của khoa, phông Liberation Serif cùng kích thước chữ với Times New Roman), xuất PDF bằng LibreOffice
+rồi đếm trang. Bốn chương và tài liệu tham khảo hiện là **50 trang**, cộng phần đầu khoảng 6 trang là khoảng 56, vượt
+giới hạn 50. Cắt chương 3 còn 10 trang và chương 4 còn 2 trang thì còn khoảng 46 trang. Bản nháp để ở
+`D:\DoAnChuyenNganh\bao-cao-word\ban-nhap-k1.docx` (không đưa lên repo).
+
+Cùng lúc K1 đánh số các bảng chưa có tên hoặc còn ghi "Bảng 2.x": Bảng 1.1 (8 kỹ thuật theo giai đoạn), Bảng 2.1–2.7
+(thêm tên cho bảng Event ID), Bảng 4.1 (kết quả đo cuối); các chỗ ghi "bảng dưới" đổi thành số bảng.
 
 ## Kiểm tra định dạng trước khi nộp
 

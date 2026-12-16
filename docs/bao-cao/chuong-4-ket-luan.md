@@ -28,7 +28,9 @@ kỹ thuật — Chương 2, mục 2.5.6): **SLM có giúp agent phát hiện t�
 với chỉ dùng luật + dấu vết bắt buộc (không có SLM) hay không?**
 
 Số liệu đo cuối trên bộ thử cố định, cấu hình đã khóa, đo đúng một lần ở
-tuần 8 (`docs/ket-qua/tuan8-do-cuoi.md`):
+tuần 8 (`docs/ket-qua/tuan8-do-cuoi.md`), tóm tắt ở Bảng 4.1:
+
+*Bảng 4.1. Kết quả đo cuối trên bộ thử, cấu hình đã khóa (29 phiên tấn công, 3.290 phiên bình thường)*
 
 | Chế độ | Đúng/29 | Sai mã | Báo nhầm/3.290 | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|
