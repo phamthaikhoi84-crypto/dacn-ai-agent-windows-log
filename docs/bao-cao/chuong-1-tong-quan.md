@@ -11,24 +11,23 @@ thực hiện hành vi xâm nhập, duy trì quyền truy cập và di chuyển 
 Cách làm này được cộng đồng an ninh mạng gọi là "sống nhờ vào công cụ sẵn
 có" (living-off-the-land); dự án LOLBAS tổng hợp một danh sách công khai
 các tiến trình, script và thư viện hợp lệ của Windows có thể bị lợi dụng
-theo cách này ([6]). Do thao tác nhìn giống hoạt
+theo cách này [6]. Do thao tác nhìn giống hoạt
 động quản trị bình thường, các hệ thống cảnh báo dựa trên luật cố định —
 vốn so khớp theo mẫu đã biết trước — thường bỏ sót. Trong phạm vi 8 kỹ
 thuật của đề tài (mục 1.3.3), nhiều hành vi cũng dùng tiến trình hệ thống
 hợp lệ theo đúng tinh thần living-off-the-land — ví dụ `certutil.exe` hay
 `bitsadmin.exe` để tải công cụ (T1105), `schtasks.exe` để tạo tác vụ hẹn
-giờ (T1053.005) — đều là các tiến trình có tên trong danh sách LOLBAS
-([6]).
+giờ (T1053.005) — đều là các tiến trình có tên trong danh sách LOLBAS [6].
 
 Để phát hiện, chuyên viên của Trung tâm điều hành an ninh (Security
 Operations Center — SOC) cần một khung tham chiếu chung để đặt giả thuyết
 về hành vi tấn công. MITRE ATT&CK là khung tri thức công khai, mô tả các
 chiến thuật (tactic, tức giai đoạn tấn công) và kỹ thuật (technique, cách
 thực hiện cụ thể) mà kẻ tấn công thường dùng, được xây dựng từ quan sát các
-cuộc tấn công thật ([8]). Theo nhóm phát triển khung này,
+cuộc tấn công thật [8]. Theo nhóm phát triển khung này,
 ATT&CK ra đời nhằm tạo một ngôn ngữ chung, cụ thể ở mức hành vi quan sát
 được, để các đội phòng thủ có thể trao đổi và so sánh khả năng phát hiện
-với nhau ([14]). Với một hệ thống cảnh báo thông thường,
+với nhau [14]. Với một hệ thống cảnh báo thông thường,
 chuyên viên SOC phải tự chọn kỹ thuật trong ATT&CK phù hợp với dấu hiệu
 đang thấy, rồi thủ công lọc log để kiểm tra giả thuyết đó có đúng không.
 Quy trình này tốn nhiều thời gian và đòi hỏi người thực hiện có kinh nghiệm
@@ -44,7 +43,7 @@ tấn công, rồi tra cứu dấu vết bắt buộc trong log bằng DuckDB. M
 ngữ nhỏ (Small Language Model — SLM, khoảng 3–4 tỷ tham số) chỉ tham gia ở
 bước điều tra sâu hơn: chọn công cụ tra cứu thêm thông tin xung quanh ứng
 viên mà chương trình đã xác định, để tăng hoặc giảm độ tin cậy trước khi đi
-đến kết luận. Vì SLM có thể chạy trực tiếp trên máy thông qua Ollama ([9]) mà không cần GPU rời, agent có thể hoạt động cục bộ, log
+đến kết luận. Vì SLM có thể chạy trực tiếp trên máy thông qua Ollama [9] mà không cần GPU rời, agent có thể hoạt động cục bộ, log
 không phải gửi ra dịch vụ bên ngoài — một yêu cầu quan trọng khi làm việc
 với dữ liệu nhạy cảm như log hệ thống. Tuy nhiên mô hình ngôn ngữ nhỏ dễ suy
 luận sai hoặc "ảo giác" (hallucination) hơn mô hình lớn, nên nhóm không lấy
@@ -68,10 +67,10 @@ hệ thống khác.
 Một hướng chuẩn hóa luật được cộng đồng an ninh mạng dùng rộng rãi là Sigma
 — một định dạng luật phát hiện tổng quát, viết dưới dạng YAML, không gắn
 với riêng một SIEM nào mà có thể chuyển đổi sang cú pháp truy vấn của nhiều
-hệ thống khác nhau ([11]). Hayabusa là công cụ mã nguồn mở
+hệ thống khác nhau [11]. Hayabusa là công cụ mã nguồn mở
 của Yamato Security, chạy các luật Sigma trực tiếp trên file log Windows
 (.evtx) để dựng dòng thời gian sự kiện và cảnh báo, không cần triển khai
-SIEM đầy đủ ([15]). Nhóm dùng Hayabusa chạy bộ
+SIEM đầy đủ [15]. Nhóm dùng Hayabusa chạy bộ
 luật Sigma làm đường nền (baseline) để so sánh với agent của mình ở Chương
 3, vì đây là cách phát hiện dựa trên luật tiêu biểu và sẵn có nhất cho log
 Windows.
@@ -86,13 +85,13 @@ GPT (phần lớn chỉ truy cập được qua API trả phí của nhà cung c
 nhờ khả năng học trong ngữ cảnh (in-context learning) và dễ kết hợp với kỹ
 thuật truy xuất tăng cường (RAG) hay agent. Khảo sát này cũng xem hiện
 tượng mô hình trả lời sai nhưng nghe hợp lý (hallucination) là một hạn chế
-đã biết, và RAG là một hướng giảm thiểu đang được nghiên cứu ([4]). Một nghiên cứu thực nghiệm khác, theo dõi 3.090 câu hỏi của
+đã biết, và RAG là một hướng giảm thiểu đang được nghiên cứu [4]. Một nghiên cứu thực nghiệm khác, theo dõi 3.090 câu hỏi của
 45 chuyên viên tại một công ty giám sát an ninh thuê ngoài gửi cho một mô
 hình GPT-4 nội bộ trong 10 tháng, ghi nhận mô hình được dùng như công cụ hỗ
 trợ suy nghĩ cho các việc ở mức thấp (tra cứu lệnh, viết lại văn bản),
 chuyên viên luôn tự giữ quyết định cuối cùng; nhóm nghiên cứu tự nhận ở
 phần hạn chế là không có số đo khách quan về hiệu năng, trong đó có độ
-chính xác câu trả lời của mô hình ([12]).
+chính xác câu trả lời của mô hình [12].
 
 Hai nghiên cứu trên cho thấy một khoảng trống: phần lớn cách dùng mô hình
 ngôn ngữ trong SOC hiện nay là hỗ trợ con người qua mô hình lớn chạy trên
@@ -104,19 +103,22 @@ thực hiện độc lập với mô hình chứ không phải con người tự
 
 ### 1.2.3. Agent gọi công cụ và hạn chế dữ liệu công khai
 
-Theo khảo sát của Habibzadeh và cộng sự [4], trong ngữ cảnh SOC, một
-"agent" được hiểu là mô hình ngôn ngữ được trang bị thêm công cụ bên ngoài
-để thực hiện các tác vụ phức tạp, đóng vai trò điều phối nhiều bước thay vì
-chỉ trả lời một câu hỏi đơn lẻ; khảo sát cũng ghi nhận các mô hình họ GPT
-được dùng nhiều một phần nhờ khả năng kết hợp tốt với agent, kỹ thuật truy
-xuất tăng cường (RAG) và hệ nhiều agent. Cùng khảo sát này cũng chỉ ra một
-trở ngại ảnh hưởng trực tiếp tới đề tài: do lo ngại về bảo mật và tính nhạy
-cảm của dữ liệu an ninh, nhiều tổ chức không công bố dữ liệu log hay sự cố
-thật của mình, khiến nguồn dữ liệu công khai cho lĩnh vực này còn khan
-hiếm. Đây là một phần lý do đề tài phải tự thu thập và gán nhãn dữ liệu
-huấn luyện thay vì dùng một bộ dữ liệu công khai có sẵn (Chương 2, mục
-2.6), và cũng là một lý do để chọn agent chạy cục bộ bằng SLM qua Ollama
-thay vì gửi log ra một dịch vụ mô hình lớn bên ngoài (mục 1.1.2).
+Theo khảo sát của Habibzadeh và cộng sự [4], trong ngữ cảnh SOC, một "agent"
+được hiểu là mô hình ngôn ngữ được trang bị thêm công cụ bên ngoài để thực
+hiện các tác vụ phức tạp, đóng vai trò điều phối nhiều bước thay vì chỉ trả
+lời một câu hỏi đơn lẻ; khảo sát cũng ghi nhận các mô hình họ GPT được dùng
+nhiều một phần nhờ khả năng kết hợp tốt với agent, kỹ thuật truy xuất tăng
+cường (RAG) và hệ nhiều agent. Cùng khảo sát này cũng chỉ ra một trở ngại ảnh
+hưởng trực tiếp tới đề tài: do lo ngại về bảo mật và tính nhạy cảm của dữ liệu
+an ninh, nhiều tổ chức không công bố dữ liệu log hay sự cố thật của mình,
+khiến nguồn dữ liệu công khai cho lĩnh vực này còn khan hiếm. Với đề tài này,
+dữ liệu tấn công có nhãn vẫn lấy được từ các bộ công khai (Splunk Attack Data
+[13], EVTX-ATTACK-SAMPLES [1]), nhưng đó là log mô phỏng trong môi trường lab,
+và nhóm không tìm được bộ log bình thường công khai phù hợp để đo báo nhầm; vì
+vậy nhóm tự tạo thêm bộ phát triển trên máy ảo DACN-LAB và tự thu log bình
+thường trên máy thành viên (Chương 2, mục 2.6). Tính nhạy cảm của log cũng là
+một lý do để chọn agent chạy cục bộ bằng SLM qua Ollama thay vì gửi log ra một
+dịch vụ mô hình lớn bên ngoài (mục 1.1.2).
 
 ## 1.3. Nhiệm vụ đồ án
 
@@ -152,10 +154,9 @@ dùng SLM chạy cục bộ, kết hợp bước kiểm chứng bằng dấu v�
 
 ### 1.3.3. Đối tượng và phạm vi nghiên cứu
 
-**Đối tượng nghiên cứu:** log Sysmon (Microsoft-Windows-Sysmon/Operational)
-([7]) và log PowerShell Script Block Logging (Event ID
+**Đối tượng nghiên cứu:** log Sysmon (Microsoft-Windows-Sysmon/Operational) [7] và log PowerShell Script Block Logging (Event ID
 4104) trên Windows 10/11; các mô hình ngôn ngữ nhỏ khoảng 3–4 tỷ tham số
-chạy qua Ollama ([9]).
+chạy qua Ollama [9].
 
 **Phạm vi nghiên cứu:** đề tài giới hạn ở 8 kỹ thuật MITRE ATT&CK, chọn theo
 các giai đoạn của một chuỗi tấn công điển hình trên Windows, từ lúc xâm
@@ -163,7 +164,7 @@ nhập đến lúc xóa dấu vết:
 
 | Giai đoạn | Kỹ thuật ATT&CK | Hành vi |
 |---|---|---|
-| Xâm nhập | T1105 Ingress Tool Transfer | Tải công cụ tấn công về máy |
+| Đưa công cụ vào máy | T1105 Ingress Tool Transfer | Tải công cụ tấn công về máy |
 | Thực thi | T1059.001 PowerShell | Chạy lệnh PowerShell ẩn, mã hóa |
 | Bám trụ | T1053.005 Scheduled Task | Tạo tác vụ tự chạy chương trình |
 | Bám trụ | T1547.001 Registry Run Keys | Thêm chương trình vào khóa Run để tự khởi động |
