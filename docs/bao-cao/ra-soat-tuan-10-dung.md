@@ -14,9 +14,9 @@
 4. Kiểm tra hướng dẫn chạy giao diện và các chức năng trình diễn.
 5. Góp ý các lỗi trình bày hoặc nội dung cần sửa trước khi nộp.
 
-## Các điểm cần xác nhận thêm
+## Tình trạng video và các điểm còn cần xác nhận
 
-- Video demo đã có thu âm theo xác nhận của Dũng, nhưng chưa đưa MP4 lên nhánh này.
+- Video demo có thuyết minh đã được xuất và push lên `docs/demo/Video_Demo_Tuan_10.mp4` trong commit `fd41363`; thời lượng 3 phút 09 giây, có hình và âm thanh. GitHub đã chấp nhận tệp khoảng 81,9 MiB nhưng có cảnh báo vượt mức khuyến nghị 50 MB.
 - Chưa có bằng chứng xác nhận kết quả kiểm tra tương đồng dưới 20%.
 - Chưa xác nhận đã hoàn tất đóng gói hồ sơ nộp cuối kỳ.
 

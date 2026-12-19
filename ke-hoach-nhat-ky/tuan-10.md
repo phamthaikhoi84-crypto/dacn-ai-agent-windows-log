@@ -127,7 +127,21 @@ Nếu thầy cho hạn sớm hơn 20/12 thì dồn mốc lên; nếu muộn hơn
 
 ## Kết quả
 
-(Cập nhật cuối tuần.)
+### Kết quả cập nhật ngày 19/12/2026
+
+**Đã hoàn thành và có trên nhánh review `tuan10-dung-review-khoi`:**
+- Báo cáo Word các chương 1–4 và phụ lục hướng dẫn sử dụng.
+- Báo cáo PDF tổng hợp và slide PowerPoint bản v4.
+- Video demo có giao diện và thuyết minh do Dũng tự thu âm; đã xuất và kiểm tra có hình, âm thanh. Thời lượng 3 phút 09 giây; video H.264 2560×1440, 30 fps, âm thanh AAC stereo 44,1 kHz.
+- Video đã push tại `docs/demo/Video_Demo_Tuan_10.mp4`, commit `fd41363`.
+
+**Chưa xác nhận / còn thực hiện:**
+- Khôi đọc chéo báo cáo, slide và video; chưa có kết quả góp ý được ghi nhận.
+- Kiểm tra tỷ lệ trùng lặp: chưa có báo cáo xác nhận dưới 20%.
+- Đóng gói hồ sơ nộp cuối kỳ, biểu mẫu tiến độ và tạo tag `nop-cuoi-ky`: chưa xác nhận.
+- Chưa xác nhận việc nộp sản phẩm theo kênh và hạn chính thức của giảng viên.
+
+**Ghi chú:** Video có dung lượng khoảng 81,9 MiB. GitHub đã chấp nhận nhưng cảnh báo tệp vượt mức khuyến nghị 50 MB. Nhánh hiện tại là nhánh review, chưa gộp vào `main` và chưa được xác nhận là bản nộp cuối cùng.
 
 ## Nội dung ghi phiếu tiến độ
 
