@@ -81,7 +81,8 @@ def ghep_markdown(thu_muc):
         if f.startswith("tai-lieu"):
             s = re.sub(r"^# .*$", "# Tài liệu tham khảo", s, count=1, flags=re.M)
             s = re.sub(r"\n(?!\n)(?!\[)", " ", s)        # mỗi nguồn một đoạn
-        phan.append(s.strip() + "\n")
+        s = re.sub(r"\n(?=# )", lambda m: NGAT_TRANG, s.strip())  # mỗi phụ lục bắt đầu trang mới
+        phan.append(s + "\n")
     return NGAT_TRANG.join(phan)
 
 def hau_xu_ly(duong_dan):

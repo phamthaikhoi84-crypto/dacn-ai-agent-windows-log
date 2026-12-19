@@ -80,67 +80,44 @@ Cấu hình đo chính thức được đánh dấu bằng tag `khoa-do-cuoi-tua
 
 ### 3.3.1. Mục tiêu xây dựng giao diện
 
-Giao diện người dùng được xây dựng nhằm hỗ trợ người sử dụng tương tác với hệ thống phát hiện mối đe dọa trên log Windows mà không cần trực tiếp nhập các câu lệnh Python.
-
-Giao diện cho phép tải lên tệp Windows Event Log (`.evtx`), lựa chọn chế độ phân tích, thực hiện quét và theo dõi kết quả. Sau khi phân tích, người dùng có thể xem thông tin tổng quan, danh sách phiên, bằng chứng, quá trình điều tra và cảnh báo.
-
-Giao diện được xây dựng bằng Python và Streamlit trong tệp `src/giao_dien.py`. Thành phần này đóng vai trò lớp tương tác, gọi chương trình phân tích và hiển thị báo cáo được lưu dưới dạng JSON, không thay thế các thành phần phát hiện và điều tra cốt lõi.
+Giao diện được xây dựng bằng Python và Streamlit trong tệp `src/giao_dien.py`, nhằm hỗ trợ người dùng tương tác với hệ thống phân tích Windows Event Log mà không cần trực tiếp nhập lệnh Python. Người dùng có thể tải tệp `.evtx`, lựa chọn chế độ phân tích, thực hiện quét và theo dõi kết quả. Giao diện đóng vai trò lớp tương tác, hiển thị báo cáo do chương trình phân tích tạo ra, không thay thế các thành phần phát hiện và điều tra cốt lõi.
 
 ### 3.3.2. Các chức năng chính
 
-#### a. Quét log và lựa chọn chế độ phân tích
+Giao diện hỗ trợ tải tệp log `.evtx`, lựa chọn chế độ phân tích không sử dụng SLM hoặc chế độ Agent có vòng lặp điều tra. Người dùng có thể thiết lập số lượt điều tra tối đa, tùy chọn tạo cảnh báo và bắt đầu quét.
 
-Người dùng có thể tải lên tệp `.evtx` và lựa chọn chế độ xử lý. Hệ thống hỗ trợ phân tích không sử dụng SLM hoặc phân tích có vòng lặp điều tra bằng Agent. Ở chế độ vòng lặp, người dùng có thể thiết lập số lượt điều tra tối đa và tùy chọn tạo cảnh báo.
+Tab Báo cáo mẫu cho phép người dùng lựa chọn và đọc các báo cáo có sẵn để tham khảo cách trình bày kết quả phân tích. Chức năng này hỗ trợ người dùng làm quen với cấu trúc báo cáo trước khi thực hiện phân tích log mới.
 
-![Chế độ quét có vòng lặp điều tra](hinh-anh/anh-moi/h1.jpg)
+Giao diện chọn tệp log và các tùy chọn quét được minh họa ở Hình B.1 (Phụ lục B).
 
-*Hình 3.5. Chọn tệp log T1, chế độ vòng lặp điều tra, tối đa 6 lượt và bật tùy chọn tạo cảnh báo, trước khi quét*
+Sau khi quét, hệ thống hiển thị số sự kiện được xử lý, số phiên hoạt động, số phiên có kết luận, số phiên chưa xác nhận và lỗi SLM. Người dùng có thể chọn từng phiên để xem thông tin chi tiết và kết quả phân tích.
+Giao diện cũng cho phép xem các bằng chứng của phiên được chọn và thông tin cảnh báo, gồm kỹ thuật đáng ngờ, giải thích và khuyến nghị kiểm tra.
 
-#### b. Hiển thị kết quả tổng quan và danh sách phiên
-
-Sau khi phân tích hoàn tất, giao diện hiển thị các thông tin tổng quan như số sự kiện được xử lý, số phiên hoạt động, số phiên có kết luận, số phiên chưa xác nhận và số phiên xảy ra lỗi SLM. Người dùng có thể lựa chọn phiên để xem thông tin chi tiết.
-
-Ngoài báo cáo của lần quét hiện tại, người dùng có thể mở chức năng báo cáo mẫu để tham khảo cách hệ thống trình bày kết quả phân tích và thông tin các phiên.
+Kết quả tổng quan lần quét log T1 được trình bày tại Hình 3.5.
 
 ![Kết quả tổng quan](hinh-anh/anh-moi/h2.jpg)
 
-*Hình 3.6. Tổng quan lần quét log T1: 62 sự kiện, 7 phiên, một phiên kết luận T1136.001 (điểm 0,989)*
+*Hình 3.5. Tổng quan lần quét log T1: 62 sự kiện, 7 phiên, một phiên kết luận T1136.001 với điểm 0,989.*
 
-![Giao diện báo cáo mẫu](hinh-anh/anh-moi/h3.jpg)
+Ở chế độ Agent, giao diện còn hiển thị quá trình điều tra, số lượt thực hiện, thời gian xử lý và kết quả kiểm chứng bằng chứng.
 
-*Hình 3.7. Tab "Báo cáo mẫu" mở báo cáo có sẵn của log T1 (chế độ vòng lặp điều tra)*
+Quá trình SLM điều chỉnh bằng chứng trên log Dumpert được minh họa tại Hình 3.6.
 
-#### c. Xem chi tiết phiên và quá trình điều tra
+![Quá trình điều tra Dumpert](hinh-anh/anh-moi/h4.jpg)
 
-Đối với từng phiên, giao diện trình bày thông tin liên quan và kết quả phân tích. Ở chế độ vòng lặp điều tra, người dùng có thể theo dõi số lượt Agent thực hiện, thời gian xử lý, kết quả từng lượt và phần giải thích.
+*Hình 3.6. Trên log Dumpert, bằng chứng L11 ở lượt 5 bị từ chối; Agent điều chỉnh thành L2, L4 và L6 ở lượt 6. Kết quả T1003.001 được xác minh với điểm 0,978.*
 
-![Quá trình điều tra trên log Dumpert](hinh-anh/anh-moi/h4.jpg)
+Ngoài chức năng quét log, giao diện có tab Bảng kết quả đồ án để xem số liệu đo cuối (Hình B.2, Phụ lục B).
 
-*Hình 3.8. Quá trình điều tra log Dumpert: lượt 5 bị từ chối do dòng bằng chứng L11 không phải dòng dấu vết thực tế; ở lượt 6, Agent điều chỉnh lựa chọn thành L2, L4 và L6, được hệ thống xác minh và chấp nhận. Kết quả cuối cùng là T1003.001 với điểm số 0,978 sau 6 lượt, trong 85,0 giây*
+### 3.3.3. Kết quả kiểm thử giao diện
 
-#### d. Hiển thị bằng chứng và cảnh báo
+Giao diện được kiểm thử trên hai tệp log T1 và Dumpert, sử dụng mô hình phi4-mini gốc, tối đa 6 lượt điều tra và bật cảnh báo.
 
-Giao diện trình bày các bằng chứng liên quan đến phiên được chọn, giúp người dùng kiểm tra cơ sở của kết quả phân tích. Khi có cảnh báo, hệ thống hiển thị kỹ thuật đáng ngờ, nội dung giải thích và khuyến nghị kiểm tra.
+Với log T1, hệ thống xử lý 62 sự kiện, phân thành 7 phiên. Một phiên được kết luận liên quan đến kỹ thuật `T1136.001`, đạt điểm 0,989 sau 5 lượt điều tra trong 86,8 giây. Sáu phiên còn lại không có kết luận tấn công.
 
-### 3.3.3. Quy trình sử dụng giao diện
+Với log Dumpert, hệ thống xử lý 15 sự kiện trong một phiên. Ở lượt 5, dòng L11 bị bộ kiểm chứng từ chối vì không phải dòng dấu vết thực tế. Dựa trên phản hồi này, Agent điều chỉnh sang L2, L4 và L6 ở lượt 6. Các bằng chứng được xác minh và chấp nhận, cho phép hệ thống kết luận `T1003.001` với điểm 0,978 sau 6 lượt, trong 85,0 giây.
 
-Quy trình sử dụng gồm các bước: khởi chạy ứng dụng Streamlit, truy cập giao diện trên trình duyệt, tải lên tệp log `.evtx`, lựa chọn chế độ phân tích, thiết lập tùy chọn điều tra và cảnh báo, sau đó nhấn **Bắt đầu quét**. Khi quá trình hoàn tất, người dùng theo dõi kết quả tổng quan, lựa chọn phiên để xem chi tiết bằng chứng, quá trình điều tra và cảnh báo.
-
-### 3.3.4. Kết quả kiểm thử giao diện
-
-Giao diện được kiểm thử trên máy ở Bảng 3.1, với cấu hình đã khóa (mục 3.2), mô hình phi4-mini gốc, tối đa 6 lượt và bật cảnh báo. Hai tệp log dùng để thử là log T1 và Dumpert, nhằm kiểm tra khả năng lựa chọn tệp log, thiết lập chế độ vòng lặp điều tra, hiển thị kết quả phân tích và theo dõi quá trình xác minh bằng chứng của Agent.
-
-Đối với log T1, hệ thống xử lý 62 sự kiện và phân nhóm thành 7 phiên hoạt động. Kết quả ghi nhận một phiên được kết luận liên quan đến kỹ thuật `T1136.001` với điểm số 0,989. Quá trình điều tra của phiên này sử dụng 5 lượt, thời gian xử lý 86,8 giây. Giao diện thể hiện được kết quả tổng quan và thông tin phiên để người dùng theo dõi, kiểm tra.
-
-Đối với log Dumpert, hệ thống xử lý 15 sự kiện thuộc một phiên hoạt động. Trong quá trình điều tra, tại lượt thứ 5, Agent đưa ra dòng L11 làm bằng chứng nhưng dòng này không phải dòng dấu vết thực tế nên bị từ chối. Ở lượt thứ 6, Agent điều chỉnh lựa chọn thành các dòng L2, L4 và L6. Các dòng bằng chứng được xác minh và chấp nhận, cho phép hệ thống đưa ra kết luận kỹ thuật `T1003.001` với điểm số 0,978. Toàn bộ quá trình sử dụng 6 lượt điều tra, thời gian xử lý 85,0 giây.
-
-Hai trường hợp kiểm thử cho thấy giao diện có thể hiển thị kết quả phân tích, trạng thái điều tra, số lượt thực hiện và thời gian xử lý. Đặc biệt, trường hợp Dumpert minh họa cơ chế kiểm chứng bằng chứng: hệ thống không chấp nhận dòng bằng chứng không hợp lệ và chỉ chấp nhận các dòng dấu vết được xác minh. Điều này giúp hạn chế việc đưa ra kết luận khi cơ sở bằng chứng chưa đáp ứng yêu cầu.
-
-Ngoài phần quét, giao diện có một tab hiển thị bảng kết quả đo cuối đọc từ thư mục `docs/ket-qua/` (Hình 3.9); số liệu của bảng này được phân tích ở mục 3.4.4.
-
-![Tab bảng kết quả đo cuối](hinh-anh/anh-moi/h5.jpg)
-
-*Hình 3.9. Tab "Bảng kết quả đồ án" mở tài liệu đo cuối trên bộ thử*
+Hai trường hợp cho thấy giao diện có thể hiển thị kết quả phân tích và quá trình điều tra. Đặc biệt, thử nghiệm Dumpert minh họa khả năng tiếp nhận phản hồi kiểm chứng, điều chỉnh bằng chứng chưa hợp lệ và chỉ đưa ra kết luận khi các dấu vết được chấp nhận.
 
 ## 3.4. Kết quả thực nghiệm
 
