@@ -147,6 +147,9 @@ Nếu thầy nhắn hạn sớm hơn 20/12 thì dồn mốc lên; nếu muộn h
 
 (Cập nhật cuối tuần.)
 
+- Clip demo có giao diện (K4 quay 17/12, Dũng ghép và thu thuyết minh, Khôi thêm khung giới thiệu và tăng âm lượng 19/12):
+  https://youtu.be/wwV8o710P0s, 3 phút 15 giây, chế độ không công khai.
+
 ## Nội dung ghi phiếu tiến độ
 
 Phiếu tuần 10 (14/12 – 20/12/2026), dự kiến:
