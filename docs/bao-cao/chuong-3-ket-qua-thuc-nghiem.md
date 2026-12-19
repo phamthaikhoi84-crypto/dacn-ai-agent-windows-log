@@ -11,6 +11,8 @@ Hồ sơ thiết kế gồm bốn sơ đồ UML: ca sử dụng, hoạt động,
 
 ### 3.1.1. Sơ đồ ca sử dụng
 
+Sơ đồ ca sử dụng của hệ thống được trình bày tại Hình 3.1.
+
 ![Sơ đồ ca sử dụng](uml/01-ca-su-dung.png)
 
 *Hình 3.1. Sơ đồ ca sử dụng của hệ thống*
@@ -24,6 +26,8 @@ trên chính máy phân tích).
 
 ### 3.1.2. Sơ đồ hoạt động
 
+Quy trình xử lý một phiên qua sáu bước được minh họa tại Hình 3.2.
+
 ![Sơ đồ hoạt động](uml/02-hoat-dong-6-buoc.png)
 
 *Hình 3.2. Sơ đồ hoạt động của quy trình 6 bước trên một phiên*
@@ -35,6 +39,8 @@ từ chối, lý do được trả lại cho SLM để điều tra tiếp trong 
 
 ### 3.1.3. Sơ đồ tuần tự của vòng lặp điều tra
 
+Luồng trao đổi giữa SLM và các công cụ trong vòng lặp điều tra được thể hiện tại Hình 3.3.
+
 ![Sơ đồ tuần tự](uml/03-tuan-tu-dieu-tra.png)
 
 *Hình 3.3. Sơ đồ tuần tự của vòng lặp điều tra (bước 4 và 5)*
@@ -45,6 +51,8 @@ và `tra_mitre` đọc bảng tra viết sẵn trong code. Hai công cụ `lay_l
 Công cụ `ket_luan` chạy bước kiểm chứng: nếu không đạt, SLM nhận lại lý do kèm các dòng dấu vết đúng.
 
 ### 3.1.4. Sơ đồ thành phần
+
+Cấu trúc các thành phần và mối liên hệ giữa những module chính được thể hiện tại Hình 3.4.
 
 ![Sơ đồ thành phần](uml/04-thanh-phan.png)
 
@@ -59,16 +67,18 @@ Hayabusa/Sigma nằm ngoài luồng phát hiện: fine-tune tạo ra mô hình `
 
 ## 3.2. Cài đặt và môi trường thực nghiệm
 
+Cấu hình phần cứng, phần mềm, mô hình và nguồn thu log của môi trường thực nghiệm được trình bày tại Bảng 3.1.
+
 *Bảng 3.1. Môi trường thực nghiệm*
 
 | Thành phần | Cấu hình |
 |---|---|
-| Máy chạy agent và đo | Laptop Lenovo ThinkPad T16 Gen 4, Intel Core Ultra 7 255H, 32 GB RAM; SLM chạy hoàn toàn trên CPU |
+| Máy chạy agent và đo | Máy tính xách tay, Intel Core Ultra 7 255H, RAM 32 GB; SLM chạy hoàn toàn trên CPU |
 | Hệ điều hành | Windows 11 Pro |
 | Phần mềm | Python 3.14.3, DuckDB 1.5.6, thư viện `evtx` đọc file log, Ollama 0.40.21 (phiên bản kiểm tra ngày 9/12/2026), Streamlit 1.68.0 (giao diện) |
 | Mô hình ngôn ngữ | `phi4-mini:latest` (Phi-4-mini, 3,8 tỷ tham số, GGUF Q4_K_M); `phi4mini-tuan8:latest` (bản fine-tune, cùng định dạng); so sánh thêm `qwen3:4b-instruct-2507-q4_K_M`, `llama3.2:3b`, `gemma3:4b` |
 | Thu log | Sysmon với cấu hình chung `config/sysmonconfig-dacn.xml`, PowerShell Script Block Logging (Event ID 4104) |
-| Máy ảo tạo log tấn công | DACN-LAB: Windows 11 Enterprise LTSC, Sysmon 15.22, cùng cấu hình Sysmon |
+| Máy ảo tạo log tấn công | máy ảo thử nghiệm: Windows 11 Enterprise LTSC, Sysmon 15.22, cùng cấu hình Sysmon |
 | Fine-tune | Google Colab, GPU Tesla T4 (khoảng 15 GB VRAM) |
 
 Mã nguồn đặt trong kho GitHub riêng của nhóm (`src/`). Cửa vào chung `src/dacn.py` có năm chế độ: `quet` (quét file
@@ -84,67 +94,55 @@ lượt, luật Startup tắt.
 
 ### 3.3.1. Mục tiêu xây dựng giao diện
 
-Giao diện người dùng được xây dựng nhằm hỗ trợ người sử dụng tương tác với hệ thống phát hiện mối đe dọa trên log Windows mà không cần trực tiếp nhập các câu lệnh Python.
-
-Giao diện cho phép tải lên tệp Windows Event Log (`.evtx`), lựa chọn chế độ phân tích, thực hiện quét và theo dõi kết quả. Sau khi phân tích, người dùng có thể xem thông tin tổng quan, danh sách phiên, bằng chứng, quá trình điều tra và cảnh báo.
-
-Giao diện được xây dựng bằng Python và Streamlit trong tệp `src/giao_dien.py`. Thành phần này đóng vai trò lớp tương tác, gọi chương trình phân tích và hiển thị báo cáo được lưu dưới dạng JSON, không thay thế các thành phần phát hiện và điều tra cốt lõi.
+Giao diện được xây dựng bằng Python và Streamlit trong tệp `src/giao_dien.py`, nhằm hỗ trợ người dùng tương tác với hệ thống phân tích Windows Event Log mà không cần trực tiếp nhập lệnh Python. Người dùng có thể tải tệp `.evtx`, lựa chọn chế độ phân tích, thực hiện quét và theo dõi kết quả. Giao diện đóng vai trò lớp tương tác, hiển thị báo cáo do chương trình phân tích tạo ra, không thay thế các thành phần phát hiện và điều tra cốt lõi.
 
 ### 3.3.2. Các chức năng chính
 
-#### a. Quét log và lựa chọn chế độ phân tích
+Giao diện hỗ trợ tải tệp log `.evtx`, lựa chọn chế độ phân tích không sử dụng SLM hoặc chế độ Agent có vòng lặp điều tra. Người dùng có thể thiết lập số lượt điều tra tối đa, tùy chọn tạo cảnh báo và bắt đầu quét.
 
-Người dùng có thể tải lên tệp `.evtx` và lựa chọn chế độ xử lý. Hệ thống hỗ trợ phân tích không sử dụng SLM hoặc phân tích có vòng lặp điều tra bằng Agent. Ở chế độ vòng lặp, người dùng có thể thiết lập số lượt điều tra tối đa và tùy chọn tạo cảnh báo.
+Tab Báo cáo mẫu cho phép người dùng lựa chọn và đọc các báo cáo có sẵn để tham khảo cách trình bày kết quả phân tích. Chức năng này hỗ trợ người dùng làm quen với cấu trúc báo cáo trước khi thực hiện phân tích log mới.
 
-![Chế độ quét có vòng lặp điều tra](hinh-anh/anh-moi/h1.jpg)
+Giao diện lựa chọn tệp log và các tùy chọn quét được minh họa tại Hình 3.5.
 
-*Hình 3.5. Chọn tệp log T1, chế độ vòng lặp điều tra, tối đa 6 lượt và bật tùy chọn tạo cảnh báo, trước khi quét*
+![Giao diện quét log](hinh-anh/anh-moi/h1.jpg)
 
-#### b. Hiển thị kết quả tổng quan và danh sách phiên
+*Hình 3.5. Giao diện lựa chọn tệp log, chế độ vòng lặp điều tra và tùy chọn cảnh báo.*
 
-Sau khi phân tích hoàn tất, giao diện hiển thị các thông tin tổng quan như số sự kiện được xử lý, số phiên hoạt động, số phiên có kết luận, số phiên chưa xác nhận và số phiên xảy ra lỗi SLM. Người dùng có thể lựa chọn phiên để xem thông tin chi tiết.
+Sau khi quét, hệ thống hiển thị số sự kiện được xử lý, số phiên hoạt động, số phiên có kết luận, số phiên chưa xác nhận và lỗi SLM. Người dùng có thể chọn từng phiên để xem thông tin chi tiết và kết quả phân tích.
+Giao diện cũng cho phép xem các bằng chứng của phiên được chọn và thông tin cảnh báo, gồm kỹ thuật đáng ngờ, giải thích và khuyến nghị kiểm tra.
 
-Ngoài báo cáo của lần quét hiện tại, người dùng có thể mở chức năng báo cáo mẫu để tham khảo cách hệ thống trình bày kết quả phân tích và thông tin các phiên.
+Kết quả tổng quan lần quét log T1 được trình bày tại Hình 3.6.
 
 ![Kết quả tổng quan](hinh-anh/anh-moi/h2.jpg)
 
-*Hình 3.6. Tổng quan lần quét log T1: 62 sự kiện, 7 phiên, một phiên kết luận T1136.001 (điểm 0,989)*
+*Hình 3.6. Tổng quan lần quét log T1: 62 sự kiện, 7 phiên, một phiên kết luận T1136.001 với điểm 0,989.*
 
-![Giao diện báo cáo mẫu](hinh-anh/anh-moi/h3.jpg)
+Ở chế độ Agent, giao diện còn hiển thị quá trình điều tra, số lượt thực hiện, thời gian xử lý và kết quả kiểm chứng bằng chứng.
 
-*Hình 3.7. Tab "Báo cáo mẫu" mở báo cáo có sẵn của log T1 (chế độ vòng lặp điều tra)*
+Quá trình SLM điều chỉnh bằng chứng trên log Dumpert được minh họa tại Hình 3.7.
 
-#### c. Xem chi tiết phiên và quá trình điều tra
+![Quá trình điều tra Dumpert](hinh-anh/anh-moi/h4.jpg)
 
-Đối với từng phiên, giao diện trình bày thông tin liên quan và kết quả phân tích. Ở chế độ vòng lặp điều tra, người dùng có thể theo dõi số lượt Agent thực hiện, thời gian xử lý, kết quả từng lượt và phần giải thích.
+*Hình 3.7. Trên log Dumpert, bằng chứng L11 ở lượt 5 bị từ chối; Agent điều chỉnh thành L2, L4 và L6 ở lượt 6. Kết quả T1003.001 được xác minh với điểm 0,978.*
 
-![Quá trình điều tra trên log Dumpert](hinh-anh/anh-moi/h4.jpg)
+Ngoài chức năng quét log, giao diện cung cấp tab Bảng kết quả đồ án để xem số liệu đánh giá thực nghiệm.
 
-*Hình 3.8. Quá trình điều tra log Dumpert: lượt 5 bị từ chối do dòng bằng chứng L11 không phải dòng dấu vết thực tế; ở lượt 6, Agent điều chỉnh lựa chọn thành L2, L4 và L6, được hệ thống xác minh và chấp nhận. Kết quả cuối cùng là T1003.001 với điểm số 0,978 sau 6 lượt, trong 85,0 giây*
-
-#### d. Hiển thị bằng chứng và cảnh báo
-
-Giao diện trình bày các bằng chứng liên quan đến phiên được chọn, giúp người dùng kiểm tra cơ sở của kết quả phân tích. Khi có cảnh báo, hệ thống hiển thị kỹ thuật đáng ngờ, nội dung giải thích và khuyến nghị kiểm tra.
-
-### 3.3.3. Quy trình sử dụng giao diện
-
-Quy trình sử dụng gồm các bước: khởi chạy ứng dụng Streamlit, truy cập giao diện trên trình duyệt, tải lên tệp log `.evtx`, lựa chọn chế độ phân tích, thiết lập tùy chọn điều tra và cảnh báo, sau đó nhấn **Bắt đầu quét**. Khi quá trình hoàn tất, người dùng theo dõi kết quả tổng quan, lựa chọn phiên để xem chi tiết bằng chứng, quá trình điều tra và cảnh báo.
-
-### 3.3.4. Kết quả kiểm thử giao diện
-
-Giao diện được kiểm thử trên máy ở Bảng 3.1, với cấu hình đã khóa (mục 3.2), mô hình phi4-mini gốc, tối đa 6 lượt và bật cảnh báo. Hai tệp log dùng để thử là log T1 và Dumpert, nhằm kiểm tra khả năng lựa chọn tệp log, thiết lập chế độ vòng lặp điều tra, hiển thị kết quả phân tích và theo dõi quá trình xác minh bằng chứng của Agent.
-
-Đối với log T1, hệ thống xử lý 62 sự kiện và phân nhóm thành 7 phiên hoạt động. Kết quả ghi nhận một phiên được kết luận liên quan đến kỹ thuật `T1136.001` với điểm số 0,989. Quá trình điều tra của phiên này sử dụng 5 lượt, thời gian xử lý 86,8 giây. Giao diện thể hiện được kết quả tổng quan và thông tin phiên để người dùng theo dõi, kiểm tra.
-
-Đối với log Dumpert, hệ thống xử lý 15 sự kiện thuộc một phiên hoạt động. Trong quá trình điều tra, tại lượt thứ 5, Agent đưa ra dòng L11 làm bằng chứng nhưng dòng này không phải dòng dấu vết thực tế nên bị từ chối. Ở lượt thứ 6, Agent điều chỉnh lựa chọn thành các dòng L2, L4 và L6. Các dòng bằng chứng được xác minh và chấp nhận, cho phép hệ thống đưa ra kết luận kỹ thuật `T1003.001` với điểm số 0,978. Toàn bộ quá trình sử dụng 6 lượt điều tra, thời gian xử lý 85,0 giây.
-
-Hai trường hợp kiểm thử cho thấy giao diện có thể hiển thị kết quả phân tích, trạng thái điều tra, số lượt thực hiện và thời gian xử lý. Đặc biệt, trường hợp Dumpert minh họa cơ chế kiểm chứng bằng chứng: hệ thống không chấp nhận dòng bằng chứng không hợp lệ và chỉ chấp nhận các dòng dấu vết được xác minh. Điều này giúp hạn chế việc đưa ra kết luận khi cơ sở bằng chứng chưa đáp ứng yêu cầu.
-
-Ngoài phần quét, giao diện có một tab hiển thị bảng kết quả đo cuối đọc từ thư mục `docs/ket-qua/` (Hình 3.9); số liệu của bảng này được phân tích ở mục 3.4.4.
+Tab Bảng kết quả đồ án hiển thị kết quả đo cuối được minh họa tại Hình 3.8.
 
 ![Tab bảng kết quả đo cuối](hinh-anh/anh-moi/h5.jpg)
 
-*Hình 3.9. Tab "Bảng kết quả đồ án" mở tài liệu đo cuối trên bộ thử*
+*Hình 3.8. Tab Bảng kết quả đồ án hiển thị kết quả đo cuối trên bộ thử.*
+
+### 3.3.3. Kết quả kiểm thử giao diện
+
+Giao diện được kiểm thử trên hai tệp log T1 và Dumpert, sử dụng mô hình phi4-mini gốc, tối đa 6 lượt điều tra và bật cảnh báo.
+
+Với log T1, hệ thống xử lý 62 sự kiện, phân thành 7 phiên. Một phiên được kết luận liên quan đến kỹ thuật `T1136.001`, đạt điểm 0,989 sau 5 lượt điều tra trong 86,8 giây. Sáu phiên còn lại không có kết luận tấn công.
+
+Với log Dumpert, hệ thống xử lý 15 sự kiện trong một phiên. Ở lượt 5, dòng L11 bị bộ kiểm chứng từ chối vì không phải dòng dấu vết thực tế. Dựa trên phản hồi này, Agent điều chỉnh sang L2, L4 và L6 ở lượt 6. Các bằng chứng được xác minh và chấp nhận, cho phép hệ thống kết luận `T1003.001` với điểm 0,978 sau 6 lượt, trong 85,0 giây.
+
+Hai trường hợp cho thấy giao diện có thể hiển thị kết quả phân tích và quá trình điều tra. Đặc biệt, thử nghiệm Dumpert minh họa khả năng tiếp nhận phản hồi kiểm chứng, điều chỉnh bằng chứng chưa hợp lệ và chỉ đưa ra kết luận khi các dấu vết được chấp nhận.
+
 
 ## 3.4. Kết quả thực nghiệm
 
@@ -154,10 +152,10 @@ Cách gán nhãn và cách tính chỉ số (Precision, Recall, F1, tỷ lệ b�
 trong chương này đo trên bốn bộ dữ liệu:
 
 - **Bộ phát triển:** 21 phiên tấn công thuộc 5 kỹ thuật, tạo bằng Atomic Red Team trên máy ảo (đã lọc bỏ các tiến
-  trình mà công cụ tự sinh thêm ở đầu phiên), cùng 3.099 phiên bình thường từ log của Dũng và log tuần 1 của Thiên. Bộ
+  trình mà công cụ tự sinh thêm ở đầu phiên), cùng 3.099 phiên bình thường từ nguồn log A và nguồn log B tuần 1. Bộ
   này dùng để chỉnh agent nên chỉ để so sánh các cách làm với nhau, không dùng để báo cáo hiệu năng.
-- **Bộ thử cố định:** 29 phiên tấn công từ 19 file của EVTX-ATTACK-SAMPLES, cùng 3.290 phiên bình thường (Thiên tuần
-  3: 807, Thiên tuần 4: 1.704, máy Khôi 7 ngày: 779). Đây là số liệu chính thức. Bộ thử đã được đo ở tuần 5–6 với cấu
+- **Bộ thử cố định:** 29 phiên tấn công từ 19 file của EVTX-ATTACK-SAMPLES, cùng 3.290 phiên bình thường (nguồn log B tuần
+  3: 807, nguồn log B tuần 4: 1.704, máy thuộc nguồn log C 7 ngày: 779). Đây là số liệu chính thức. Bộ thử đã được đo ở tuần 5–6 với cấu
   hình cũ; riêng cấu hình khóa chỉ đo một lần, ngày 3/12/2026.
 - **Máy lạ thứ hai:** 1.332 phiên bình thường từ laptop của một người ngoài nhóm (25/11 – 3/12/2026). Trước khi đo,
   không thành viên nào xem log này.
@@ -168,6 +166,8 @@ trong chương này đo trên bốn bộ dữ liệu:
 
 Tuần 6, nhóm chạy cùng một bộ thử với bốn mô hình thuộc bốn họ khác nhau, ở chế độ hỏi SLM một lần (chưa có vòng lặp
 điều tra), commit `1c7211a`. Dòng "Không SLM" là agent chỉ dùng luật và dấu vết.
+
+Kết quả so sánh bốn mô hình trên bộ thử tuần 6 được tổng hợp tại Bảng 3.2.
 
 *Bảng 3.2. So sánh bốn SLM trên bộ thử (tuần 6, 29 phiên tấn công, 3.290 phiên bình thường)*
 
@@ -182,7 +182,7 @@ Tuần 6, nhóm chạy cùng một bộ thử với bốn mô hình thuộc bố
 Không mô hình nào phát hiện được nhiều phiên hơn chế độ không SLM, và không chế độ nào kết luận sai mã kỹ thuật. Các
 mô hình làm giảm báo nhầm, nhưng khi xem từng phiên thì phần giảm này chủ yếu do SLM chọn một ứng viên thiếu dấu vết
 rồi bị bước kiểm chứng chặn lại, chứ không phải do SLM nhận ra hoạt động bình thường. Ví dụ, ở 9 phiên của phần mềm
-Lenovo và Defender trên máy Khôi, phi4-mini đều chọn T1070.001, một ứng viên không có dấu vết. phi4-mini và gemma3 cho
+Lenovo và Defender trên máy thuộc nguồn log C, phi4-mini đều chọn T1070.001, một ứng viên không có dấu vết. phi4-mini và gemma3 cho
 kết quả gần như nhau. Nhóm chọn phi4-mini làm mô hình chính để xây vòng lặp điều tra và để fine-tune.
 
 ### 3.4.3. Fine-tune phi4-mini và vòng lặp điều tra trên bộ phát triển
@@ -192,6 +192,8 @@ Splunk Attack Data. Tham số huấn luyện: r = 16, alpha = 32, 3 epoch, learn
 giảm từ 0,342 xuống 0,029 rồi 0,009. Thời gian huấn luyện khoảng 45 phút, VRAM cấp phát cao nhất là 8,74 GB. Adapter
 sau khi gộp vào mô hình gốc được chuyển sang GGUF Q4_K_M và nạp vào Ollama với tên `phi4mini-tuan8`. Bộ dữ liệu
 fine-tune không có mẫu BÌNH THƯỜNG: các mẫu bình thường lấy được từ log của nhóm có lẫn phiên tấn công thật nên đã bị bỏ.
+
+Kết quả so sánh phi4-mini trước và sau fine-tune trên bộ phát triển được trình bày tại Bảng 3.3.
 
 *Bảng 3.3. phi4-mini trước và sau fine-tune trên bộ phát triển (21 phiên tấn công, 3.099 phiên bình thường)*
 
@@ -204,12 +206,11 @@ fine-tune không có mẫu BÌNH THƯỜNG: các mẫu bình thường lấy đ�
 | Vòng lặp, fine-tune | 12/21 | 0,26% (8) | 0,600 | 0,571 | 0,585 | 101,8 (5,5 lượt) |
 | Sigma (Hayabusa) | 15/21 (2 sai mã) | 5,00% (155) | 0,087 | 0,714 | 0,155 | – |
 
-Fine-tune làm mô hình trả lời đúng định dạng và dám kết luận hơn: ở cùng cách hỏi một lần, số phiên đúng tăng từ 1 lên
-12. Tuy vậy, bản fine-tune cho kết quả trùng với chế độ không SLM ở 3.150/3.152 phiên khi chạy vòng lặp. Mọi phiên tấn
-công nó bắt được đều là những phiên mà luật và dấu vết đã bắt sẵn. Mô hình học đúng quy tắc mà dữ liệu dạy nó, tức
-"chọn ứng viên đủ dấu vết", chứ chưa học được cách phân biệt tấn công với hoạt động bình thường.
+Fine-tune làm mô hình trả lời đúng định dạng và dám kết luận hơn: ở cùng cách hỏi một lần, số phiên đúng tăng từ 1 lên 12. Các tài liệu phân tích trong giai đoạn phát triển ghi nhận bản fine-tune có hành vi gần với chế độ không SLM ở chế độ vòng lặp. Tuy nhiên, dữ liệu phiên chi tiết của lần đánh giá này hiện không còn đầy đủ để tái kiểm tra tỷ lệ trùng khớp, vì vậy không sử dụng tỷ lệ 3.150/3.152 làm kết quả định lượng. Kết quả bộ thử cố định ở mục 3.4.4 được dùng làm căn cứ đánh giá chính thức.
 
 ### 3.4.4. Đo cuối trên bộ thử và so sánh với Sigma
+
+Kết quả đo cuối trên bộ thử với cấu hình khóa được tổng hợp tại Bảng 3.4.
 
 *Bảng 3.4. Đo cuối trên bộ thử, cấu hình khóa (29 phiên tấn công, 3.290 phiên bình thường)*
 
@@ -223,6 +224,8 @@ công nó bắt được đều là những phiên mà luật và dấu vết đ
 Mẫu thử nhỏ, nên khoảng tin cậy 95% (phương pháp Wilson) còn rộng: recall 7/29 nằm trong khoảng 12–42%, recall 6/29
 trong khoảng 10–38%. Khi tính cả các file đã dùng để chỉnh agent (32 phiên tấn công, 5.863 phiên bình thường), thứ tự
 các cách vẫn như cũ: Sigma đúng 16/32 với F1 0,098, còn agent có F1 từ 0,239 đến 0,275.
+
+Số phiên phát hiện đúng và vị trí bỏ sót theo từng kỹ thuật được trình bày tại Bảng 3.5.
 
 *Bảng 3.5. Phát hiện đúng theo kỹ thuật trên bộ thử*
 
@@ -246,8 +249,8 @@ Có bốn điểm chính:
    T1003.001, ứng viên đủ dấu vết. Kết luận bị từ chối liên tục cho tới khi hết lượt.
 3. **Báo nhầm giảm (18 → 16 → 5) đi qua cùng một cơ chế.** Ở 13 phiên bình thường, bản fine-tune chọn một ứng viên
    thiếu dấu vết; bước kiểm chứng từ chối, hai lượt cuối SLM lặp lại đúng kết luận đó, phiên kết thúc ở trạng thái
-   CHƯA XÁC NHẬN. Không lần nào SLM trả lời BÌNH THƯỜNG. Kết luận sai mã bằng 0 ở cả ba chế độ.
-4. **So với Sigma:** Sigma bắt được nhiều hơn (15/29 so với 7/29), nhất là ở T1547.001 và T1105, vì mỗi luật Sigma xét
+   CHƯA XÁC NHẬN. Không lần nào SLM trả lời BÌNH THƯỜNG. Trong ba chế độ của Agent, không có trường hợp nào kết luận sai mã kỹ thuật.
+4. **So với Sigma:** Sigma phát hiện đúng nhiều phiên tấn công hơn (15/29 so với 7/29), nhất là ở T1547.001 và T1105, vì mỗi luật Sigma xét
    từng sự kiện riêng lẻ. Đổi lại, Sigma báo nhầm 149 phiên, gấp khoảng 8 lần chế độ không SLM và khoảng 30 lần bản fine-tune, nên F1 của agent cao hơn
    (0,259–0,300 so với 0,155).
 
@@ -265,6 +268,8 @@ chứng, nhưng SLM kết luận tấn công ở hai phiên và hết lượt �
 vào danh sách ứng viên và ngữ cảnh, không phụ thuộc vào việc lệnh đó có hại hay không.
 
 ### 3.4.6. Phân tích lỗi theo kỹ thuật và Event ID
+
+Các trường hợp báo nhầm theo kỹ thuật và hoạt động hợp lệ gây ra được tổng hợp tại Bảng 3.6.
 
 *Bảng 3.6. Báo nhầm theo kỹ thuật trên log bình thường chưa dùng để chỉnh (4.622 phiên, gồm bộ thử và máy lạ thứ hai)*
 
@@ -284,7 +289,7 @@ và T1003.001. Điều này khớp với việc bản fine-tune gần như bỏ 
 ### 3.4.7. Theo dõi trực tiếp
 
 Chế độ theo dõi trực tiếp đọc kênh Sysmon và PowerShell 4104 của chính máy đang chạy, chu kỳ 3 giây. Nhóm chạy chế độ
-này liên tục 21,1 giờ trên máy Khôi (26/11/2026), ở chế độ không SLM, có bật luật Startup. Đây là cấu hình của tuần 7,
+này liên tục 21,1 giờ trên máy thuộc nguồn log C (26/11/2026), ở chế độ không SLM, có bật luật Startup. Đây là cấu hình của tuần 7,
 không phải cấu hình khóa. Trong thời gian đó, agent đọc 16.581 sự kiện Sysmon và 59 sự kiện 4104, theo dõi 502 phiên,
 và đưa ra đúng 1 kết luận: chính lần thử ghi file vào thư mục Startup có chủ đích, báo sau 7,8 giây. Agent không có
 kết luận sai nào trên 501 phiên dùng máy bình thường. Theo quy tắc ba, cận trên của khoảng tin cậy 95% cho tỷ lệ báo
@@ -303,9 +308,11 @@ cả 7 bước. Agent tự ghi chú bước "đi lùi" từ giai đoạn Xóa d�
 bản, không phải lỗi. Vì mới có một log chuỗi do nhóm tự tạo, kết quả này chỉ cho thấy phần nối chuỗi chạy đúng, chưa
 đo được tỷ lệ đúng.
 
+Kết quả nối chuỗi tấn công trên log T1 được minh họa tại Hình 3.9.
+
 ![Kết quả nối chuỗi trên log T1](../hinh/tuan7-k2-chuoi-t1-khong-slm.png)
 
-*Hình 3.10. Chuỗi tấn công agent nối được trên log T1*
+*Hình 3.9. Chuỗi tấn công agent nối được trên log T1*
 
 ### 3.4.9. Demo vòng lặp điều tra
 
@@ -318,9 +325,11 @@ phút 40 giây (https://youtu.be/6STfGPau76Q).
 - **Log Dumpert:** ở lượt 5, SLM kết luận T1003.001 nhưng dẫn sai dòng bằng chứng. Bước kiểm chứng từ chối và chỉ ra
   các dòng dấu vết đúng (Event 10 mở bộ nhớ lsass.exe với toàn quyền). Ở lượt 6, SLM sửa lại và kết luận đúng.
 
+Kết quả kết luận và cảnh báo của agent trong quá trình demo được minh họa tại Hình 3.10.
+
 ![Lượt 4–5, kết luận và cảnh báo trên log T1](../hinh/demo-t1-2.png)
 
-*Hình 3.11. Kết luận và cảnh báo của agent trên log T1*
+*Hình 3.10. Kết luận và cảnh báo của agent trên log T1*
 
 Demo cho thấy vòng lặp điều tra chạy đúng thiết kế và bước kiểm chứng bắt được lỗi của SLM mà không cần người can
 thiệp. Demo cũng cho thấy các hạn chế: phi4-mini còn phí lượt, mỗi phiên chỉ kết luận một kỹ thuật (phiên T1 còn chứa
@@ -329,7 +338,7 @@ T1105, T1003.001 và T1547.001 nhưng agent chỉ báo T1136.001), và câu gi�
 ## 3.5. Tổng hợp kết quả
 
 Agent tự viết chạy được trọn quy trình 6 bước trên laptop không có GPU, với ba cách chạy và báo cáo kèm bằng chứng.
-Bước kiểm chứng giữ kết luận sai mã ở mức 0 trong mọi lần đo. So với Sigma, agent báo nhầm ít hơn nhiều nhưng bỏ sót
+Bước kiểm chứng không để xảy ra trường hợp kết luận sai mã kỹ thuật trong ba chế độ Agent. Riêng Sigma (Hayabusa) có một trường hợp sai mã. So với Sigma, agent báo nhầm ít hơn nhiều nhưng bỏ sót
 nhiều hơn, và điểm nghẽn là bước so khớp chuỗi. Trên cả bộ phát triển lẫn bộ thử, SLM (gốc hay fine-tune) không phát
 hiện thêm được phiên tấn công nào so với luật và dấu vết. Phần cải thiện F1 có được là do báo nhầm giảm qua cơ chế
 kiểm chứng và giới hạn lượt. Câu trả lời đầy đủ cho câu hỏi nghiên cứu và các hạn chế được trình bày ở Chương 4.
