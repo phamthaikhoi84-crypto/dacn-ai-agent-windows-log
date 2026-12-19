@@ -247,7 +247,7 @@ lượt 5 dẫn sai dòng bằng chứng nên bị bước kiểm chứng từ c
 trên giao diện ở mục 3.3). Demo cho thấy bước kiểm chứng bắt được lỗi của SLM mà không cần người can thiệp, đồng thời
 cho thấy các hạn chế: phi4-mini còn phí lượt, mỗi phiên chỉ kết luận một kỹ thuật (phiên T1 còn chứa T1105, T1003.001
 và T1547.001 nhưng agent chỉ báo T1136.001), và câu giải thích cảnh báo do SLM viết còn sai chi tiết nhỏ. Video demo có giao diện (tuần 10):
-https://youtu.be/wwV8o710P0s; video tuần 8 chạy bằng dòng lệnh: https://youtu.be/6STfGPau76Q.
+https://youtu.be/DxSfIzdo0JE; video tuần 8 chạy bằng dòng lệnh: https://youtu.be/6STfGPau76Q.
 
 ## 3.5. Tổng hợp kết quả
 

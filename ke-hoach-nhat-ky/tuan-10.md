@@ -147,8 +147,8 @@ Nếu thầy nhắn hạn sớm hơn 20/12 thì dồn mốc lên; nếu muộn h
 
 (Cập nhật cuối tuần.)
 
-- Clip demo có giao diện (K4 quay 17/12, Dũng ghép và thu thuyết minh, Khôi thêm khung giới thiệu và tăng âm lượng 19/12):
-  https://youtu.be/wwV8o710P0s, 3 phút 15 giây, chế độ không công khai.
+- Clip demo có giao diện (K4 quay 17/12, Dũng ghép, thu thuyết minh, thêm khung giới thiệu, bản chính 19/12):
+  https://youtu.be/DxSfIzdo0JE, 3 phút 18 giây, chế độ không công khai.
 
 ## Nội dung ghi phiếu tiến độ
 

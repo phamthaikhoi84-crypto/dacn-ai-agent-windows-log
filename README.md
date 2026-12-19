@@ -10,7 +10,7 @@
 
 Giảng viên hướng dẫn: ...
 
-**Video demo có giao diện (tuần 10):** https://youtu.be/wwV8o710P0s (3 phút 15 giây, có thuyết minh): quét log T1 và Dumpert trên giao diện Streamlit, bước kiểm chứng từ chối bằng chứng sai ở lượt 5 và nhận ở lượt 6.
+**Video demo có giao diện (tuần 10):** https://youtu.be/DxSfIzdo0JE (3 phút 18 giây, có thuyết minh): quét log T1 và Dumpert trên giao diện Streamlit, bước kiểm chứng từ chối bằng chứng sai ở lượt 5 và nhận ở lượt 6.
 
 **Video demo tuần 8 (dòng lệnh):** https://youtu.be/6STfGPau76Q (12 phút 40 giây, có thuyết minh): agent điều tra hai log tấn công từng bước, bước kiểm chứng bắt lỗi của mô hình ngôn ngữ, kết quả đo cuối so với Sigma. Kịch bản và lệnh chạy lại: `docs/demo.md`.
 
