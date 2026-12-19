@@ -13,20 +13,19 @@ So với 6 mục tiêu đề ra ở Chương 1 (mục 1.3.2):
    thành: toàn bộ 6 bước (Chương 2, mục 2.5) và các công cụ điều tra đều
    tự viết, gọi thẳng Ollama.
 4. **Xây dựng bước kiểm chứng bắt buộc bằng dấu vết log** — hoàn thành
-   (bước 5, Chương 2 mục 2.5.2): kết luận sai mã kỹ thuật = 0 ở mọi chế độ
+   (bước 5, Chương 2 mục 2.5.2): không có trường hợp kết luận sai mã kỹ thuật ở ba chế độ Agent
    đo trên bộ thử chính thức (mục 4.2 dưới đây).
 5. **Nối các phát hiện rời rạc thành chuỗi tấn công** — đã xây dựng
    (`src/chuoi_tan_cong.py`) và thử nghiệm bước đầu trên một log tấn công
    nhiều giai đoạn; kết quả định lượng cụ thể trình bày ở Chương 3.
-6. **So sánh 4 mô hình nhỏ thuộc 4 họ khác nhau, trước/sau fine-tune** —
+6. **So sánh bốn mô hình ngôn ngữ nhỏ thuộc bốn họ khác nhau và thực nghiệm fine-tune Phi-4-mini** —
    hoàn thành: tuần 6 đã so sánh đủ 4 mô hình (phi4-mini, qwen3, llama3.2,
    gemma3) trên bộ thử, không mô hình nào phát hiện nhiều hơn chế độ không
    dùng SLM (không SLM 7/29, phi4-mini 6/29, qwen3 7/29, llama3.2 6/29,
    gemma3 6/29). Phần so sánh trước/sau fine-tune thực hiện trên phi4-mini
    — mô hình được chọn để fine-tune (Chương 2, mục 2.4).
 
-Như vậy 5/6 mục tiêu đã hoàn thành đầy đủ; mục tiêu 5 (nối chuỗi tấn công)
-hoàn thành ở mức thử nghiệm bước đầu, kết quả định lượng để ở Chương 3.
+Như vậy, các mục tiêu 1–4 và 6 đã hoàn thành; mục tiêu 5 (nối chuỗi tấn công) đã được triển khai và thử nghiệm bước đầu. Kết quả định lượng được trình bày ở Chương 3.
 
 ## 4.2. Trả lời câu hỏi nghiên cứu cốt lõi
 
@@ -61,7 +60,7 @@ phiên thành "chưa xác nhận" thay vì "kết luận". Không có lần nào
 trả lời BÌNH_THƯỜNG.
 
 Điểm mạnh duy nhất được xác nhận: bước kiểm chứng (bước 5) làm đúng việc
-của nó — **kết luận sai mã kỹ thuật = 0 ở cả ba chế độ** trên bộ thử. Trên
+của nó — **không có trường hợp kết luận sai mã kỹ thuật ở ba chế độ Agent** trên bộ thử. Trên
 log của một máy hoàn toàn chưa ai xem trước (máy lạ thứ hai,
 `docs/ket-qua/tuan8-k6-may-la-thu-hai.md`, 1.332 phiên trong 8 ngày),
 báo nhầm cũng giảm dần qua ba chế độ (5 → 3 → 2), nhưng bằng đúng cơ chế
@@ -69,8 +68,7 @@ trên, không phải SLM nhận ra bình thường — bằng chứng rõ nhất
 **cùng một lệnh PowerShell** làm bằng chứng nhưng SLM kết luận khác nhau
 giữa các phiên.
 
-So với Sigma/Hayabusa: Sigma bắt được nhiều kỹ thuật hơn (15/29 so với
-7/29) nhưng báo nhầm nhiều hơn hẳn (149 phiên so với 18/16/5), nên F1 của
+So với Sigma/Hayabusa: Sigma phát hiện đúng nhiều phiên tấn công hơn (15/29 so với 7/29) nhưng báo nhầm nhiều hơn hẳn (149 phiên so với 18/16/5), nên F1 của
 agent (0,259–0,300) vẫn cao hơn Sigma (0,155). Phần Sigma vượt trội nằm ở
 hai kỹ thuật T1547.001 và T1105: agent bị chặn ngay ở bước so khớp chuỗi
 (bước 2) vì mẫu chuỗi học được chưa khớp biến thể trong bộ thử, chưa kịp

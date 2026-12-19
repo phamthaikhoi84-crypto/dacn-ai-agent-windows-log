@@ -1,4 +1,4 @@
-﻿# Chương 2. Cơ sở lý thuyết
+# Chương 2. Cơ sở lý thuyết
 
 ## 2.1. Sysmon và các sự kiện log sử dụng
 
@@ -187,9 +187,9 @@ thể (cấu hình, số liệu loss, VRAM) trình bày ở Chương 3.
 
 Một dòng log Sysmon chỉ ghi lại một hành động đơn lẻ, ví dụ "cmd.exe chạy rundll32.exe". Theo góp ý của giảng viên
 hướng dẫn ở tuần 1, đề tài coi **hành vi** là một chuỗi hành động có thứ tự. Các hành động trong cùng một hành vi phải
-thỏa đồng thời các điều kiện ở bảng dưới.
+thỏa đồng thời các điều kiện được tổng hợp tại Bảng 2.1.
 
-*Bảng 2.x. Điều kiện để các sự kiện thuộc cùng một hành vi*
+*Bảng 2.1. Điều kiện để các sự kiện thuộc cùng một hành vi*
 
 | Điều kiện | Cách xác định trong log |
 |---|---|
@@ -207,9 +207,9 @@ thống với các giá trị khác.
 Trước khi xét, log được đọc và chuẩn hóa về một bảng chung `su_kien` trong DuckDB gồm 14 cột (`src/doc_log.py`), trong
 đó có thời gian, Event ID, máy, tiến trình thực hiện, tiến trình cha, dòng lệnh, người dùng, `LogonId`, đối tượng bị
 tác động và quyền truy cập. Nguồn log là file `.evtx` đã xuất, hoặc sự kiện mới đọc thẳng từ kênh nhật ký khi theo dõi
-trực tiếp. Sau đó mỗi phiên đi qua 6 bước:
+trực tiếp. Sau đó, agent xử lý phiên theo quy trình 6 bước được trình bày tại Bảng 2.2. Tùy kết quả kiểm tra, phiên có thể dừng sớm ở bước 2 hoặc bước 3; bước 6 chỉ được bật khi trình diễn.
 
-*Bảng 2.x. Quy trình 6 bước của agent*
+*Bảng 2.2. Quy trình 6 bước của agent*
 
 | Bước | Nội dung | Ai thực hiện |
 |---|---|---|
@@ -270,7 +270,9 @@ SLM không được báo trước phiên có đủ dấu vết hay không, mà p
 gồm lời giải thích ngắn (`giai_thich`, tối đa 300 ký tự), tên hành động và tham số. Khuôn JSON được ép bằng tham số
 `format` của Ollama (mục 2.3).
 
-*Bảng 2.x. Năm công cụ của vòng lặp điều tra*
+Các công cụ SLM có thể sử dụng trong vòng lặp điều tra và nhiệm vụ tương ứng do Python thực hiện được tổng hợp tại Bảng 2.3.
+
+*Bảng 2.3. Năm công cụ của vòng lặp điều tra*
 
 | Công cụ | Python làm gì |
 |---|---|
@@ -291,6 +293,7 @@ Vòng lặp chạy tối đa 6 lượt. Các cơ chế tự chặn lỗi đượ
 Hết 6 lượt mà chưa có kết luận qua kiểm chứng thì phiên được ghi CHƯA XÁC NHẬN; Ollama lỗi thì ghi riêng là SLM LỖI. Ở
 chế độ không SLM, bước 4 được thay bằng quy tắc "chọn ứng viên có điểm cao nhất trong số các ứng viên đủ dấu vết", rồi
 vẫn đi qua bước 5.
+Kết quả xử lý mỗi phiên được phân thành bốn trạng thái: `BINH_THUONG` (bình thường), `KET_LUAN` (đã kết luận kỹ thuật), `CHUA_XAC_NHAN` (chưa đủ căn cứ kết luận) và `LOI_SLM` (lỗi khi gọi mô hình ngôn ngữ nhỏ).
 
 **Bước 5 – Kiểm chứng.** Một kết luận chỉ được chấp nhận khi thỏa đồng thời ba điều kiện:
 
@@ -315,9 +318,9 @@ chuỗi tấn công theo các giai đoạn ở mục 1.3.3 (`src/chuoi_tan_cong.
 
 ### 2.5.3. Cách đo kết quả
 
-Agent được đo theo đơn vị phiên (`src/danh_gia.py`), với các định nghĩa ở bảng dưới.
+Agent được đo theo đơn vị phiên (`src/danh_gia.py`), với các định nghĩa được trình bày tại Bảng 2.4.
 
-*Bảng 2.x. Định nghĩa các loại kết quả khi đo*
+*Bảng 2.4. Định nghĩa các loại kết quả khi đo*
 
 | Ký hiệu | Định nghĩa |
 |---|---|
@@ -369,8 +372,7 @@ T1547.001 7, T1105 6, T1003.001 5, T1070.001 3, T1136.001 1.
 
 Bộ dữ liệu không có mẫu BINH_THUONG. Bản đầu từng gán BINH_THUONG cho các phiên đủ dấu vết nhưng không khớp chuỗi tấn
 công đã biết. Khi kiểm tra lại, các phiên này lẫn cả tấn công thật (mimikatz đọc lsass, cài Invoke-AtomicRedTeam) và
-rất nhiều lệnh `-EncodedCommand`, nên nhóm bỏ. Log bình thường của nhóm lại gần như không có phiên nào đủ dấu vết (log
-của Dũng: 1/353 phiên), nên không lấy thêm được mẫu.
+rất nhiều lệnh `-EncodedCommand`, nên nhóm bỏ. Log bình thường của nhóm lại gần như không có phiên nào đủ dấu vết (nguồn log A: 1/353 phiên), nên không lấy thêm được mẫu.
 
 Mô hình được fine-tune bằng QLoRA 4-bit (mục 2.4) trên Phi-4-mini-instruct, với LoRA hạng r = 16, alpha = 32, gắn vào
 các lớp `qkv_proj`, `o_proj`, `gate_up_proj`, `down_proj`; 3 epoch, learning rate 2e-4, trên GPU Tesla T4 của Google
@@ -389,16 +391,18 @@ tốt hơn luật và dấu vết hay không. Từ đó, nhóm chỉ làm sâu v
 
 ### 2.6.1. Nguồn dữ liệu
 
-*Bảng 2.x. Các nguồn dữ liệu và mục đích sử dụng*
+Các nguồn dữ liệu được sử dụng trong quá trình xây dựng, huấn luyện và đánh giá hệ thống được tổng hợp tại Bảng 2.5.
+
+*Bảng 2.5. Các nguồn dữ liệu và mục đích sử dụng*
 
 | Nguồn | Nội dung | Dùng để |
 |---|---|---|
 | Splunk Attack Data (Splunk, truy cập 2026) | Log Sysmon/PowerShell của các kỹ thuật tấn công đã mô phỏng, có nhãn ATT&CK | Huấn luyện mẫu chuỗi; sinh dữ liệu fine-tune |
 | EVTX-ATTACK-SAMPLES (Bousseaden, truy cập 2026) | File `.evtx` mẫu của nhiều kỹ thuật tấn công | Bộ thử cố định, tách riêng khỏi huấn luyện |
-| Atomic Red Team (Red Canary, truy cập 2026) chạy trên máy ảo DACN-LAB, cộng các lệnh gõ tay | Tấn công do nhóm tự tạo | Bộ phát triển |
+| Atomic Red Team (Red Canary, truy cập 2026) chạy trên máy ảo thử nghiệm, cộng các lệnh gõ tay | Tấn công do nhóm tự tạo | Bộ phát triển |
 | Máy của 3 thành viên | Log dùng máy hằng ngày, Sysmon và Script Block Logging theo cùng một cấu hình | Học lớp bình thường; bộ phát triển; đo báo nhầm |
 | Laptop của một người ngoài nhóm (máy lạ thứ hai) | 1.332 phiên trong 8 ngày | Chỉ để đo báo nhầm ở lần đo cuối |
-| Log chuỗi T1 (máy ảo DACN-LAB) | 62 sự kiện theo một kịch bản tấn công nhiều giai đoạn | Thử nối chuỗi và demo |
+| Log chuỗi T1 (máy ảo thử nghiệm) | 62 sự kiện theo một kịch bản tấn công nhiều giai đoạn | Thử nối chuỗi và demo |
 
 Đề cương dự kiến dùng thêm OTRF Security Datasets. Thực tế ở tuần 2 nhóm chỉ đọc phần metadata của kho này để đếm độ
 phủ kỹ thuật, không tải và không dùng log nào của OTRF.
@@ -414,9 +418,9 @@ quả mà agent trả về.
 ### 2.6.3. Dữ liệu huấn luyện
 
 Từ 64 file Splunk Attack Data có nhãn, 45 file cho ra chuỗi dùng được, tổng cộng 292 chuỗi. Sau khi bỏ các chuỗi trùng
-nhau trong cùng một file còn 128 chuỗi, phân bố như bảng dưới.
+nhau trong cùng một file còn 128 chuỗi, phân bố như trình bày tại Bảng 2.6.
 
-*Bảng 2.x. Dữ liệu huấn luyện mẫu chuỗi*
+*Bảng 2.6. Dữ liệu huấn luyện mẫu chuỗi*
 
 | Kỹ thuật | Số file | Số chuỗi |
 |---|---|---|
@@ -430,20 +434,20 @@ nhau trong cùng một file còn 128 chuỗi, phân bố như bảng dưới.
 | T1547.001 | 3 | 13 |
 
 Hai kỹ thuật T1070.001 và T1136.001 chỉ có 3 chuỗi huấn luyện, nên số đo liên quan tới hai kỹ thuật này chưa đáng tin.
-Lớp bình thường học từ 603 phiên đầu (60%) trong log bình thường của máy Thiên, cắt thành 6.608 cửa sổ. Lớp này chỉ
+Lớp bình thường học từ 603 phiên đầu (60%) trong log bình thường của máy thuộc nguồn log B, cắt thành 6.608 cửa sổ. Lớp này chỉ
 đếm những đoạn ký hiệu từng xuất hiện trong chuỗi tấn công; vì vậy file mô hình đưa lên GitHub không mang tên tiến
 trình riêng của máy dùng để thu log.
 
 ### 2.6.4. Bộ phát triển
 
-Vì không được đụng vào bộ thử khi còn đang chỉnh code, nhóm tự tạo dữ liệu tấn công trên máy ảo DACN-LAB (Windows 11
+Vì không được đụng vào bộ thử khi còn đang chỉnh code, nhóm tự tạo dữ liệu tấn công trên máy ảo thử nghiệm (Windows 11
 Enterprise LTSC, Sysmon 15.22, cùng cấu hình Sysmon với máy thật). Bộ phát triển chính gồm 21 test hợp lệ của Atomic
 Red Team: T1136.001 ×4, T1547.001 ×5, T1053.005 ×5, T1059.001 ×4, T1105 ×3. Khi chạy, có 6/27 test bị Windows Defender
 chặn. Nhóm phát hiện công cụ chạy test tự sinh thêm tiến trình `hostname.exe` rồi `whoami.exe` ở đầu mọi phiên, làm
 điểm so khớp chuỗi cao giả tạo, nên đã lọc bỏ hai sự kiện này khỏi bản sao log dùng để đo. Ngoài ra, nhóm gõ tay thêm 14
 lệnh ở tuần 6 để so sánh cách gọi trực tiếp công cụ hệ thống với cách gọi qua cmdlet PowerShell, và 24 lệnh ở tuần 7 để
 thử huấn luyện lại mô hình với các phiên ngắn.
-Phần log bình thường của bộ phát triển gồm 3.099 phiên, từ log của Dũng (2.573 phiên) và log tuần 1 của Thiên (526
+Phần log bình thường của bộ phát triển gồm 3.099 phiên, từ nguồn log A (2.573 phiên) và nguồn log B tuần 1 (526
 phiên). Vì đã dùng để chỉnh agent, bộ phát triển chỉ dùng để so sánh các cách làm với nhau, không dùng để báo cáo hiệu
 năng.
 
@@ -452,7 +456,7 @@ năng.
 Bộ thử (`data/bo-thu.csv`) lấy từ EVTX-ATTACK-SAMPLES và giữ tách biệt hoàn toàn khỏi dữ liệu huấn luyện. Hai file từng
 được dùng trong lúc phát triển đã bị tách khỏi bảng chính: Dumpert (dùng chạy thử và sửa code tuần 4–5) và SharpRDP
 (dùng khi thiết kế ký hiệu ngày 28/10, tuần 3). Sau khi tách, bộ thử còn 29 phiên tấn công có nhãn, thuộc 19 file. Phần log bình
-thường của bộ thử gồm 3.290 phiên: Thiên tuần 3 (807), Thiên tuần 4 (1.704) và máy Khôi 7 ngày (779). Log của Dũng
+thường của bộ thử gồm 3.290 phiên: nguồn log B tuần 3 (807), nguồn log B tuần 4 (1.704) và nguồn log C trong 7 ngày (779). Nguồn log A
 không được tính vào bảng chính vì đã dùng để chỉnh dấu vết bắt buộc. Một số nhãn trong bộ thử còn đáng nghi và được ghi
 chú riêng trong `data/bo-thu.csv`.
 

@@ -1,4 +1,4 @@
-﻿# Chương 1. Tổng quan
+# Chương 1. Tổng quan
 
 ## 1.1. Giới thiệu đề tài
 
@@ -91,13 +91,8 @@ chuyên viên luôn tự giữ quyết định cuối cùng; nhóm nghiên cứu
 phần hạn chế là không có số đo khách quan về hiệu năng, trong đó có độ
 chính xác câu trả lời của mô hình (Singh và cộng sự, 2025).
 
-Hai nghiên cứu trên cho thấy một khoảng trống: phần lớn cách dùng mô hình
-ngôn ngữ trong SOC hiện nay là hỗ trợ con người qua mô hình lớn chạy trên
-đám mây, và việc kiểm tra lại câu trả lời của mô hình (nếu có) vẫn do con
-người thực hiện thủ công, chưa có cơ chế bắt buộc, tự động. Đề tài của nhóm
-thử một hướng khác: dùng mô hình **nhỏ**, chạy cục bộ, và bắt buộc mọi kết
-luận của mô hình phải qua bước kiểm chứng tự động bằng dấu vết log, do code
-thực hiện độc lập với mô hình chứ không phải con người tự xem lại.
+Hai nghiên cứu được trình bày cho thấy một số hướng ứng dụng mô hình ngôn ngữ trong SOC hiện nay: hỗ trợ chuyên viên phân tích và xử lý thông tin, thường thông qua mô hình lớn. Tuy nhiên, trong phạm vi các nghiên cứu được khảo sát, việc kiểm tra lại câu trả lời của mô hình chưa được trình bày như một cơ chế bắt buộc, tự động và độc lập với mô hình. Đề tài của nhóm thử một hướng khác: sử dụng mô hình ngôn ngữ nhỏ (SLM), chạy cục bộ, kết hợp bước kiểm chứng tự động bằng dấu vết log do chương trình thực hiện độc lập với mô hình.
+
 
 ## 1.3. Nhiệm vụ đồ án
 
@@ -128,15 +123,12 @@ dùng SLM chạy cục bộ, kết hợp bước kiểm chứng bằng dấu v�
    đúng với kỹ thuật đó.
 5. Nối các phát hiện rời rạc thành chuỗi tấn công theo tài khoản, máy, tiến
    trình và thời gian.
-6. So sánh 4 mô hình nhỏ thuộc 4 họ khác nhau, và so sánh kết quả trước/sau
-   khi fine-tune.
+6. So sánh 4 mô hình ngôn ngữ nhỏ thuộc 4 họ khác nhau và thực nghiệm fine-tune
+   một mô hình được lựa chọn để đánh giá kết quả trước/sau fine-tune.
 
 ### 1.3.3. Đối tượng và phạm vi nghiên cứu
 
-**Đối tượng nghiên cứu:** log Sysmon (Microsoft-Windows-Sysmon/Operational)
-(Microsoft, truy cập 2026) và log PowerShell Script Block Logging (Event ID
-4104) trên Windows 10/11; các mô hình ngôn ngữ nhỏ khoảng 3–4 tỷ tham số
-chạy qua Ollama (Ollama, truy cập 2026).
+**Đối tượng nghiên cứu:** log Sysmon (Microsoft-Windows-Sysmon/Operational) (Microsoft, truy cập 2026) và log PowerShell Script Block Logging (Event ID 4104) trên Windows 10/11; các mô hình ngôn ngữ nhỏ khoảng 3–4 tỷ tham số chạy qua Ollama (Ollama, truy cập 2026). Trong phạm vi triển khai hiện tại, Event ID 4104 được sử dụng bổ sung khi truy vấn log quanh sự kiện nghi vấn để hỗ trợ phân tích PowerShell, nhưng chưa được sử dụng làm dấu vết bắt buộc trong bộ kiểm chứng.
 
 **Phạm vi nghiên cứu:** đề tài giới hạn ở 8 kỹ thuật MITRE ATT&CK, chọn theo
 các giai đoạn của một chuỗi tấn công điển hình trên Windows, từ lúc xâm
