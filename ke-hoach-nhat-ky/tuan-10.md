@@ -145,16 +145,47 @@ Nếu thầy nhắn hạn sớm hơn 20/12 thì dồn mốc lên; nếu muộn h
 
 ## Kết quả
 
-(Cập nhật cuối tuần.)
+Cập nhật CN 20/12. Sản phẩm nộp nằm trong `docs/nop-cuoi-ky/` (README trong thư mục đó), mã nguồn gắn tag `nop-cuoi-ky`.
 
-- Clip demo có giao diện (K4 quay 17/12, Dũng ghép, thu thuyết minh, thêm khung giới thiệu, bản chính 19/12):
-  https://youtu.be/DxSfIzdo0JE, 3 phút 18 giây, chế độ không công khai.
+| Việc | Trạng thái | Commit / file |
+|---|---|---|
+| K1 bản Word nháp, đo số trang | Xong 16/12 | `3ec1f51`; `docs/bao-cao/xuat_word.py` |
+| K2 rút gọn chương 3, Phụ lục A | Xong 16/12 | `ecd5ae0`; `docs/bao-cao/phu-luc.md` |
+| K3 slide | Xong 19/12, 15 slide | `docs/nop-cuoi-ky/slide-dacn.pptx` |
+| K4 quay clip | Xong 17/12, 4 đoạn trên giao diện (log T1, Dumpert) | gửi Dũng ghép |
+| K5 kết quả tuần, phiếu, `ai-logs/`, nộp | Xong 20/12 | file này, `docs/nop-cuoi-ky/` |
+| T1 nội dung chương 1, 2, 4 | Xong | gộp `9bfeb36`, `59985d0`; Khôi sửa thêm `34cb3cb`, `a5d2317` |
+| T2 tài liệu tham khảo `[1]`–`[16]` | Xong | gộp `9bfeb36` |
+| T3 hoàn thiện file Word | Xong 19/12: bìa theo mẫu khoa, lời cam đoan, mục lục, danh mục chữ viết tắt, 14 bảng, 10 hình | `docs/nop-cuoi-ky/bao-cao-dacn.docx`; Khôi thêm logo và khung trang bìa |
+| T4 `ai-logs/` | Xong | gộp `4a87337` |
+| D1 mục 3.3 rút gọn, Phụ lục B | Xong 19/12 (trễ hạn T5 17/12) | lấy nội dung vào `40461b4`, không gộp nhánh |
+| D2 kịch bản, ghép clip, thuyết minh | Xong 19/12 | https://youtu.be/DxSfIzdo0JE (3 phút 18 giây, không công khai) |
+| D3 kiểm tra trùng lặp | Xong 20/12: **4%** | `docs/nop-cuoi-ky/kiem-tra-trung-lap.pdf` |
+
+### Báo cáo cuối
+
+- 56 trang: phần đầu 9 trang (bìa, lời cam đoan, mục lục, danh mục), chương 1 6 trang, chương 2 18, chương 3 12, chương 4
+  2, tài liệu tham khảo 2; từ bìa đến hết tài liệu tham khảo 49 trang (giới hạn 50), Phụ lục A và B 7 trang.
+- Định dạng theo hướng dẫn của khoa: A4, Times New Roman 13, giãn dòng 1,5, lề 2 / 2,5 / 3 / 2 cm; tên bảng ở trên, tên
+  hình ở dưới, đánh số theo chương.
+- Kiểm tra trùng lặp (KiemTraTaiLieu, 56/56 trang): 4%. Các câu bị đánh dấu chủ yếu là tiêu đề mục, lời cam đoan, khối
+  code và log, tên tác giả trong tài liệu tham khảo, nên không sửa thêm.
+
+### Sự cố và cách xử lý
+
+- Nhánh `tuan10-thien-noi-dung`: ví dụ "sự kiện Sysmon thật" ở mục 2.1.3 không có trong log nào của nhóm, khuôn JSON ở
+  2.3.1 khác `src/dieu_tra.py`, mục 1.2.3 nói sai về dữ liệu công khai. Khôi sửa sau khi gộp (`34cb3cb`): lấy sự kiện
+  certutil thật trong log T1, viết lại khuôn theo `khuon_json`. Quy ước từ đây: ví dụ log và code phải lấy từ file thật.
+- Hai nhánh `tuan10-dung-giao-dien`, `tuan10-dung-review-khoi` tách từ `4440f87` (14/12), có file Word, PDF, pptx và
+  sửa chương 1, 2, 4 trên bản cũ, nên không gộp; nội dung mục 3.3 và hướng dẫn sử dụng được lấy vào `40461b4`.
+- Clip: đoạn quay gốc có khung câu lệnh lộ đường dẫn trên máy Khôi, đã cắt trước khi gửi Dũng; bản đăng đầu thiếu khung
+  giới thiệu và nhỏ tiếng nên đã thay bằng bản chính của Dũng, video cũ đã xóa.
 
 ## Nội dung ghi phiếu tiến độ
 
-Phiếu tuần 10 (14/12 – 20/12/2026), dự kiến:
+Phiếu tuần 10 (14/12 – 20/12/2026), 4 dòng:
 
-- Báo cáo đồ án hoàn chỉnh theo mẫu khoa (Word, PDF)
-- Slide trình bày
-- Clip demo có giao diện
+- Báo cáo đồ án hoàn chỉnh theo mẫu khoa (Word, PDF), kiểm tra trùng lặp 4%
+- Slide trình bày (15 slide)
+- Clip demo có giao diện (3 phút 18 giây)
 - Nộp sản phẩm cuối kỳ
