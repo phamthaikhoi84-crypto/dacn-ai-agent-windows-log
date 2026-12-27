@@ -64,6 +64,8 @@ THU_TU = {
              "adjustRightInd snapToGrid spacing ind contextualSpacing mirrorIndents suppressOverlap jc textDirection "
              "textAlignment textboxTightWrap outlineLvl divId cnfStyle rPr sectPr pPrChange",
     "w:tcPr": "cnfStyle tcW gridSpan hMerge vMerge tcBorders shd noWrap tcMar textDirection tcFitText vAlign hideMark",
+    "w:style": "name aliases basedOn next link autoRedefine hidden uiPriority semiHidden unhideWhenUsed qFormat locked "
+               "personal personalCompose personalReply rsid pPr rPr tblPr trPr tcPr tblStylePr",
 }
 
 
@@ -77,10 +79,6 @@ def xep_dung_thu_tu(d):
             r.text = None
             for c in r:
                 c.tail = None
-        for st in goc.iter(qn("w:style")):
-            q, ppr = st.find(qn("w:qFormat")), st.find(qn("w:pPr"))
-            if q is not None and ppr is not None:
-                ppr.addprevious(q)
         for m in goc.iter(qn("w:pgMar")):
             for k, v in (("header", "720"), ("footer", "720"), ("gutter", "0")):
                 if m.get(qn("w:" + k)) is None:
@@ -123,6 +121,7 @@ def tao_mau(duong):
         st.base_style = kieu["Normal"]
         dat_font(st, 13, italic=ten.startswith("Chu"))
         st.paragraph_format.alignment, st.paragraph_format.line_spacing = CAN.CENTER, 1.3
+    d.styles["Giua"].paragraph_format.left_indent = Cm(7)          # khối chữ ký: nửa phải trang, căn giữa trong nửa đó
     d.styles["Chu thich bang"].paragraph_format.keep_with_next = True
     d.styles["Chu thich bang"].paragraph_format.space_before = Pt(6)
     d.styles["Chu thich hinh"].paragraph_format.space_after = Pt(10)
@@ -199,8 +198,8 @@ def dinh_dang(d):
             p.paragraph_format.keep_with_next, p.paragraph_format.line_spacing = True, 1.0
     o_bang = [p for tb in d.tables for h in tb.rows for c in h.cells for p in c.paragraphs]
     for p in list(d.paragraphs) + o_bang:
-        if p.style.name == "Giua" and p.text.startswith("Phạm Thái Khôi"):
-            p.paragraph_format.space_before = Pt(64)       # chỗ ký tên
+        if p.style.name == "Giua" and p.text.startswith(("Phạm Thái Khôi", "Trần Trọng Thiên", "Nguyễn Châu Anh Dũng")):
+            p.paragraph_format.space_before = Pt(56)       # chỗ ký tên của từng người
         for r in p.runs:                                   # mã nằm trong dòng văn
             if r.style is not None and r.style.name == "Verbatim Char":
                 r.style = None
@@ -257,8 +256,6 @@ def ke_bang(tb, cot=None, co=12):
             tr.append(phan_tu("w:tblHeader"))
         for k, c in enumerate(h.cells):
             c.width = Cm(cot[k])
-            if i == 0:
-                c._tc.get_or_add_tcPr().append(phan_tu("w:shd", val="clear", color="auto", fill="E7E7E7"))
             for p in c.paragraphs:
                 p.alignment = CAN.LEFT
                 pf = p.paragraph_format

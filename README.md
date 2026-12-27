@@ -42,6 +42,7 @@ data/               Bảng mô tả bộ dữ liệu (KHÔNG chứa file log)
 models/             Mẫu chuỗi đã học (mau_chuoi.json)
 src/                Mã nguồn
 docs/bao-cao/       Báo cáo đồ án: chuong-1 ... chuong-4, tai-lieu-tham-khao.md, uml/ (sơ đồ UML)
+docs/nop-cuoi-ky/   Báo cáo Word, PDF và slide bản nộp mới nhất (27/12/2026)
 docs/ket-qua/       Kết quả từng lần đo (số liệu gốc của chương 3)
 docs/bao-cao-mau/   Báo cáo tự động mẫu (bao_cao.json, bao_cao.md) và docs/dinh-dang-bao-cao.md
 docs/luu-tru/       Bản nháp cũ, chỉ để tra lịch sử

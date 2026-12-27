@@ -38,7 +38,7 @@ Nhóm đặt vấn đề xây dựng một AI Agent hỗ trợ con người th�
 trên. Trong thiết kế của nhóm, các kỹ thuật ATT&CK nghi ngờ (ứng viên) không
 do mô hình ngôn ngữ tự nghĩ ra, mà do chương trình Python tính toán trực
 tiếp: so khớp chuỗi hành vi của một phiên làm việc với các mẫu đã học từ log
-tấn công, rồi tra cứu dấu vết bắt buộc trong log bằng DuckDB. Mô hình ngôn ngữ nhỏ (SLM, khoảng 3-4 tỷ tham số) chỉ tham gia ở
+tấn công, rồi tra cứu dấu vết bắt buộc trong log bằng DuckDB. SLM (khoảng 3-4 tỷ tham số) chỉ tham gia ở
 bước điều tra sâu hơn: chọn công cụ tra cứu thêm thông tin xung quanh ứng
 viên mà chương trình đã xác định, để tăng hoặc giảm độ tin cậy trước khi đi
 đến kết luận. Vì SLM có thể chạy trực tiếp trên máy thông qua Ollama [13] mà không cần GPU rời, agent có thể hoạt động cục bộ, log

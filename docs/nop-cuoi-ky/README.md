@@ -1,22 +1,26 @@
-# Sản phẩm nộp cuối kỳ (CN 20/12/2026)
-
-> Đây là bản nộp ngày 20/12/2026, giữ lại để đối chiếu. Báo cáo, slide và cách so với Sigma đã được sửa ngày
-> 27/12/2026 theo nhận xét của giảng viên. Nội dung báo cáo mới nằm trong `docs/bao-cao/`, số liệu tính lại ở
-> `docs/ket-qua/tinh-lai-26-12.md`.
+# Sản phẩm nộp cuối kỳ (bản sửa 27/12/2026)
 
 Đề tài: **Xây dựng AI Agent sử dụng mô hình ngôn ngữ nhỏ phát hiện mối đe dọa dựa trên log Windows**
-GVHD: Đinh Phương Nam · Nhóm: Phạm Thái Khôi (2380601102), Trần Trọng Thiên (2380602102), Nguyễn Châu Anh Dũng
-(2380600296) · Lớp 23DTHE3
+GVHD: Đinh Phương Nam. Nhóm: Phạm Thái Khôi (2380601102), Trần Trọng Thiên (2380602102), Nguyễn Châu Anh Dũng
+(2380600296). Lớp 23DTHE3.
 
 | File | Nội dung |
 |---|---|
-| `bao-cao-dacn.docx` | Báo cáo đồ án theo mẫu khoa: 56 trang, từ bìa đến hết tài liệu tham khảo 49 trang, 2 phụ lục 7 trang |
+| `bao-cao-dacn.docx` | Báo cáo Word theo mẫu khoa, 61 trang, thân bài từ trang 12 đến 54 |
 | `bao-cao-dacn.pdf` | Bản PDF của báo cáo |
-| `slide-dacn.pptx` | Slide trình bày, 15 slide |
-| `kiem-tra-trung-lap.pdf` | Kết quả kiểm tra trùng lặp (KiemTraTaiLieu, 20/12/2026): 4%, quét 56/56 trang |
+| `slide-dacn.pptx` | Slide trình bày, 17 slide |
+| `kiem-tra-trung-lap.pdf` | Kết quả kiểm tra trùng lặp của **bản cũ ngày 20/12/2026** (4%), chưa phải của bản này |
 
-Clip demo có giao diện (3 phút 18 giây, không công khai): https://youtu.be/DxSfIzdo0JE
+Các điểm chính đã sửa theo nhận xét ngày 26/12/2026:
 
-Mã nguồn và số liệu đúng với tag `nop-cuoi-ky`; số đo trong báo cáo là của cấu hình khóa `khoa-do-cuoi-tuan8`.
-Bản nháp Markdown của báo cáo nằm trong `docs/bao-cao/`; file Word dựng từ đó bằng `docs/bao-cao/xuat_word.py`, rồi
-hoàn thiện phần đầu (bìa, lời cam đoan, mục lục, danh mục) trong Word.
+- So với Sigma trên cùng 8 kỹ thuật, có kiểm định McNemar và bootstrap; bỏ kết luận F1 của agent cao hơn Sigma.
+- Khai việc đổi nhãn phiên babyshark và ghi kết quả theo cả hai nhãn.
+- Tách số báo nhầm theo từng máy, nêu số phiên nằm ngoài khả năng của bộ dấu vết.
+- Khai báo phần dùng công cụ AI, thêm bảng phân công, vẽ lại 4 sơ đồ, thêm 22 ca kiểm tra tự động.
+
+Số liệu tính lại: `docs/ket-qua/tinh-lai-26-12.md`. Số đo gốc là của cấu hình khóa, tag `khoa-do-cuoi-tuan8`.
+Bản nộp ngày 20/12/2026 xem ở tag `nop-cuoi-ky`.
+
+Clip demo (3 phút 18 giây, quay với giao diện bản trước): https://youtu.be/DxSfIzdo0JE
+
+File Word dựng từ các file Markdown trong `docs/bao-cao/` bằng `docs/bao-cao/xuat_word.py`.
