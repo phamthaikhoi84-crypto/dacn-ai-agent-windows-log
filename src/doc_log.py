@@ -50,7 +50,11 @@ def doc_thoi_gian(event_data, system):
 
 def doc_evtx(duong_dan):
     ten = os.path.basename(duong_dan)
-    for rec in PyEvtxParser(duong_dan).records_json():
+    try:
+        bo_doc = PyEvtxParser(duong_dan)
+    except (OSError, RuntimeError) as loi:
+        raise SystemExit(f"Không đọc được {ten}: file không phải log .evtx hoặc đã hỏng ({loi})")
+    for rec in bo_doc.records_json():
         ev = json.loads(rec["data"])["Event"]
         sy = ev.get("System", {})
         d = ev.get("EventData") or {}

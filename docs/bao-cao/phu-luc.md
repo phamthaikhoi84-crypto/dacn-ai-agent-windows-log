@@ -1,123 +1,98 @@
 # Phụ lục A. Kết quả chi tiết
 
-Phụ lục này giữ các bảng, hình và mô tả chi tiết của mục 3.4 mà Chương 3 chỉ nêu tóm tắt.
+## A.1. Phát hiện theo kỹ thuật
 
-## A.1. Phát hiện đúng theo kỹ thuật trên bộ thử
+Bảng A.1 tách kết quả của Bảng 3.7 theo từng kỹ thuật. T1070.001 không có phiên nào trong bộ thử.
 
-*Bảng A.1. Phát hiện đúng theo kỹ thuật trên bộ thử*
+*Bảng A.1. Số phiên bắt đúng theo kỹ thuật*
 
-| Kỹ thuật | Số phiên | Không SLM | Vòng lặp gốc | Vòng lặp fine-tune | Sigma | Agent bỏ sót ở đâu |
+| Kỹ thuật | Số phiên | A | B | C | Sigma | Agent bỏ sót ở đâu |
 |---|---|---|---|---|---|---|
-| T1003.001 | 6 | 5 | 5 | 4 | 6 | rdrleakdiag thiếu dấu vết; babyshark: bản fine-tune hết lượt |
+| T1003.001 | 6 | 5 | 5 | 4 | 6 | 1 phiên thiếu dấu vết; C mất thêm babyshark |
 | T1053.005 | 4 | 2 | 2 | 2 | 2 | thiếu dấu vết |
 | T1059.001 | 1 | 0 | 0 | 0 | 0 | thiếu dấu vết |
-| T1021.001 | 3 | 0 | 0 | 0 | 0 (1 sai mã) | dừng ở bước 2 |
+| T1021.001 | 3 | 0 | 0 | 0 | 0 | dừng ở bước 2 |
 | T1105 | 4 | 0 | 0 | 0 | 2 | 3 phiên dừng ở bước 2, 1 phiên thiếu dấu vết |
 | T1136.001 | 7 | 0 | 0 | 0 | 1 | dừng ở bước 2 |
 | T1547.001 | 4 | 0 | 0 | 0 | 4 | dừng ở bước 2 |
 
-## A.2. Báo nhầm theo kỹ thuật và Event ID
+## A.2. Báo nhầm theo kỹ thuật
 
-*Bảng A.2. Báo nhầm theo kỹ thuật trên log bình thường chưa dùng để chỉnh (4.622 phiên, gồm bộ thử và máy lạ thứ hai)*
+Bảng A.2 gộp 4.622 phiên bình thường của bộ thử và máy lạ thứ hai.
 
-| Kỹ thuật | Event ID của dấu vết | Không SLM | Vòng lặp gốc | Vòng lặp fine-tune | Hoạt động hợp lệ gây ra |
+*Bảng A.2. Báo nhầm theo kỹ thuật và nguyên nhân*
+
+| Kỹ thuật | Dấu vết | A | B | C | Hoạt động hợp lệ gây ra |
 |---|---|---|---|---|---|
-| T1053.005 | 1 (`schtasks /create`) | 10 | 8 | 2 | phần mềm Lenovo tạo tác vụ hẹn giờ |
-| T1059.001 | 1 (dòng lệnh PowerShell) | 7 | 6 | 3 | PowerShell `-NoProfile` hỏi thông tin máy; PowerShell ẩn của VS Code |
-| T1547.001 | 13 (ghi khóa Run) | 6 | 5 | 2 | Edge, UniKey ghi khóa Run |
+| T1053.005 | Event 1 | 10 | 8 | 2 | phần mềm Lenovo tạo tác vụ hẹn giờ |
+| T1059.001 | Event 1 | 7 | 6 | 3 | PowerShell có `-NoProfile`; PowerShell ẩn của VS Code |
+| T1547.001 | Event 13 | 6 | 5 | 2 | Edge và UniKey ghi khóa Run |
 | **Tổng** | | **23** | **19** | **7** | |
-
-Toàn bộ báo nhầm nằm ở ba kỹ thuật có dấu vết là Event 1 (tạo tiến trình) hoặc Event 13 (ghi registry). Ở các kỹ
-thuật này, phần mềm hợp lệ sinh ra đúng loại sự kiện mà kỹ thuật tấn công để lại. Dấu vết dựa trên Event 10 (đọc bộ
-nhớ lsass) không gây báo nhầm nào. Về phía SLM, bước kiểm chứng từ chối kết luận 17 lượt ở bản gốc và 40 lượt ở bản
-fine-tune. Lỗi chính là chọn một ứng viên thiếu dấu vết (8 lượt ở bản gốc, 34 lượt ở bản fine-tune), nhất là T1070.001
-và T1003.001. Điều này khớp với việc bản fine-tune gần như bỏ qua công cụ `kiem_dau_vet`.
 
 ## A.3. Theo dõi trực tiếp
 
-Chế độ theo dõi trực tiếp đọc kênh Sysmon và PowerShell 4104 của chính máy đang chạy, chu kỳ 3 giây. Nhóm chạy chế độ
-này liên tục 21,1 giờ trên máy Khôi (26/11/2026), ở chế độ không SLM, có bật luật Startup. Đây là cấu hình của tuần 7,
-không phải cấu hình khóa. Trong thời gian đó, agent đọc 16.581 sự kiện Sysmon và 59 sự kiện 4104, theo dõi 502 phiên,
-và đưa ra đúng 1 kết luận: chính lần thử ghi file vào thư mục Startup có chủ đích, báo sau 7,8 giây. Agent không có
-kết luận sai nào trên 501 phiên dùng máy bình thường. Theo quy tắc ba, cận trên của khoảng tin cậy 95% cho tỷ lệ báo
-nhầm là khoảng 0,6% số phiên.
+Chế độ này đọc kênh Sysmon và PowerShell 4104 của máy đang chạy, 3 giây một lần. Trong 21,1 giờ ngày 26/11/2026, agent đọc 16.581 sự kiện Sysmon và 59 sự kiện 4104. Độ trễ từ lúc có bằng chứng tới lúc báo là 4,9 đến 15,6 giây qua 5 lần thử không dùng SLM. Khi hỏi SLM một lần, độ trễ là 23,4 giây, mới đo một lần. Trong một lần thử khác, lệnh xóa khóa Run bị kết luận nhầm là T1547.001; lỗi này đã được sửa bằng cách chỉ tính thao tác ghi.
 
-Độ trễ từ lúc có bằng chứng tới lúc agent báo dao động 4,9–15,6 giây qua 5 lần báo đúng ở chế độ không SLM (tạo tác vụ
-hẹn giờ, ghi khóa Run, ghi file vào Startup). Ở chế độ có SLM (hỏi một lần, tuần 6) mới đo một lần: 23,4 giây. Trong một lần thử, lệnh xóa khóa
-Run lúc dọn dẹp bị kết luận nhầm là T1547.001. Lỗi này đã được sửa ở tuần 8: dấu vết T1547.001 giờ chỉ tính thao tác
-ghi giá trị (Event 13) vào đúng các khóa tự khởi động mà MITRE liệt kê.
+## A.4. Đường đi của phiên tấn công trong log T1
 
-## A.4. Nối chuỗi tấn công
+Hình A.1 là phiên 1 của log T1 khi có SLM. Ba mã cùng đủ dấu vết, SLM chọn T1136.001 sau 5 lượt.
 
-Trên log chuỗi T1 (chế độ không SLM, cấu hình tuần 7), agent nối 7 kết luận thành một chuỗi 6 kỹ thuật trong 4,2
-phút: T1070.001, T1105, T1059.001, T1547.001, T1136.001, T1003.001, T1070.001. Chuỗi này khớp đúng thứ tự của kịch bản
-cả 7 bước. Agent tự ghi chú bước "đi lùi" từ giai đoạn Xóa dấu vết sang Xâm nhập; ở đây đó là bước xóa log đầu kịch
-bản, không phải lỗi. Vì mới có một log chuỗi do nhóm tự tạo, kết quả này chỉ cho thấy phần nối chuỗi chạy đúng, chưa
-đo được tỷ lệ đúng.
+![](hinh/giao-dien-sau-buoc.png){width=14cm}
 
-![Kết quả nối chuỗi trên log T1](../hinh/tuan7-k2-chuoi-t1-khong-slm.png)
+*Hình A.1. Sáu bước của phiên 1 trong log T1*
 
-*Hình A.1. Chuỗi tấn công agent nối được trên log T1*
+Hình A.2 là cảnh báo SLM viết cho log Dumpert sau khi đã có kết luận.
 
-## A.5. Demo vòng lặp điều tra
+![](hinh/giao-dien-canh-bao.png){width=12.5cm}
 
-Hai kịch bản demo được chạy với cấu hình khóa, phi4-mini gốc, có bật bước viết cảnh báo. Video có thuyết minh dài 12
-phút 40 giây (https://youtu.be/6STfGPau76Q).
+*Hình A.2. Cảnh báo viết cho log Dumpert*
 
-- **Log T1:** phiên #1 có ba ứng viên đều đủ dấu vết. Qua 5 lượt (tra Event ID, bị khóa vì gọi lặp, lấy log quanh,
-  kiểm dấu vết, kết luận), SLM kết luận T1136.001 với bằng chứng là hai dòng `net user dacntest ... /add`, mất khoảng 90
-  giây SLM.
-- **Log Dumpert:** ở lượt 5, SLM kết luận T1003.001 nhưng dẫn sai dòng bằng chứng. Bước kiểm chứng từ chối và chỉ ra
-  các dòng dấu vết đúng (Event 10 mở bộ nhớ lsass.exe với toàn quyền). Ở lượt 6, SLM sửa lại và kết luận đúng.
+## A.5. Mốc thời gian và phiên bản
 
-![Lượt 4–5, kết luận và cảnh báo trên log T1](../hinh/demo-t1-2.png)
+Bảng A.3 ghi các mốc cần để đối chiếu với kho mã nguồn.
 
-*Hình A.2. Kết luận và cảnh báo của agent trên log T1*
+*Bảng A.3. Mốc thời gian của các lần đo*
 
-Demo cho thấy vòng lặp điều tra chạy đúng thiết kế và bước kiểm chứng bắt được lỗi của SLM mà không cần người can
-thiệp. Demo cũng cho thấy các hạn chế: phi4-mini còn phí lượt, mỗi phiên chỉ kết luận một kỹ thuật (phiên T1 còn chứa
-T1105, T1003.001 và T1547.001 nhưng agent chỉ báo T1136.001), và câu giải thích do SLM viết còn sai chi tiết nhỏ.
+| Thời gian | Việc | Phiên bản |
+|---|---|---|
+| 5/11/2026 | phi4-mini thành mô hình mặc định | 81cd057 |
+| 14/11/2026 | Đổi nhãn phiên babyshark | 1137d4d |
+| 20-21/11/2026 | So bốn SLM trên bộ thử | 1c7211a |
+| 26/11/2026 | Theo dõi trực tiếp 21,1 giờ | - |
+| 2/12/2026 | Chốt vòng lặp trên bộ phát triển | 1b52fa2 |
+| 3/12/2026 | Khóa cấu hình, đo bộ thử | 322a3ef |
+| 26/12/2026 | Tính lại Sigma theo 8 kỹ thuật, kiểm định, kiểm trần dấu vết | - |
+
+Sigma được chạy lại ngày 26/12/2026 bằng Hayabusa 4.5.0 với bộ luật ngày 1/12/2026 (5.021 luật). Kết quả tính trên mọi kỹ thuật trùng khớp lần đo đầu tháng 12, sau đó mới lọc theo 8 kỹ thuật.
+
+Video demo: https://youtu.be/DxSfIzdo0JE (giao diện bản trước) và https://youtu.be/6STfGPau76Q (dòng lệnh).
 
 # Phụ lục B. Hướng dẫn sử dụng giao diện
 
-## B.1. Khởi chạy ứng dụng
+## B.1. Mở giao diện
 
-Mở PowerShell tại thư mục gốc dự án. Nếu chưa cài thư viện, chạy `pip install -r requirements.txt` trước.
-
-Chạy lệnh:
+Mở PowerShell tại thư mục gốc của mã nguồn rồi chạy lệnh sau. Trình duyệt tự mở trang `http://localhost:8501`. Muốn dừng thì quay lại cửa sổ PowerShell và nhấn Ctrl + C.
 
 ```powershell
 python -m streamlit run src\giao_dien.py
 ```
 
-Sau khi ứng dụng khởi động, Streamlit hiển thị địa chỉ Local URL. Mở địa chỉ này bằng trình duyệt để sử dụng giao diện.
+## B.2. Quét một file log
 
-## B.2. Thực hiện phân tích log
+Hình B.1 là trang quét log. Các bước sử dụng:
 
-1. Mở tab **Quét log mới**.
-2. Tải lên một hoặc nhiều tệp Windows Event Log có định dạng `.evtx`. Giao diện hiển thị tên và dung lượng các tệp đã chọn.
-3. Chọn chế độ phân tích:
-   - **Không SLM**: phân tích không sử dụng mô hình ngôn ngữ nhỏ.
-   - **Vòng lặp điều tra**: sử dụng Agent có vòng lặp điều tra.
-4. Với chế độ **Vòng lặp điều tra**, có thể bật hoặc tắt **Tạo cảnh báo sau khi kết luận** và thiết lập **Số lượt điều tra tối đa** (mặc định 6, giới hạn 1–20).
-5. Nhấn **Bắt đầu quét** và chờ hệ thống xử lý.
+1. Kéo file `.evtx` vào ô ở cột bên trái.
+2. Chọn Không SLM để quét nhanh, hoặc Có SLM để mô hình điều tra từng phiên. Chọn Có SLM thì phải mở Ollama trước.
+3. Bấm Quét log. Khi có SLM, từng lượt điều tra hiện ra ngay trên màn hình.
 
-![](hinh-anh/anh-moi/h1.jpg)
+![](hinh/giao-dien-chon-log.png){width=16cm}
 
-*Hình B.1. Chọn tệp log T1, chế độ vòng lặp điều tra, tối đa 6 lượt và bật tùy chọn tạo cảnh báo, trước khi quét*
+*Hình B.1. Trang quét log*
 
-## B.3. Xem và theo dõi kết quả
+## B.3. Đọc kết quả
 
-Giao diện có ba tab:
+Trang kết quả đi từ tổng quát đến chi tiết: số phiên bị nghi, vị trí trên tuyến tấn công, các phiên theo thời gian, rồi sáu bước và bằng chứng của phiên được chọn. Trang Kết quả đo (Hình B.2) trình bày lại Bảng 3.7.
 
-- **Quét log mới**: xem kết quả lần quét, thông tin tổng quan, chi tiết phiên, bằng chứng, kỹ thuật MITRE ATT&CK và lịch sử điều tra. Nếu có cảnh báo, giao diện hiển thị thông tin cảnh báo tương ứng.
-- **Báo cáo mẫu**: chọn báo cáo có sẵn và nhấn **Đọc báo cáo mẫu** để xem.
-- **Bảng kết quả đồ án**: chọn tài liệu Markdown hoặc CSV trong `docs/ket-qua`. Tài liệu `tuan8-do-cuoi.md` được chọn mặc định nếu có.
+![](hinh/giao-dien-ket-qua.png){width=14cm}
 
-![](hinh-anh/anh-moi/h5.jpg)
-
-*Hình B.2. Tab "Bảng kết quả đồ án" mở tài liệu đo cuối trên bộ thử*
-
-## B.4. Kết thúc ứng dụng
-
-Quay lại cửa sổ PowerShell đang chạy Streamlit và nhấn `Ctrl + C` để dừng ứng dụng.
+*Hình B.2. Trang kết quả đo*

@@ -1,0 +1,20 @@
+# Cấu hình giao diện (streamlit run src\giao_dien.py đọc file này khi đứng ở thư mục gốc repo)
+[server]
+enableStaticServing = true        # phông chữ nằm trong src/static, không tải từ Internet
+maxUploadSize = 1024              # MB, log 7 ngày của một máy khoảng 80 MB
+address = "localhost"             # chỉ mở trên máy đang chạy, máy khác trong mạng không vào được
+
+[browser]
+gatherUsageStats = false          # không gửi số liệu sử dụng ra ngoài
+
+[theme]
+base = "light"
+primaryColor = "#0B6FC2"
+backgroundColor = "#F6F9FE"
+secondaryBackgroundColor = "#EAF0F9"
+textColor = "#101C33"
+borderColor = "#CBD5E3"
+baseRadius = "4px"
+
+[client]
+toolbarMode = "minimal"          # ẩn nút Deploy, tránh đưa nhầm lên máy chủ công cộng

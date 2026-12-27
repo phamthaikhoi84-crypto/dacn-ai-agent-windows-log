@@ -1,5 +1,9 @@
 # Sản phẩm nộp cuối kỳ (CN 20/12/2026)
 
+> Đây là bản nộp ngày 20/12/2026, giữ lại để đối chiếu. Báo cáo, slide và cách so với Sigma đã được sửa ngày
+> 27/12/2026 theo nhận xét của giảng viên. Nội dung báo cáo mới nằm trong `docs/bao-cao/`, số liệu tính lại ở
+> `docs/ket-qua/tinh-lai-26-12.md`.
+
 Đề tài: **Xây dựng AI Agent sử dụng mô hình ngôn ngữ nhỏ phát hiện mối đe dọa dựa trên log Windows**
 GVHD: Đinh Phương Nam · Nhóm: Phạm Thái Khôi (2380601102), Trần Trọng Thiên (2380602102), Nguyễn Châu Anh Dũng
 (2380600296) · Lớp 23DTHE3

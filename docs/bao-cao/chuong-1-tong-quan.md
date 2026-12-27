@@ -1,33 +1,32 @@
-﻿# Chương 1. Tổng quan
+# Chương 1. Tổng quan
 
 ## 1.1. Giới thiệu đề tài
 
 ### 1.1.1. Bối cảnh
 
 Trong vận hành thực tế, kẻ tấn công ngày càng ít dùng mã độc tự viết mà tận
-dụng chính các công cụ sẵn có của hệ điều hành Windows — `schtasks`,
-PowerShell, hay đơn giản là một tài khoản hợp lệ đã bị lộ mật khẩu — để
+dụng chính các công cụ sẵn có của hệ điều hành Windows - `schtasks`,
+PowerShell, hay đơn giản là một tài khoản hợp lệ đã bị lộ mật khẩu - để
 thực hiện hành vi xâm nhập, duy trì quyền truy cập và di chuyển trong mạng.
 Cách làm này được cộng đồng an ninh mạng gọi là "sống nhờ vào công cụ sẵn
 có" (living-off-the-land); dự án LOLBAS tổng hợp một danh sách công khai
 các tiến trình, script và thư viện hợp lệ của Windows có thể bị lợi dụng
-theo cách này [6]. Do thao tác nhìn giống hoạt
-động quản trị bình thường, các hệ thống cảnh báo dựa trên luật cố định —
-vốn so khớp theo mẫu đã biết trước — thường bỏ sót. Trong phạm vi 8 kỹ
+theo cách này [9]. Do thao tác nhìn giống hoạt
+động quản trị bình thường, các hệ thống cảnh báo dựa trên luật cố định -
+vốn so khớp theo mẫu đã biết trước - thường bỏ sót. Trong phạm vi 8 kỹ
 thuật của đề tài (mục 1.3.3), nhiều hành vi cũng dùng tiến trình hệ thống
-hợp lệ theo đúng tinh thần living-off-the-land — ví dụ `certutil.exe` hay
+hợp lệ theo đúng tinh thần living-off-the-land - ví dụ `certutil.exe` hay
 `bitsadmin.exe` để tải công cụ (T1105), `schtasks.exe` để tạo tác vụ hẹn
-giờ (T1053.005) — đều là các tiến trình có tên trong danh sách LOLBAS [6].
+giờ (T1053.005) - đều là các tiến trình có tên trong danh sách LOLBAS [9].
 
-Để phát hiện, chuyên viên của Trung tâm điều hành an ninh (Security
-Operations Center — SOC) cần một khung tham chiếu chung để đặt giả thuyết
+Để phát hiện, chuyên viên của SOC cần một khung tham chiếu chung để đặt giả thuyết
 về hành vi tấn công. MITRE ATT&CK là khung tri thức công khai, mô tả các
 chiến thuật (tactic, tức giai đoạn tấn công) và kỹ thuật (technique, cách
 thực hiện cụ thể) mà kẻ tấn công thường dùng, được xây dựng từ quan sát các
-cuộc tấn công thật [8]. Theo nhóm phát triển khung này,
+cuộc tấn công thật [11]. Theo nhóm phát triển khung này,
 ATT&CK ra đời nhằm tạo một ngôn ngữ chung, cụ thể ở mức hành vi quan sát
 được, để các đội phòng thủ có thể trao đổi và so sánh khả năng phát hiện
-với nhau [14]. Với một hệ thống cảnh báo thông thường,
+với nhau [18]. Với một hệ thống cảnh báo thông thường,
 chuyên viên SOC phải tự chọn kỹ thuật trong ATT&CK phù hợp với dấu hiệu
 đang thấy, rồi thủ công lọc log để kiểm tra giả thuyết đó có đúng không.
 Quy trình này tốn nhiều thời gian và đòi hỏi người thực hiện có kinh nghiệm
@@ -39,14 +38,13 @@ Nhóm đặt vấn đề xây dựng một AI Agent hỗ trợ con người th�
 trên. Trong thiết kế của nhóm, các kỹ thuật ATT&CK nghi ngờ (ứng viên) không
 do mô hình ngôn ngữ tự nghĩ ra, mà do chương trình Python tính toán trực
 tiếp: so khớp chuỗi hành vi của một phiên làm việc với các mẫu đã học từ log
-tấn công, rồi tra cứu dấu vết bắt buộc trong log bằng DuckDB. Mô hình ngôn
-ngữ nhỏ (Small Language Model — SLM, khoảng 3–4 tỷ tham số) chỉ tham gia ở
+tấn công, rồi tra cứu dấu vết bắt buộc trong log bằng DuckDB. Mô hình ngôn ngữ nhỏ (SLM, khoảng 3-4 tỷ tham số) chỉ tham gia ở
 bước điều tra sâu hơn: chọn công cụ tra cứu thêm thông tin xung quanh ứng
 viên mà chương trình đã xác định, để tăng hoặc giảm độ tin cậy trước khi đi
-đến kết luận. Vì SLM có thể chạy trực tiếp trên máy thông qua Ollama [9] mà không cần GPU rời, agent có thể hoạt động cục bộ, log
-không phải gửi ra dịch vụ bên ngoài — một yêu cầu quan trọng khi làm việc
-với dữ liệu nhạy cảm như log hệ thống. Tuy nhiên mô hình ngôn ngữ nhỏ dễ suy
-luận sai hoặc "ảo giác" (hallucination) hơn mô hình lớn, nên nhóm không lấy
+đến kết luận. Vì SLM có thể chạy trực tiếp trên máy thông qua Ollama [13] mà không cần GPU rời, agent có thể hoạt động cục bộ, log
+không phải gửi ra dịch vụ bên ngoài - một yêu cầu quan trọng khi làm việc
+với dữ liệu nhạy cảm như log hệ thống. Tuy nhiên SLM dễ suy
+luận sai hoặc "ảo giác" hơn mô hình lớn, nên nhóm không lấy
 thẳng kết luận của mô hình mà bắt buộc chương trình (không phải mô hình)
 phải kiểm tra lại bằng chứng trong log trước khi chấp nhận bất kỳ kết luận
 nào.
@@ -55,8 +53,7 @@ nào.
 
 ### 1.2.1. Phát hiện dựa trên luật và SIEM
 
-Hệ thống quản lý thông tin và sự kiện an ninh (Security Information and
-Event Management — SIEM) là công cụ phổ biến nhất hiện nay để gom log từ
+SIEM là công cụ phổ biến nhất hiện nay để gom log từ
 nhiều nguồn và cảnh báo theo luật. Hạn chế chung của cách tiếp cận này là
 luật tĩnh: một luật chỉ bắt được hành vi đúng như nó được viết ra, nên vừa
 dễ bỏ sót biến thể mới, vừa dễ báo nhầm khi hành vi hợp lệ trùng mẫu. Việc
@@ -64,56 +61,50 @@ viết và bảo trì luật cũng cần chuyên gia có kinh nghiệm, và mỗ
 có cú pháp truy vấn riêng, khiến luật viết cho hệ thống này khó mang sang
 hệ thống khác.
 
-Một hướng chuẩn hóa luật được cộng đồng an ninh mạng dùng rộng rãi là Sigma
-— một định dạng luật phát hiện tổng quát, viết dưới dạng YAML, không gắn
+Một hướng chuẩn hóa luật được cộng đồng an ninh mạng dùng rộng rãi là Sigma -
+một định dạng luật phát hiện tổng quát, viết dưới dạng YAML, không gắn
 với riêng một SIEM nào mà có thể chuyển đổi sang cú pháp truy vấn của nhiều
-hệ thống khác nhau [11]. Hayabusa là công cụ mã nguồn mở
+hệ thống khác nhau [15]. Hayabusa là công cụ mã nguồn mở
 của Yamato Security, chạy các luật Sigma trực tiếp trên file log Windows
 (.evtx) để dựng dòng thời gian sự kiện và cảnh báo, không cần triển khai
-SIEM đầy đủ [15]. Nhóm dùng Hayabusa chạy bộ
-luật Sigma làm đường nền (baseline) để so sánh với agent của mình ở Chương
-3, vì đây là cách phát hiện dựa trên luật tiêu biểu và sẵn có nhất cho log
+SIEM đầy đủ [20]. Nhóm dùng Hayabusa chạy bộ
+luật Sigma làm đường nền (baseline) để so sánh với agent của mình ở
+Chương 3, vì đây là cách phát hiện dựa trên luật tiêu biểu và sẵn có nhất cho log
 Windows.
 
-### 1.2.2. Mô hình ngôn ngữ trong vận hành an ninh
+### 1.2.2. Phát hiện bất thường trên log và mô hình ngôn ngữ
 
-Một khảo sát gần đây về ứng dụng mô hình ngôn ngữ lớn trong SOC ghi nhận
-các mô hình này đang được dùng hỗ trợ phân tích log, phát hiện bất thường
-và phân loại cảnh báo; trong đó hai họ mô hình được dùng nhiều nhất là BERT
-và GPT — BERT nhờ khả năng phân loại dựa trên hiểu ngữ cảnh hai chiều, còn
-GPT (phần lớn chỉ truy cập được qua API trả phí của nhà cung cấp đám mây)
-nhờ khả năng học trong ngữ cảnh (in-context learning) và dễ kết hợp với kỹ
-thuật truy xuất tăng cường (RAG) hay agent. Khảo sát này cũng xem hiện
-tượng mô hình trả lời sai nhưng nghe hợp lý (hallucination) là một hạn chế
-đã biết, và RAG là một hướng giảm thiểu đang được nghiên cứu [4]. Một nghiên cứu thực nghiệm khác, theo dõi 3.090 câu hỏi của
-45 chuyên viên tại một công ty giám sát an ninh thuê ngoài gửi cho một mô
-hình GPT-4 nội bộ trong 10 tháng, ghi nhận mô hình được dùng như công cụ hỗ
-trợ suy nghĩ cho các việc ở mức thấp (tra cứu lệnh, viết lại văn bản),
-chuyên viên luôn tự giữ quyết định cuối cùng; nhóm nghiên cứu tự nhận ở
-phần hạn chế là không có số đo khách quan về hiệu năng, trong đó có độ
-chính xác câu trả lời của mô hình [12].
+Hướng thứ hai không viết luật mà học từ log. DeepLog coi log như một chuỗi ký hiệu, dùng mạng LSTM học thứ tự bình thường rồi báo khi sự kiện tiếp theo lệch khỏi dự đoán [4]. Đề tài giữ ý tưởng xem log là chuỗi có thứ tự, nhưng học từ chuỗi tấn công có nhãn để chỉ ra được mã kỹ thuật, không chỉ báo là bất thường.
 
-Hai nghiên cứu trên cho thấy một khoảng trống: phần lớn cách dùng mô hình
-ngôn ngữ trong SOC hiện nay là hỗ trợ con người qua mô hình lớn chạy trên
-đám mây, và việc kiểm tra lại câu trả lời của mô hình (nếu có) vẫn do con
-người thực hiện thủ công, chưa có cơ chế bắt buộc, tự động. Đề tài của nhóm
-thử một hướng khác: dùng mô hình **nhỏ**, chạy cục bộ, và bắt buộc mọi kết
-luận của mô hình phải qua bước kiểm chứng tự động bằng dấu vết log, do code
-thực hiện độc lập với mô hình chứ không phải con người tự xem lại.
+Với mô hình ngôn ngữ, một khảo sát về ứng dụng trong SOC ghi nhận các mô hình lớn đang được dùng để phân tích log và phân loại cảnh báo, đồng thời coi việc mô hình trả lời sai nhưng nghe hợp lý (ảo giác) là hạn chế đã biết [7]. Một nghiên cứu theo dõi 45 chuyên viên SOC trong 10 tháng cho thấy họ dùng GPT-4 như công cụ hỗ trợ suy nghĩ và luôn tự giữ quyết định cuối cùng [16]. Cadet và cộng sự ghép truy vấn log theo ATT&CK với RAG để dựng lại sự cố; mô hình tốt nhất tìm đủ hạ tầng tấn công ở cả bốn kịch bản mã độc, nhưng phần lớn mô hình được thử là mô hình lớn trên đám mây [2].
+
+Ba công trình gần đề tài nhất dùng SLM hoặc log Windows. Niloy và cộng sự thu log Sysmon, mạng và trình duyệt trên Windows, gán nhãn 53 kỹ thuật ATT&CK rồi fine-tune ba SLM bằng LoRA; Phi-4-mini cho kết quả tốt nhất, nhưng chỉ đúng mã kỹ thuật ở 41,6% mẫu [12]. Guo và Farooque thử Phi-4-mini trên log mạng: bản gốc gần như không nhận ra tấn công, bản fine-tune có F1 là 45,89%, còn khi thêm bộ nhớ truy xuất thì F1 lên 69,59% [6]. Uetz và cộng sự chỉ ra gần một nửa số luật Sigma được khảo sát cho sự kiện tạo tiến trình trên Windows có thể bị né dễ dàng [19]. Bảng 1.1 so các công trình này với đề tài.
+
+*Bảng 1.1. So sánh các công trình gần với đề tài*
+
+| Công trình | Dữ liệu | Mô hình | Kiểm tra câu trả lời của mô hình |
+|---|---|---|---|
+| Du và cộng sự [4] | Log hệ thống phân tán | LSTM | Không dùng mô hình ngôn ngữ |
+| Uetz và cộng sự [19] | Sự kiện SIEM của doanh nghiệp, luật Sigma | Học máy (AMIDES) | Gắn cảnh báo với luật bị né |
+| Cadet và cộng sự [2] | Log mạng, Active Directory | Mô hình lớn, có RAG | Người đối chiếu với đáp án |
+| Guo và Farooque [6] | UNSW-NB15 (log mạng) | Phi-4-mini | Điểm tin cậy tính theo Bayes |
+| Niloy và cộng sự [12] | Sysmon, mạng, trình duyệt | 3 SLM, có fine-tune | So với nhãn khi đánh giá |
+| Đề tài này | Sysmon, PowerShell 4104 | 4 SLM, fine-tune 1 | Python đối chiếu từng dòng log trước khi nhận |
+
+Trong phạm vi các công trình ở Bảng 1.1, phần còn thiếu là một bước kiểm chứng tự động, bắt buộc, đối chiếu câu trả lời của SLM với chính dòng log làm bằng chứng. Đề tài thử lấp phần này: SLM chạy cục bộ và mọi kết luận phải qua bước kiểm chứng do Python thực hiện. Danh sách trên chưa phải một khảo sát đầy đủ, nên nhóm không khẳng định chưa ai làm hướng này.
 
 ### 1.2.3. Agent gọi công cụ và hạn chế dữ liệu công khai
 
-Theo khảo sát của Habibzadeh và cộng sự [4], trong ngữ cảnh SOC, một "agent"
+Theo khảo sát của Habibzadeh và cộng sự [7], trong ngữ cảnh SOC, một "agent"
 được hiểu là mô hình ngôn ngữ được trang bị thêm công cụ bên ngoài để thực
 hiện các tác vụ phức tạp, đóng vai trò điều phối nhiều bước thay vì chỉ trả
 lời một câu hỏi đơn lẻ; khảo sát cũng ghi nhận các mô hình họ GPT được dùng
-nhiều một phần nhờ khả năng kết hợp tốt với agent, kỹ thuật truy xuất tăng
-cường (RAG) và hệ nhiều agent. Cùng khảo sát này cũng chỉ ra một trở ngại ảnh
+nhiều một phần nhờ khả năng kết hợp tốt với RAG và hệ nhiều agent. Cùng khảo sát này cũng chỉ ra một trở ngại ảnh
 hưởng trực tiếp tới đề tài: do lo ngại về bảo mật và tính nhạy cảm của dữ liệu
 an ninh, nhiều tổ chức không công bố dữ liệu log hay sự cố thật của mình,
 khiến nguồn dữ liệu công khai cho lĩnh vực này còn khan hiếm. Với đề tài này,
 dữ liệu tấn công có nhãn vẫn lấy được từ các bộ công khai (Splunk Attack Data
-[13], EVTX-ATTACK-SAMPLES [1]), nhưng đó là log mô phỏng trong môi trường lab,
+[17], EVTX-ATTACK-SAMPLES [1]), nhưng đó là log mô phỏng trong môi trường lab,
 và nhóm không tìm được bộ log bình thường công khai phù hợp để đo báo nhầm; vì
 vậy nhóm tự tạo thêm bộ phát triển trên máy ảo DACN-LAB và tự thu log bình
 thường trên máy thành viên (Chương 2, mục 2.6). Tính nhạy cảm của log cũng là
@@ -143,26 +134,26 @@ dùng SLM chạy cục bộ, kết hợp bước kiểm chứng bằng dấu v�
    quan đến 8 kỹ thuật tấn công trong phạm vi đề tài.
 2. Xây dựng bộ dữ liệu gồm log tấn công đã gán nhãn và log sử dụng bình
    thường.
-3. Tự viết agent bằng Python, không dùng framework dựng sẵn, cùng các công
-   cụ tra cứu log và tri thức ATT&CK cần thiết cho việc điều tra.
+3. Xây dựng agent bằng Python, không dùng framework dựng sẵn, cùng các công cụ tra cứu log và tri thức ATT&CK cần thiết cho việc điều tra.
 4. Xây dựng bước kiểm chứng: kết luận chỉ được chấp nhận khi log có dấu vết
    đúng với kỹ thuật đó.
 5. Nối các phát hiện rời rạc thành chuỗi tấn công theo tài khoản, máy, tiến
    trình và thời gian.
-6. So sánh 4 mô hình nhỏ thuộc 4 họ khác nhau, và so sánh kết quả trước/sau
-   khi fine-tune.
+6. So sánh 4 SLM thuộc 4 họ khác nhau, và so sánh kết quả trước và sau khi fine-tune.
+
+**Câu hỏi nghiên cứu.** Câu hỏi ban đầu của đề tài là SLM có giúp phát hiện tốt hơn so với chỉ dùng luật và dấu vết hay không. Trong thiết kế đã chọn, SLM chỉ được gọi khi luật đã tìm ra ứng viên đủ dấu vết, nên SLM không có cơ hội bắt thêm phiên nào. Vì vậy câu hỏi mà thực nghiệm của đề tài trả lời được hẹp hơn: **với các phiên luật đã nghi ngờ, SLM có giúp bớt báo nhầm mà không làm mất phiên tấn công thật hay không?**
 
 ### 1.3.3. Đối tượng và phạm vi nghiên cứu
 
-**Đối tượng nghiên cứu:** log Sysmon (Microsoft-Windows-Sysmon/Operational) [7] và log PowerShell Script Block Logging (Event ID
-4104) trên Windows 10/11; các mô hình ngôn ngữ nhỏ khoảng 3–4 tỷ tham số
-chạy qua Ollama [9].
+**Đối tượng nghiên cứu:** log Sysmon (Microsoft-Windows-Sysmon/Operational) [10] và log PowerShell Script Block Logging (Event ID
+4104) trên Windows 10/11; các SLM khoảng 3-4 tỷ tham số
+chạy qua Ollama [13].
 
 **Phạm vi nghiên cứu:** đề tài giới hạn ở 8 kỹ thuật MITRE ATT&CK, chọn theo
 các giai đoạn của một chuỗi tấn công điển hình trên Windows, từ lúc xâm
-nhập đến lúc xóa dấu vết (Bảng 1.1):
+nhập đến lúc xóa dấu vết (Bảng 1.2):
 
-*Bảng 1.1. Tám kỹ thuật ATT&CK trong phạm vi đề tài, theo giai đoạn của chuỗi tấn công*
+*Bảng 1.2. Tám kỹ thuật ATT&CK trong phạm vi đề tài*
 
 | Giai đoạn | Kỹ thuật ATT&CK | Hành vi |
 |---|---|---|
@@ -175,13 +166,7 @@ nhập đến lúc xóa dấu vết (Bảng 1.1):
 | Lan rộng | T1021.001 Remote Desktop | Đăng nhập sang máy khác qua RDP |
 | Xóa dấu vết | T1070.001 Clear Event Logs | Xóa log Windows |
 
-Tám kỹ thuật này được chọn theo thứ tự thường gặp của một chuỗi tấn công
-điển hình trên Windows, không phải chọn ngẫu nhiên trong hơn 200 kỹ thuật
-của khung ATT&CK: từ cách đưa công cụ vào máy nạn nhân (T1105), chạy lệnh
-để thực thi mã (T1059.001), hai cách bám trụ phổ biến (T1053.005,
-T1547.001) và một cách tạo thêm lối vào (T1136.001), đến đánh cắp thông tin
-đăng nhập (T1003.001), di chuyển sang máy khác (T1021.001), và cuối cùng là
-xóa dấu vết (T1070.001). Việc chọn theo chuỗi giai đoạn như vậy giúp đề tài
+Tám kỹ thuật này nối nhau thành một chuỗi tấn công điển hình trên Windows. Việc chọn theo chuỗi giai đoạn như vậy giúp đề tài
 có dữ liệu để thử nghiệm bước nối chuỗi tấn công (mục 1.3.2, mục tiêu 5)
 chứ không chỉ phát hiện từng sự kiện rời rạc.
 
@@ -193,17 +178,12 @@ ngăn chặn tấn công.
 
 **Về mặt khoa học:** đồ án góp phần làm rõ khả năng và giới hạn của mô hình
 ngôn ngữ nhỏ khi dùng làm công cụ suy luận trong một vòng lặp điều tra có
-kiểm chứng bằng bằng chứng bắt buộc, thay vì để mô hình tự quyết định đúng
-sai. Đây là câu hỏi cụ thể mà kết quả thực nghiệm ở Chương 3 sẽ trả lời.
+kiểm chứng bằng bằng chứng bắt buộc, thay vì để mô hình tự quyết định đúng sai.
 
 **Về mặt thực tiễn:** đồ án hướng tới một agent chạy cục bộ, không cần gửi
 log ra ngoài và không cần hạ tầng GPU lớn, phù hợp với các tổ chức quy mô
 nhỏ không đủ nguồn lực triển khai SIEM đầy đủ hoặc không muốn dữ liệu log
-rời khỏi mạng nội bộ. Kết quả đo cuối ở Chương 3 cho thấy agent còn phát
-hiện được ít kỹ thuật hơn Sigma/Hayabusa, nên đóng góp thực tiễn hiện tại
-chủ yếu nằm ở việc giảm số lần báo nhầm và ở cách tổ chức mã nguồn, dữ liệu,
-quy trình đánh giá — có thể dùng làm nền để mở rộng thêm kỹ thuật ATT&CK
-hoặc thử mô hình khác trong tương lai.
+rời khỏi mạng nội bộ. Kết quả ở Chương 3 cho thấy agent bỏ sót nhiều hơn Sigma và trên bộ thử chỉ bắt được hai trong tám kỹ thuật, nên chưa thay được công cụ dựa trên luật. Phần dùng được ngay là cách tổ chức vòng lặp điều tra có kiểm chứng và quy trình đánh giá.
 
 ## 1.4. Cấu trúc đồ án
 
@@ -211,9 +191,5 @@ Báo cáo gồm 4 chương. Chương 1 (chương này) giới thiệu đề tài
 nghiên cứu liên quan, và nhiệm vụ đồ án. Chương 2 trình bày cơ sở lý thuyết:
 Sysmon và các Event ID dùng trong đề tài, khung MITRE ATT&CK, mô hình ngôn
 ngữ nhỏ và Ollama, kỹ thuật fine-tune LoRA/QLoRA, phương pháp 6 bước của
-agent, và dữ liệu thực nghiệm. Chương 3 trình bày thiết kế hệ thống (gồm hồ
-sơ thiết kế UML), giao diện, cài đặt, và toàn bộ kết quả thực nghiệm: so
-sánh 4 mô hình, kết quả trước/sau fine-tune, kết quả đo cuối so với
-Sigma/Hayabusa trên bộ thử khóa cấu hình, đo trên máy lạ, và theo dõi trực
-tiếp. Chương 4 tổng kết kết quả đạt được, trả lời câu hỏi nghiên cứu cốt lõi
+agent, và dữ liệu thực nghiệm. Chương 3 trình bày thiết kế hệ thống, các bước dựng lại hệ thống, giao diện và kết quả thực nghiệm. Chương 4 tổng kết kết quả đạt được, trả lời câu hỏi nghiên cứu cốt lõi
 của đề tài, nêu hạn chế và hướng phát triển.

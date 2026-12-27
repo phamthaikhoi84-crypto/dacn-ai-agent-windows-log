@@ -8,7 +8,7 @@
 | Trần Trọng Thiên | 2380602102| Dữ liệu|
 | Nguyễn Châu Anh Dũng | 2380600296 | Môi trường và mô hình|
 
-Giảng viên hướng dẫn: ...
+Giảng viên hướng dẫn: Đinh Phương Nam
 
 **Video demo có giao diện (tuần 10):** https://youtu.be/DxSfIzdo0JE (3 phút 18 giây, có thuyết minh): quét log T1 và Dumpert trên giao diện Streamlit, bước kiểm chứng từ chối bằng chứng sai ở lượt 5 và nhận ở lượt 6.
 
@@ -89,7 +89,7 @@ python src\dacn.py quet --help       # tham số riêng của một chế độ
 
 | Chế độ | Làm gì | Lệnh mẫu |
 |---|---|---|
-| `quet` | Phân tích một file `.evtx` (hoặc cả thư mục) qua 5 bước của agent | `python src\dacn.py quet D:\log\a.evtx` |
+| `quet` | Phân tích một file `.evtx` (hoặc cả thư mục) qua quy trình 6 bước của agent | `python src\dacn.py quet D:\log\a.evtx` |
 | `phat-lai` | Đưa từng sự kiện của file vào agent theo thứ tự thời gian, để xem agent báo sớm tới đâu | `python src\dacn.py phat-lai D:\log\a.evtx` |
 | `theo-doi` | Theo dõi trực tiếp log Sysmon và PowerShell của máy đang chạy. **Phải mở PowerShell MỚI bằng "Run as administrator", rồi `cd` lại vào thư mục repo** (cửa sổ admin mới mở luôn đứng ở `C:\Windows\system32`). Dừng bằng Ctrl + C | `cd <đường dẫn tới>\dacn-ai-agent-windows-log` rồi `python src\dacn.py theo-doi --khong-slm` |
 | `danh-gia` | Chạy agent trên bộ thử `data/bo-thu.csv`, có và không có SLM, rồi xuất bảng so sánh | `python src\dacn.py danh-gia --thu-muc <thư mục log tấn công> <thư mục log bình thường>` |
@@ -108,6 +108,20 @@ python src\dacn.py quet "<thư mục log>\Credential Access\sysmon_10_11_outlfan
 ```
 
 Kết quả phải có dòng `=> KẾT LUẬN: T1003.001`. Với `phat-lai` trên cùng file, sự kiện 1 ra CHƯA XÁC NHẬN, sự kiện 2 chuyển sang KẾT LUẬN.
+
+**Giao diện web** (cách dễ nhất, PowerShell thường, đứng ở thư mục gốc repo):
+
+```powershell
+python -m streamlit run src\giao_dien.py
+```
+
+Trình duyệt tự mở `http://localhost:8501`. Dừng bằng Ctrl + C trong cửa sổ PowerShell đó. Giao diện chỉ mở trên máy đang chạy.
+
+**Kiểm tra tự động** (22 ca, không cần Ollama, chạy khoảng một giây):
+
+```powershell
+python -m unittest discover tests
+```
 
 ### 4. Tham số hay dùng
 

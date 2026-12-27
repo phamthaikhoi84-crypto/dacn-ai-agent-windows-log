@@ -32,7 +32,7 @@ GOC_REPO = SRC.parent
 
 # chế độ -> (script được gọi, mô tả)
 CHE_DO = {
-    "quet":     ("agent.py",    "Phân tích file .evtx (hoặc cả thư mục) qua 5 bước của agent"),
+    "quet":     ("agent.py",    "Phân tích file .evtx (hoặc cả thư mục) qua quy trình 6 bước của agent"),
     "phat-lai": ("agent.py",    "Phát lại file .evtx theo thời gian, xem agent báo sớm tới đâu"),
     "theo-doi": ("theo_doi.py", "Theo dõi trực tiếp log Sysmon của máy này (Run as administrator)"),
     "danh-gia": ("danh_gia.py", "Đo trên bộ thử data/bo-thu.csv, xuất bảng có / không SLM"),
@@ -41,7 +41,8 @@ CHE_DO = {
 
 # Tham số của agent.py có kèm giá trị: bỏ qua giá trị đó khi tìm đường dẫn file
 AGENT_KEM_1_GIA_TRI = {"--mo-hinh", "--nguong", "--so-ung-vien", "--db", "--tre",
-                       "--moi-dot", "--khoang-phut", "--mong-doi", "--ra"}       # 4 tham số sau: của chuoi_tan_cong.py
+                       "--so-luot", "--file-dieu-tra", "--bao-cao",
+                       "--moi-dot", "--khoang-phut", "--mong-doi", "--ra"}       # 4 tham số cuối: của chuoi_tan_cong.py
 AGENT_KEM_SO = {"--phien", "--phat-lai"}      # theo sau là 0, 1 hoặc nhiều số
 
 

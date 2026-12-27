@@ -1,0 +1,296 @@
+{
+ "so_phien_tan_cong": 29,
+ "so_phien_binh_thuong": 3290,
+ "nhan_dang_dung": [
+  {
+   "cach": "khong_slm",
+   "ten": "Không SLM",
+   "dung": 7,
+   "sai_ma": 0,
+   "bao_nham": 18,
+   "ty_le_bao_nham": 0.55,
+   "precision": 0.28,
+   "recall": 0.241,
+   "f1": 0.259
+  },
+  {
+   "cach": "goc",
+   "ten": "Vòng lặp, phi4-mini gốc",
+   "dung": 7,
+   "sai_ma": 0,
+   "bao_nham": 16,
+   "ty_le_bao_nham": 0.49,
+   "precision": 0.304,
+   "recall": 0.241,
+   "f1": 0.269
+  },
+  {
+   "cach": "ft",
+   "ten": "Vòng lặp, phi4-mini fine-tune",
+   "dung": 6,
+   "sai_ma": 0,
+   "bao_nham": 5,
+   "ty_le_bao_nham": 0.15,
+   "precision": 0.545,
+   "recall": 0.207,
+   "f1": 0.3
+  },
+  {
+   "cach": "sigma_moi",
+   "ten": "Sigma, mọi kỹ thuật",
+   "dung": 15,
+   "sai_ma": 1,
+   "bao_nham": 149,
+   "ty_le_bao_nham": 4.53,
+   "precision": 0.091,
+   "recall": 0.517,
+   "f1": 0.155
+  },
+  {
+   "cach": "sigma_8",
+   "ten": "Sigma, đúng 8 kỹ thuật",
+   "dung": 15,
+   "sai_ma": 0,
+   "bao_nham": 77,
+   "ty_le_bao_nham": 2.34,
+   "precision": 0.163,
+   "recall": 0.517,
+   "f1": 0.248
+  }
+ ],
+ "nhan_cu": [
+  {
+   "cach": "khong_slm",
+   "ten": "Không SLM",
+   "dung": 6,
+   "sai_ma": 1,
+   "bao_nham": 18,
+   "ty_le_bao_nham": 0.55,
+   "precision": 0.24,
+   "recall": 0.207,
+   "f1": 0.222
+  },
+  {
+   "cach": "goc",
+   "ten": "Vòng lặp, phi4-mini gốc",
+   "dung": 6,
+   "sai_ma": 1,
+   "bao_nham": 16,
+   "ty_le_bao_nham": 0.49,
+   "precision": 0.261,
+   "recall": 0.207,
+   "f1": 0.231
+  },
+  {
+   "cach": "ft",
+   "ten": "Vòng lặp, phi4-mini fine-tune",
+   "dung": 6,
+   "sai_ma": 0,
+   "bao_nham": 5,
+   "ty_le_bao_nham": 0.15,
+   "precision": 0.545,
+   "recall": 0.207,
+   "f1": 0.3
+  },
+  {
+   "cach": "sigma_moi",
+   "ten": "Sigma, mọi kỹ thuật",
+   "dung": 14,
+   "sai_ma": 2,
+   "bao_nham": 149,
+   "ty_le_bao_nham": 4.53,
+   "precision": 0.085,
+   "recall": 0.483,
+   "f1": 0.144
+  },
+  {
+   "cach": "sigma_8",
+   "ten": "Sigma, đúng 8 kỹ thuật",
+   "dung": 14,
+   "sai_ma": 1,
+   "bao_nham": 77,
+   "ty_le_bao_nham": 2.34,
+   "precision": 0.152,
+   "recall": 0.483,
+   "f1": 0.231
+  }
+ ],
+ "theo_may": {
+  "khong_slm": {
+   "benign_sysmon_thien_tuan3.evtx": [
+    0,
+    807
+   ],
+   "benign_sysmon_thien_tuan4.evtx": [
+    3,
+    1704
+   ],
+   "may-khoi-7ngay.evtx": [
+    15,
+    779
+   ]
+  },
+  "goc": {
+   "benign_sysmon_thien_tuan3.evtx": [
+    0,
+    807
+   ],
+   "benign_sysmon_thien_tuan4.evtx": [
+    3,
+    1704
+   ],
+   "may-khoi-7ngay.evtx": [
+    13,
+    779
+   ]
+  },
+  "ft": {
+   "benign_sysmon_thien_tuan3.evtx": [
+    0,
+    807
+   ],
+   "benign_sysmon_thien_tuan4.evtx": [
+    2,
+    1704
+   ],
+   "may-khoi-7ngay.evtx": [
+    3,
+    779
+   ]
+  },
+  "sigma_moi": {
+   "benign_sysmon_thien_tuan3.evtx": [
+    28,
+    807
+   ],
+   "benign_sysmon_thien_tuan4.evtx": [
+    57,
+    1704
+   ],
+   "may-khoi-7ngay.evtx": [
+    64,
+    779
+   ]
+  },
+  "sigma_8": {
+   "benign_sysmon_thien_tuan3.evtx": [
+    8,
+    807
+   ],
+   "benign_sysmon_thien_tuan4.evtx": [
+    17,
+    1704
+   ],
+   "may-khoi-7ngay.evtx": [
+    52,
+    779
+   ]
+  }
+ },
+ "mcnemar": {
+  "khong_slm|goc": {
+   "tan_cong": [
+    0,
+    0,
+    1.0
+   ],
+   "bao_nham": [
+    2,
+    0,
+    0.5
+   ]
+  },
+  "khong_slm|ft": {
+   "tan_cong": [
+    1,
+    0,
+    1.0
+   ],
+   "bao_nham": [
+    13,
+    0,
+    0.000244140625
+   ]
+  },
+  "khong_slm|sigma_8": {
+   "tan_cong": [
+    0,
+    8,
+    0.0078125
+   ],
+   "bao_nham": [
+    1,
+    60,
+    5.377642775528102e-17
+   ]
+  },
+  "goc|sigma_8": {
+   "tan_cong": [
+    0,
+    8,
+    0.0078125
+   ],
+   "bao_nham": [
+    1,
+    62,
+    1.3877787807814457e-17
+   ]
+  },
+  "ft|sigma_8": {
+   "tan_cong": [
+    0,
+    9,
+    0.00390625
+   ],
+   "bao_nham": [
+    1,
+    73,
+    7.940933880509066e-21
+   ]
+  }
+ },
+ "f1_khoang_95": {
+  "khong_slm": [
+   0.097,
+   0.433
+  ],
+  "goc": [
+   0.1,
+   0.444
+  ],
+  "ft": [
+   0.095,
+   0.514
+  ],
+  "sigma_moi": [
+   0.101,
+   0.211
+  ],
+  "sigma_8": [
+   0.163,
+   0.338
+  ]
+ },
+ "hieu_f1_khoang_95": {
+  "khong_slm-sigma_8": [
+   -0.135,
+   0.153
+  ],
+  "goc-sigma_8": [
+   -0.131,
+   0.169
+  ],
+  "ft-sigma_8": [
+   -0.137,
+   0.237
+  ],
+  "goc-khong_slm": [
+   0.0,
+   0.028
+  ],
+  "ft-khong_slm": [
+   -0.061,
+   0.127
+  ]
+ }
+}
